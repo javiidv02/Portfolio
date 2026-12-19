@@ -28,7 +28,7 @@ const nombres: Record<string, string> = {
   "mean area": "Área (media)", "mean concavity": "Concavidad (media)",
 };
 const imp = (rf.imp as [string, number][]).slice(0, 6).map(([n, v]) => ({ n: nombres[n] ?? n, v }));
-const R = 300, rp = { l: 30, r: 10, t: 10, b: 30 };
+const R = 300, rp = { l: 30, r: 10, t: 10, b: 44 };
 const rx = (v: number) => rp.l + v * (R - rp.l - rp.r);
 const ry = (v: number) => R - rp.b - v * (R - rp.t - rp.b);
 const rocPath = (rf.roc as number[][]).map(([a, b], k) => `${k ? "L" : "M"}${rx(a).toFixed(1)} ${ry(b).toFixed(1)}`).join(" ");
@@ -80,9 +80,9 @@ const fmt = (v: number) => v.toFixed(1).replace(".", ",") + " %";
             <line class="vp-azar" x1={rx(0)} y1={ry(0)} x2={rx(1)} y2={ry(1)} />
             <path class="vp-roc-area" d={`${rocPath} L${rx(1)} ${ry(0)} L${rx(0)} ${ry(0)} Z`} />
             <path class="vp-roc" d={rocPath} />
-            <text class="vp-eje-t" x={rx(0)} y={R - 6}>0</text>
-            <text class="vp-eje-t" x={rx(1)} y={R - 6} text-anchor="end">1</text>
-            <text class="vp-eje-n" x={(rx(0) + rx(1)) / 2} y={R - 6} text-anchor="middle">Falsos positivos (1 − especificidad)</text>
+            <text class="vp-eje-t" x={rx(0)} y={ry(0) + 15} text-anchor="middle">0</text>
+            <text class="vp-eje-t" x={rx(1)} y={ry(0) + 15} text-anchor="middle">1</text>
+            <text class="vp-eje-n" x={(rx(0) + rx(1)) / 2} y={R - 4} text-anchor="middle">Falsos positivos (1 − especificidad)</text>
             <text class="vp-eje-n" transform={`translate(12 ${(ry(0) + ry(1)) / 2}) rotate(-90)`} text-anchor="middle">Sensibilidad</text>
             <text class="vp-nota" x={rx(.62)} y={ry(.42)}>azar</text>
           </svg>

@@ -772,3 +772,5 @@ main { background: var(--fondo); }
 .cron-logo img { padding: 0; object-fit: cover; }
 .cronologia .cron-detalle { margin: .1rem 0 0; font-size: .82rem; color: var(--tenue); }
 .cronologia .cron-cuerpo p.cron-detalle { margin: .05rem 0 .5rem !important; }
+.cert-desc { margin: .45rem 0 0; font-size: .85rem; line-height: 1.5; color: var(--tenue); }
+.g-sim { fill: #8A96A8; font-style: italic; }

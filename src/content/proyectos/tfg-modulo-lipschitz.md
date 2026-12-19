@@ -37,6 +37,10 @@ Pero esas condiciones casi nunca son exactas. ¿Qué pasa si mañana llega un po
 
 ## Qué descubrí
 
-En el ejemplo, lo óptimo era fabricar 30 unidades de uno de los productos y ninguna del otro, con un coste de 120 €. El módulo de Lipschitz salió 0,71: si las condiciones del problema cambian un poco, la solución se desplaza como mucho unas 0,7 veces ese cambio. Dicho de otra forma, es una decisión **estable**.
+En el ejemplo, lo óptimo era fabricar 30 unidades de uno de los productos y ninguna del otro, con un coste de 120 €. El módulo de Lipschitz salió 0,71: si los límites del problema cambian un poco, el conjunto de planes de producción posibles se desplaza como mucho unas 0,7 veces ese cambio. Dicho de otra forma, el problema es **estable** frente a pequeñas perturbaciones de sus datos.
 
 Me quedo con la idea de fondo, que conecta con lo que hago ahora: una respuesta no vale solo por ser la mejor hoy, también importa cuánto aguanta cuando el mundo cambia un poco.
+
+## Qué aporta a Marketing Science
+
+Repartir un presupuesto entre canales con un modelo de respuesta es un problema de optimización con restricciones. Saber cuánto se mueve la solución cuando cambian los supuestos (curvas de saturación, presupuesto total, mínimos por canal) es lo que separa una recomendación robusta de una frágil.

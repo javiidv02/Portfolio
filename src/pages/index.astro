@@ -16,7 +16,7 @@ const posts = publicados(await getCollection("posts"));
 const proyectos = publicados(await getCollection("proyectos"));
 const feedCompleto = await obtenerFeed();
 const feed = feedCompleto.slice(0, 6);
-const stack = herramientas.flatMap((h) => h.items).slice(0, 6);
+const stack = ["Causal Impact", "GeoLift", "Atribución", "Python", "R", "SQL", "BigQuery"];
 const master = formacion[0];
 const meses = Math.floor((Date.now() - new Date(perfil.experienciaDesde).getTime()) / (1000 * 60 * 60 * 24 * 30.44));
 const anios = Math.floor(meses / 12);
@@ -59,7 +59,7 @@ const cifras = [
       <div class="bloque-cabecera">
         <div>
           <h2 id="t-port">Portfolio</h2>
-          <p class="bloque-sub">Proyectos explicados en lenguaje sencillo, con enlace al detalle técnico.</p>
+          <p class="bloque-sub">Planteamiento, método y resultados de cada proyecto, con su ficha técnica.</p>
         </div>
         {proyectos.length > 0 && <a href="/portfolio">Ver todos</a>}
       </div>
@@ -106,7 +106,7 @@ const cifras = [
       <aside class="caja p-ahora" aria-labelledby="t-ahora">
         <div class="bloque-cabecera">
           <h2 id="t-ahora">Ahora mismo</h2>
-          <span class="p-estado"><span aria-hidden="true"></span>Actualizado en {formatoMes(feedCompleto[0]?.fecha ?? new Date())}</span>
+          <span class="p-estado"><span aria-hidden="true"></span>Actualizado en {formatoMes(new Date())}</span>
         </div>
         <ul class="p-ahora-lista">
           {ahora.map((a, k) => (
@@ -123,7 +123,7 @@ const cifras = [
         <div class="p-ahora-enlaces">
           <a href="/sobre-mi">Trayectoria completa</a>
           <a href={perfil.enlaces.linkedin} target="_blank" rel="noopener">LinkedIn</a>
-          <a href={perfil.enlaces.github} target="_blank" rel="noopener">GitHub</a>
+          {perfil.enlaces.email && <a href={`mailto:${perfil.enlaces.email}`}>Email</a>}
         </div>
       </aside>
     </div>

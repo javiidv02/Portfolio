@@ -6,9 +6,9 @@ export const perfil = {
   rol: "Marketing Measurement Analyst",
   ubicacion: "Elche y Madrid",
   resumen:
-    "Analista de datos especializado en medir el impacto real del marketing: qué parte de las ventas se debe a la publicidad y qué parte habría llegado igualmente.",
+    "Mido el impacto incremental de la publicidad con inferencia causal: Causal Impact, geo-experimentos y modelos de atribución. Qué parte de las ventas se debe a los anuncios y qué parte habría llegado igualmente.",
   // Versión breve del resumen para móvil
-  resumenCorto: "Mido qué parte de las ventas se debe de verdad a la publicidad.",
+  resumenCorto: "Mido el impacto incremental de la publicidad con inferencia causal y geo-experimentos.",
   // Fecha desde la que se cuentan los años de experiencia (cambiar si se incluyen las prácticas)
   experienciaDesde: "2025-11-01",
   // Imágenes en public/img/. Si están vacías se muestran las iniciales y una banda azul.
@@ -17,21 +17,21 @@ export const perfil = {
   enlaces: {
     linkedin: "https://www.linkedin.com/in/javier-maci%C3%A1-dav%C3%B3-228374235/",
     github: "https://github.com/javiidv02",
-    email: "", // opcional
+    email: "javiermaciadv02@gmail.com", // el mismo que aparece en el CV
     cv: "/documentos/cv-javier-macia.pdf",
   },
 };
 
 export const sobreMi = [
   "Soy estadístico de formación y trabajo como analista de medición de marketing en t2ó. Mi día a día consiste en responder una pregunta que parece sencilla: si una marca invierte un euro más en un canal, ¿cuánto vende de más gracias a ello?",
-  "Para responderla utilizo Marketing Mix Modeling, experimentos de incrementalidad e inferencia causal. En la práctica, se trata de separar el efecto de la publicidad de todo lo demás que influye en las ventas: la temporada, el precio, la competencia o el simple azar.",
-  "Lo que más me gusta de este trabajo es traducir un modelo en una decisión clara. En esta web comparto mi trayectoria, algunos proyectos personales y notas sobre los temas que me interesan, explicados para que se entiendan sin necesidad de ser del sector.",
+  "Para responderla utilizo inferencia causal: análisis de incrementalidad con Causal Impact, modelos de atribución basados en regresión y preanálisis de geo-experimentos con GeoLift (selección de mercados, potencia y efecto mínimo detectable). En la práctica, se trata de separar el efecto de la publicidad de todo lo demás que influye en las ventas: la temporada, el precio, la competencia o el simple azar. En paralelo me formo en Marketing Mix Modeling.",
+  "Lo que más me gusta de este trabajo es traducir un modelo en una decisión clara para el cliente, con sus límites y su incertidumbre. En esta web enseño cómo trabajo: proyectos con su detalle técnico y notas sobre medición y causalidad.",
 ];
 
 export const ahora = [
   { titulo: "Trabajo", texto: "Analista de medición de marketing en t2ó, en formato híbrido desde Madrid." },
   { titulo: "Estudio", texto: "Máster en Ciencia de Datos en la Universitat Oberta de Catalunya (UOC)." },
-  { titulo: "Exploro", texto: "Inferencia causal aplicada al marketing y usos prácticos de la IA generativa." },
+  { titulo: "Exploro", texto: "Marketing Mix Modeling, diseño de experimentos e IA generativa aplicada al análisis." },
 ];
 
 // Del más reciente al más antiguo. "fechas" puede dejarse vacío. "logo": ruta en public/img/logos/ (opcional).
@@ -95,6 +95,7 @@ export const certificaciones = [
     fechas: "Expedida en mar 2026, válida hasta mar 2028",
     credencial: "https://www.credly.com/badges/c18532e1-8165-4611-8d3d-613e118247ac",
     documento: "",
+    descripcion: "Examen oficial de Meta sobre medición publicitaria: estudios de lift y A/B tests, Marketing Mix Modeling, atribución y análisis de datos de campañas.",
   },
   {
     nombre: "Causal Diagrams: Draw Your Assumptions Before Your Conclusions",
@@ -110,24 +111,34 @@ export const certificaciones = [
     credencial: "",
     documento: "",
   },
+  {
+    nombre: "Google Analytics 4 (GA4)",
+    emisor: "Google Skillshop",
+    fechas: "",
+    credencial: "",
+    documento: "",
+  },
+  {
+    nombre: "Campaign Manager",
+    emisor: "Google Skillshop",
+    fechas: "",
+    credencial: "",
+    documento: "",
+  },
 ];
 
 export const herramientas = [
+  { grupo: "Métodos", items: ["Causal Impact", "GeoLift (preanálisis)", "Atribución con regresión", "Potencia y MDE", "Significancia y robustez", "Inferencia causal", "Marketing Mix Modeling (en formación)"] },
   { grupo: "Lenguajes", items: ["Python", "R", "SQL"] },
-  { grupo: "Métodos", items: ["Marketing Mix Modeling", "Tests de incrementalidad", "Inferencia causal"] },
-  { grupo: "Visualización", items: ["Power BI"] },
+  { grupo: "Librerías", items: ["pandas", "NumPy", "scikit-learn"] },
+  { grupo: "Datos y BI", items: ["GA4", "BigQuery", "Power BI", "DAX", "Power Query", "Excel", "Power Automate"] },
+  { grupo: "Idiomas", items: ["Español (nativo)", "Valenciano (C1)", "Inglés (B2 certificado, C1 en preparación)"] },
 ];
 
 // Actualizaciones de perfil y trayectoria que salen en la portada junto a los posts y proyectos.
 // tipo: "perfil" (certificaciones, formación, novedades) o "trayectoria" (cambios de puesto, hitos).
 // Añade las nuevas arriba del todo; el orden final se calcula por fecha.
 export const actualizaciones: { fecha: string; tipo: "perfil" | "trayectoria"; titulo: string; texto: string }[] = [
-  {
-    fecha: "2026-12-19",
-    tipo: "perfil",
-    titulo: "Estrené esta web",
-    texto: "Un sitio donde reunir mi trayectoria, proyectos personales e ideas sobre medición y datos.",
-  },
   {
     fecha: "2026-06-17",
     tipo: "perfil",
@@ -144,7 +155,7 @@ export const actualizaciones: { fecha: string; tipo: "perfil" | "trayectoria"; t
     fecha: "2025-11-01",
     tipo: "trayectoria",
     titulo: "Me incorporé a t2ó",
-    texto: "Empecé como Marketing Measurement Analyst, trabajando en MMM, incrementalidad e inferencia causal.",
+    texto: "Empecé como Marketing Measurement Analyst: incrementalidad con Causal Impact, atribución y preanálisis de GeoLift.",
   },
   {
     fecha: "2025-07-01",

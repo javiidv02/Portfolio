@@ -32,8 +32,13 @@ El asistente funciona en tres pasos:
 - **Síntesis.** Dos «asistentes» sobre Groq. Uno con `llama3-70b-8192` selecciona y resume las noticias en un JSON (título, URL y resumen). Otro con `llama3-8b-8192` corrige la redacción, porque tiene más cuota de tokens por minuto. El informe se maqueta con python-docx y se exporta a PDF.
 - **Indexación.** El PDF se trocea con `RecursiveCharacterTextSplitter` (fragmentos de 700 caracteres con 70 de solape). Los embeddings salen de `paraphrase-multilingual-MiniLM-L12-v2`, que funciona en español, y se guardan en ChromaDB.
 - **Recuperación.** Por cada pregunta se recuperan los 10 fragmentos más similares (`n_results = 10`), y el LLM responde con temperatura 0,85, con la instrucción de argumentar solo a partir de ese contexto.
+- **Evaluación.** No hubo una evaluación sistemática. El siguiente paso sería un conjunto de preguntas de referencia con respuestas conocidas para medir la precisión de la recuperación y la fidelidad de las respuestas, con una temperatura más baja para que sean deterministas.
 - **Límite observado.** Con muchos documentos en la misma colección, la similitud semántica a veces recupera fragmentos del documento equivocado. La mejora natural sería filtrar por metadatos o añadir un paso de reordenación (reranking).
 
 ## Qué descubrí
 
 Funciona muy bien para "chatear" con un documento concreto. Cuando se cargan muchos a la vez, la búsqueda a veces trae el documento equivocado, porque medir lo "parecido" que es un texto a una pregunta no es lo mismo que entender de qué trata. Fue mi primera experiencia práctica con este tipo de sistemas y lo que me enganchó a la IA aplicada.
+
+## Qué aporta a Marketing Science
+
+Automatizar la recogida y la síntesis de información es útil para vigilar a la competencia, recoger la cobertura de una campaña o preparar el contexto de un análisis. Además, entender cómo recupera información un LLM ayuda a usar estas herramientas con criterio, sin confiar a ciegas en sus respuestas.

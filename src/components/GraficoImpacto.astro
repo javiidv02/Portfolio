@@ -30,6 +30,7 @@ const rejilla = [80, 100, 120, 140];
     <path class="g-obs" d={linea(obs)} pathLength="1" />
     <line class="g-inicio" x1={xi} x2={xi} y1={M.t} y2={H - M.b} />
     <text class="g-texto" x={xi + 6} y={M.t + 10}>inicio de campaña</text>
+    <text class="g-texto g-sim" x={M.l} y={M.t + 10}>datos simulados</text>
     <line class="g-eje" x1={M.l} x2={W - M.r} y1={H - M.b} y2={H - M.b} />
     <text class="g-texto" x={M.l} y={H - 12}>semana 1</text>
     <text class="g-texto" x={W - M.r} y={H - 12} text-anchor="end">semana 52</text>
@@ -40,6 +41,6 @@ const rejilla = [80, 100, 120, 140];
       <li><span class="l-cf"></span>Sin campaña (estimado)</li>
       <li><span class="l-area"></span>Impacto incremental</li>
     </ul>
-    <p>Lo que mido en mi trabajo: la diferencia entre lo que pasó y lo que habría pasado.</p>
+    <p>Ejemplo ilustrativo con datos simulados. Lo que mido es esa diferencia entre lo que pasó y lo que habría pasado, con su intervalo de incertidumbre.</p>
   </figcaption>
 </figure>

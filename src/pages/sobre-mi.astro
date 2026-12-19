@@ -27,6 +27,7 @@ import { perfil, sobreMi, experiencia, formacion, certificaciones, herramientas 
       <div class="sobre-enlaces">
         <a class="boton" href={perfil.enlaces.linkedin} target="_blank" rel="noopener">LinkedIn</a>
         <a class="boton boton-secundario" href={perfil.enlaces.cv} download="CV Javier Maciá.pdf">Descargar CV</a>
+        {perfil.enlaces.email && <a class="boton boton-secundario" href={`mailto:${perfil.enlaces.email}`}>Escríbeme</a>}
         <a class="boton boton-secundario" href={perfil.enlaces.github} target="_blank" rel="noopener">GitHub</a>
       </div>
     </aside>
@@ -75,6 +76,7 @@ import { perfil, sobreMi, experiencia, formacion, certificaciones, herramientas 
         <li>
           <h3>{c.nombre}</h3>
           <p class="cron-lugar">{c.emisor}{c.fechas && <><br />{c.fechas}</>}</p>
+          {c.descripcion && <p class="cert-desc">{c.descripcion}</p>}
           {(c.credencial || c.documento) && (
             <p class="certs-enlaces">
               {c.credencial && <a href={c.credencial} target="_blank" rel="noopener">Verificar credencial</a>}

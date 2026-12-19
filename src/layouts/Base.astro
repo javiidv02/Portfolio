@@ -4,6 +4,8 @@ import "../styles/visuales.css";
 import { ClientRouter } from "astro:transitions";
 import Icono from "../components/Icono.astro";
 import { perfil } from "../data/perfil";
+import { getCollection } from "astro:content";
+import { publicados } from "../data/util";
 
 interface Props {
   titulo?: string;
@@ -13,12 +15,14 @@ interface Props {
 const { titulo, descripcion = perfil.resumen, tono = "inicio" } = Astro.props;
 const tituloCompleto = titulo ? `${titulo} | ${perfil.nombre}` : `${perfil.nombre} | ${perfil.rol}`;
 const ruta = Astro.url.pathname.replace(/\/$/, "") || "/";
+// "Posts" solo aparece en el menú cuando hay al menos un post publicado
+const hayPosts = publicados(await getCollection("posts")).length > 0;
 const nav = [
   { href: "/portfolio", texto: "Portfolio", corto: "Portfolio", icono: "portfolio" },
-  { href: "/posts", texto: "Posts", corto: "Posts", icono: "posts" },
+  ...(hayPosts ? [{ href: "/posts", texto: "Posts", corto: "Posts", icono: "posts" }] : []),
   { href: "/actualizaciones", texto: "Novedades", corto: "Novedades", icono: "novedades" },
   { href: "/sobre-mi", texto: "Sobre mí", corto: "Sobre mí", icono: "perfil" },
-] as const;
+] as { href: string; texto: string; corto: string; icono: "portfolio" | "posts" | "novedades" | "perfil" }[];
 const activo = (href: string) => (href === "/" ? ruta === "/" : ruta === href || ruta.startsWith(href + "/"));
 ---
 <!doctype html>
