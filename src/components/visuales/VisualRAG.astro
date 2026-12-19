@@ -3,12 +3,12 @@
 interface Props { mini?: boolean }
 const { mini = false } = Astro.props;
 const pasos = [
-  { t: "Le das un tema", d: "Cualquier asunto sobre el que quieras informarte." },
-  { t: "Busca noticias", d: "Primero en la API de Event Registry; si no hay nada, recorre webs con un navegador automático." },
-  { t: "Resume y limpia", d: "Llama 3 (70B, vía Groq) selecciona lo relevante y redacta un resumen único." },
-  { t: "Crea el informe", d: "Lo guarda en PDF con las fuentes enlazadas." },
-  { t: "Lo indexa", d: "Trocea el texto (700 caracteres) y lo guarda en ChromaDB con embeddings multilingües." },
-  { t: "Responde preguntas", d: "Busca los trozos más parecidos a tu pregunta y contesta citando el contexto." },
+  { t: "Consulta", d: "El usuario introduce un tema.", tec: ["input()"] },
+  { t: "Ingesta", d: "API de noticias con hasta 10 artículos por búsqueda; si no hay resultados, scraping de los resultados de Google con un navegador headless.", tec: ["Event Registry API", "Selenium", "Chromium"] },
+  { t: "Síntesis con LLM", d: "Un asistente resume y prioriza las noticias en JSON (título, URL, resumen); otro corrige el texto con el modelo pequeño por su mayor cuota de tokens.", tec: ["Groq", "llama3-70b-8192", "llama3-8b-8192"] },
+  { t: "Informe", d: "Documento Word con formato y exportación a PDF, con las fuentes enlazadas.", tec: ["python-docx", "PDF"] },
+  { t: "Indexación", d: "Troceado recursivo y embeddings multilingües guardados en una base vectorial.", tec: ["chunk 700 / solape 70", "MiniLM-L12-v2 multilingüe", "ChromaDB"] },
+  { t: "Recuperación y respuesta", d: "Recupera los 10 fragmentos más similares a la pregunta y el LLM responde argumentando con ese contexto.", tec: ["n_results = 10", "temperature 0,85"] },
 ];
 ---
 {mini ? (
@@ -17,13 +17,13 @@ const pasos = [
     {pasos.map((_, k) => <circle class={k === 5 ? "vp-opt" : "vp-punto"} cx={60 + k * 88} cy="150" r={k === 5 ? 18 : 13} />)}
   </svg>
 ) : (
-  <figure class="vp">
+  <figure class="vp vp-tecnico">
     <figcaption class="vp-cab">
-      <strong>Cómo funciona por dentro</strong>
-      <span>De un tema suelto a un informe al que puedes hacerle preguntas.</span>
+      <strong>Arquitectura del sistema RAG</strong>
+      <span>De un tema suelto a un informe consultable en lenguaje natural. Python en Google Colab.</span>
     </figcaption>
     <ol class="vp-flujo">
-      {pasos.map((p, k) => <li><span class="vp-n">{k + 1}</span><strong>{p.t}</strong><span>{p.d}</span></li>)}
+      {pasos.map((p, k) => <li><span class="vp-n">{k + 1}</span><strong>{p.t}</strong><span class="vp-flujo-d">{p.d}</span><span class="vp-tec">{p.tec.map((t) => <code>{t}</code>)}</span></li>)}
     </ol>
   </figure>
 )}

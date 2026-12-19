@@ -13,6 +13,7 @@ const proyectos = defineCollection({
     repositorio: z.string().url().optional(), // enlace a GitHub con el detalle técnico
     documento: z.string().url().optional(), // enlace a la memoria o publicación (PDF, repositorio institucional...)
     documentoTexto: z.string().default("Leer el documento completo"),
+    ficha: z.array(z.object({ k: z.string(), v: z.string() })).default([]), // ficha técnica (Datos, Método, Validación...)
     visual: z.enum(["tfg", "cancer", "rag"]).optional(), // gráfico del proyecto (src/components/visuales)
     borrador: z.boolean().default(false), // true = no se publica
   }),

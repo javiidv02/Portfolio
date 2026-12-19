@@ -5,6 +5,13 @@ fecha: 2025-07-01
 etiquetas: ["Optimización", "Programación lineal", "MATLAB"]
 documento: "https://dspace.umh.es/server/api/core/bitstreams/7e7241f1-c61c-4d48-8f1c-339094b4c777/content"
 documentoTexto: "Leer el TFG (PDF)"
+ficha:
+  - { k: "Área", v: "Optimización y análisis variacional" }
+  - { k: "Modelo", v: "Programación lineal π(c, b) con perturbaciones del lado derecho b" }
+  - { k: "Medida", v: "Módulo de Lipschitz del conjunto factible (propiedad de Aubin)" }
+  - { k: "Método", v: "Restricciones activas + distancia mínima a una envoltura convexa (problema cuadrático)" }
+  - { k: "Herramientas", v: "MATLAB: linprog, quadprog" }
+  - { k: "Resultado", v: "x̄ = (0, 30), coste 120 €, lip ≈ 0,7071" }
 visual: "tfg"
 borrador: false
 ---
@@ -20,6 +27,13 @@ Pero esas condiciones casi nunca son exactas. ¿Qué pasa si mañana llega un po
 - Repasé la teoría que hay detrás: qué es el conjunto de soluciones posibles y cómo se comporta ante pequeñas perturbaciones (la llamada propiedad de Aubin).
 - Implementé en **MATLAB** una fórmula que permite calcular ese módulo paso a paso, a partir de la solución del problema y de un problema auxiliar de distancias.
 - Lo apliqué a un caso empresarial: una fábrica con dos productos que debe minimizar costes cumpliendo límites de material, de capacidad y de demanda mínima.
+
+## Detalle técnico
+
+- **Marco.** Problema lineal π(c, b): minimizar c′x sujeto a Ax ≤ b. Se estudia cómo cambia el conjunto factible F(b) cuando se perturba el lado derecho b. La medida es el módulo de Lipschitz de F en (b̄, x̄), asociado a la propiedad de Aubin.
+- **Cálculo.** El módulo es el inverso de la distancia del origen a la envoltura convexa de los gradientes de las restricciones activas en x̄. Esa distancia se obtiene con un problema cuadrático: minimizar x′x sujeto a x = Σ λᵢaᵢ, con Σ λᵢ = 1 y λᵢ ≥ 0.
+- **Implementación en MATLAB.** `linprog` resuelve el primal y devuelve las restricciones activas y sus multiplicadores. `quadprog` calcula la distancia mínima, y el módulo sale como 1/‖z*‖.
+- **Caso aplicado.** x̄ = (0, 30) con coste 120 €. La única restricción activa es −x₁ − x₂ ≤ −30, con multiplicador λ = 4. La distancia es ‖(−1, −1)‖ = √2 ≈ 1,4142, así que lip ≈ 0,7071.
 
 ## Qué descubrí
 

@@ -10,7 +10,28 @@ const datos = [
   { m: "KNN (K = 9)", v: 93.50 },
   { m: "SVM radial", v: 63.27 },
 ];
-const variables = ["Área del tumor", "Perímetro", "Puntos cóncavos", "Radio", "Puntos cóncavos (media)"];
+import rf from "../../data/cancer-rf.json";
+const r = rf.res;
+const maxCm = Math.max(r.tn, r.fp, r.fn, r.tp);
+const pct = (v: number, dec = 1, p = true) => p ? (v * 100).toFixed(dec).replace(".", ",") + " %" : v.toFixed(dec).replace(".", ",");
+const metricas = [
+  { k: "Exactitud", v: pct(r.accuracy), w: r.accuracy * 100 },
+  { k: "Sensibilidad (recall)", v: pct(r.sensibilidad), w: r.sensibilidad * 100 },
+  { k: "Especificidad", v: pct(r.especificidad), w: r.especificidad * 100 },
+  { k: "Precisión", v: pct(r.precision), w: r.precision * 100 },
+  { k: "F1", v: pct(r.f1, 3, false), w: r.f1 * 100 },
+  { k: "AUC ROC", v: pct(r.auc, 3, false), w: r.auc * 100 },
+];
+const nombres: Record<string, string> = {
+  "worst radius": "Radio (peor)", "worst area": "Área (peor)", "worst concave points": "Puntos cóncavos (peor)",
+  "worst perimeter": "Perímetro (peor)", "mean concave points": "Puntos cóncavos (media)", "mean radius": "Radio (media)",
+  "mean area": "Área (media)", "mean concavity": "Concavidad (media)",
+};
+const imp = (rf.imp as [string, number][]).slice(0, 6).map(([n, v]) => ({ n: nombres[n] ?? n, v }));
+const R = 300, rp = { l: 30, r: 10, t: 10, b: 30 };
+const rx = (v: number) => rp.l + v * (R - rp.l - rp.r);
+const ry = (v: number) => R - rp.b - v * (R - rp.t - rp.b);
+const rocPath = (rf.roc as number[][]).map(([a, b], k) => `${k ? "L" : "M"}${rx(a).toFixed(1)} ${ry(b).toFixed(1)}`).join(" ");
 const W = 560, filaH = 40, M = { t: 10, r: 70, b: 34, l: 200 };
 const H = M.t + datos.length * filaH + M.b;
 const min = 60, max = 100;
@@ -26,31 +47,72 @@ const fmt = (v: number) => v.toFixed(1).replace(".", ",") + " %";
       </g>
     ))}
   </svg>
-) : (
-  <figure class="vp">
+): (
+  <figure class="vp vp-tecnico">
     <figcaption class="vp-cab">
-      <strong>Qué modelo acierta más</strong>
-      <span>Porcentaje medio de diagnósticos correctos en validación cruzada.</span>
+      <strong>Evaluación del modelo ganador: bosque aleatorio</strong>
+      <span>Predicciones fuera de muestra con validación cruzada estratificada de 10 particiones · 569 tumores · clase positiva: maligno.</span>
     </figcaption>
     <div class="vp-cuerpo">
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={"Acierto medio por modelo: " + datos.map((d) => `${d.m} ${fmt(d.v)}`).join(", ")}>
-        {[60, 70, 80, 90, 100].map((t) => <g><line class="vp-rej" x1={x(t)} x2={x(t)} y1={M.t} y2={H - M.b} /><text class="vp-eje-t" x={x(t)} y={H - M.b + 18} text-anchor="middle">{t} %</text></g>)}
-        {datos.map((d, k) => {
-          const cy = M.t + k * filaH + filaH / 2;
-          return (
-            <g class={d.mejor ? "vp-fila-mejor" : ""}>
-              <text class="vp-etq" x={M.l - 12} y={cy + 4} text-anchor="end">{d.m}</text>
-              <line class="vp-palo" x1={x(min)} x2={x(d.v)} y1={cy} y2={cy} />
-              <circle class={d.mejor ? "vp-opt" : "vp-punto"} cx={x(d.v)} cy={cy} r={d.mejor ? 7 : 5.5} />
-              <text class="vp-valor" x={x(d.v) + 12} y={cy + 4}>{fmt(d.v)}</text>
-            </g>
-          );
-        })}
-      </svg>
-      <div class="vp-pie">
-        <span>Lo que más pesa en la predicción del modelo ganador</span>
-        <ol class="vp-ranking">{variables.map((v) => <li>{v}</li>)}</ol>
+      <div class="vp-rejilla">
+        <section class="vp-panel" aria-label="Matriz de confusión">
+          <h4>Matriz de confusión</h4>
+          <div class="cm" role="table">
+            <div class="cm-esq"></div><div class="cm-col" role="columnheader">Pred. benigno</div><div class="cm-col" role="columnheader">Pred. maligno</div>
+            <div class="cm-fila" role="rowheader">Real benigno</div>
+            <div class="cm-c cm-ok" style={`--a:${(r.tn / maxCm).toFixed(2)}`}><strong>{r.tn}</strong><span>VN</span></div>
+            <div class="cm-c cm-mal" style={`--a:${(r.fp / maxCm).toFixed(2)}`}><strong>{r.fp}</strong><span>FP</span></div>
+            <div class="cm-fila" role="rowheader">Real maligno</div>
+            <div class="cm-c cm-mal" style={`--a:${(r.fn / maxCm).toFixed(2)}`}><strong>{r.fn}</strong><span>FN</span></div>
+            <div class="cm-c cm-ok" style={`--a:${(r.tp / maxCm).toFixed(2)}`}><strong>{r.tp}</strong><span>VP</span></div>
+          </div>
+        </section>
+        <section class="vp-panel" aria-label="Métricas">
+          <h4>Métricas</h4>
+          <dl class="vp-metricas">
+            {metricas.map((m) => <div><dt>{m.k}</dt><dd>{m.v}</dd><span style={`--w:${m.w}%`}></span></div>)}
+          </dl>
+        </section>
+        <section class="vp-panel" aria-label="Curva ROC">
+          <h4>Curva ROC · AUC {pct(r.auc, 3, false)}</h4>
+          <svg viewBox={`0 0 ${R} ${R}`} role="img" aria-label={`Curva ROC con área bajo la curva de ${pct(r.auc, 3, false)}`}>
+            {[0, .25, .5, .75, 1].map((t) => <g><line class="vp-rej" x1={rx(t)} x2={rx(t)} y1={ry(0)} y2={ry(1)} /><line class="vp-rej" x1={rx(0)} x2={rx(1)} y1={ry(t)} y2={ry(t)} /></g>)}
+            <line class="vp-azar" x1={rx(0)} y1={ry(0)} x2={rx(1)} y2={ry(1)} />
+            <path class="vp-roc-area" d={`${rocPath} L${rx(1)} ${ry(0)} L${rx(0)} ${ry(0)} Z`} />
+            <path class="vp-roc" d={rocPath} />
+            <text class="vp-eje-t" x={rx(0)} y={R - 6}>0</text>
+            <text class="vp-eje-t" x={rx(1)} y={R - 6} text-anchor="end">1</text>
+            <text class="vp-eje-n" x={(rx(0) + rx(1)) / 2} y={R - 6} text-anchor="middle">Falsos positivos (1 − especificidad)</text>
+            <text class="vp-eje-n" transform={`translate(12 ${(ry(0) + ry(1)) / 2}) rotate(-90)`} text-anchor="middle">Sensibilidad</text>
+            <text class="vp-nota" x={rx(.62)} y={ry(.42)}>azar</text>
+          </svg>
+        </section>
+        <section class="vp-panel" aria-label="Importancia de variables">
+          <h4>Importancia de variables (Gini)</h4>
+          <ol class="vp-barras">
+            {imp.map((v) => <li><span>{v.n}</span><i style={`--w:${(v.v / imp[0].v * 100).toFixed(1)}%`}></i><b>{v.v.toFixed(3).replace(".", ",")}</b></li>)}
+          </ol>
+          <p class="vp-mini-nota">«peor» = media de los tres valores más extremos de cada imagen.</p>
+        </section>
       </div>
+      <section class="vp-panel vp-panel-ancho" aria-label="Comparativa de modelos">
+        <h4>Comparativa del trabajo original (R): acierto medio en validación cruzada</h4>
+        <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={"Acierto medio por modelo: " + datos.map((d) => `${d.m} ${fmt(d.v)}`).join(", ")}>
+          {[60, 70, 80, 90, 100].map((t) => <g><line class="vp-rej" x1={x(t)} x2={x(t)} y1={M.t} y2={H - M.b} /><text class="vp-eje-t" x={x(t)} y={H - M.b + 18} text-anchor="middle">{t} %</text></g>)}
+          {datos.map((d, k) => {
+            const cy = M.t + k * filaH + filaH / 2;
+            return (
+              <g class={d.mejor ? "vp-fila-mejor" : ""}>
+                <text class="vp-etq" x={M.l - 12} y={cy + 4} text-anchor="end">{d.m}</text>
+                <line class="vp-palo" x1={x(min)} x2={x(d.v)} y1={cy} y2={cy} />
+                <circle class={d.mejor ? "vp-opt" : "vp-punto"} cx={x(d.v)} cy={cy} r={d.mejor ? 7 : 5.5} />
+                <text class="vp-valor" x={x(d.v) + 12} y={cy + 4}>{fmt(d.v)}</text>
+              </g>
+            );
+          })}
+        </svg>
+      </section>
+      <p class="vp-fuente">Matriz, métricas, ROC e importancias: reproducción en Python (scikit-learn, 500 árboles, max_features = 5) con el mismo conjunto Breast Cancer Wisconsin. Comparativa: resultados del trabajo original en R (validación cruzada de 3 particiones).</p>
     </div>
   </figure>
 )}

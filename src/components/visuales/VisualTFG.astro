@@ -20,10 +20,10 @@ const ticksX = [0, 10, 20, 30, 40], ticksY = [0, 20, 40, 60];
     <circle class="vp-opt" cx={x(0)} cy={y(30)} r="11" />
   </svg>
 ) : (
-  <figure class="vp">
+  <figure class="vp vp-tecnico">
     <figcaption class="vp-cab">
-      <strong>El problema de la fábrica, dibujado</strong>
-      <span>Cada punto de la zona verde es un plan de producción que cumple todas las condiciones.</span>
+      <strong>Caso aplicado: región factible, óptimo y perturbación de b</strong>
+      <span>Zona verde: conjunto factible F(b). Si la demanda mínima pasa de 30 a 35, el óptimo se desplaza por el eje x₂.</span>
     </figcaption>
     <div class="vp-cuerpo vp-dos">
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Zona de planes de producción posibles. El plan más barato es fabricar 0 unidades de P1 y 30 de P2, con un coste de 120 euros. Si la demanda mínima sube a 35, el óptimo pasa a 35 unidades de P2 y 140 euros.">
@@ -43,11 +43,20 @@ const ticksX = [0, 10, 20, 30, 40], ticksY = [0, 20, 40, 60];
         <text class="vp-eje-n" x={(M.l + W - M.r) / 2} y={H - 6} text-anchor="middle">Unidades de P1 al día</text>
         <text class="vp-eje-n" transform={`translate(12 ${(M.t + H - M.b) / 2}) rotate(-90)`} text-anchor="middle">Unidades de P2</text>
       </svg>
-      <ul class="vp-datos">
-        <li><strong>0 + 30</strong><span>unidades de P1 y P2: el plan más barato</span></li>
-        <li><strong>120 €</strong><span>coste diario mínimo</span></li>
-        <li><strong>0,71</strong><span>módulo de Lipschitz: cuánto se mueve la solución si cambian las condiciones</span></li>
-      </ul>
+      <div class="vp-formula" aria-label="Formulación del problema">
+        <p class="vp-f-tit">Primal</p>
+        <p><b>min</b> 5x₁ + 4x₂</p>
+        <p><b>s.a.</b> 2x₁ + x₂ ≤ 100</p>
+        <p class="vp-f-ind">x₁ ≤ 40,  x₂ ≤ 60</p>
+        <p class="vp-f-ind">x₁ + x₂ ≥ 30,  x ≥ 0</p>
+        <p class="vp-f-tit">Solución (linprog)</p>
+        <p>x̄ = (0, 30),  v = 120 €</p>
+        <p>activa: −x₁ − x₂ ≤ −30,  λ = 4</p>
+        <p class="vp-f-tit">Módulo de Lipschitz</p>
+        <p>lip = 1 / d(0, conv{"{"}aᵢ : i ∈ I(x̄){"}"})</p>
+        <p>d = ‖(−1, −1)‖ = √2 ≈ 1,4142 (quadprog)</p>
+        <p class="vp-f-res">lip ≈ 0,7071</p>
+      </div>
     </div>
   </figure>
 )}

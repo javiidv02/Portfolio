@@ -22,7 +22,7 @@ const d = entry.data;
 ---
 <Base tono="portfolio" titulo={d.titulo} descripcion={d.resumen}>
   <div class="progreso" aria-hidden="true"><span></span></div>
-  <article class="contenedor articulo">
+  <article class="contenedor articulo articulo-proyecto">
     <div class="articulo-barra">
       <a class="volver" href="/portfolio">Portfolio</a>
       <div class="articulo-acciones">
@@ -36,8 +36,16 @@ const d = entry.data;
       <p>{d.resumen}</p>
       {d.etiquetas.length > 0 && <ul class="etiquetas">{d.etiquetas.map((e) => <li>{e}</li>)}</ul>}
     </header>
+    {d.ficha.length > 0 && (
+      <section class="ficha-tecnica" aria-labelledby="t-ficha">
+        <h2 id="t-ficha">Ficha técnica</h2>
+        <dl>{d.ficha.map((f) => <div><dt>{f.k}</dt><dd>{f.v}</dd></div>)}</dl>
+      </section>
+    )}
     {d.visual && <VisualProyecto visual={d.visual} />}
-    <div class="prosa"><Content /></div>
+    <section class="proy-cuerpo" aria-label="Desarrollo del proyecto">
+      <div class="prosa prosa-proyecto"><Content /></div>
+    </section>
     {d.documento && (
       <aside class="repo">
         <p>La versión completa, con todo el desarrollo técnico, está publicada en abierto.</p>
