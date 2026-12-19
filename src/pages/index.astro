@@ -123,6 +123,14 @@ const cifras = [
   </div>
   <script>
     document.addEventListener("astro:page-load", () => {
+      // En móvil, si hay 3 o más tarjetas, arranca con la segunda centrada para que se vean las dos vecinas
+      document.querySelectorAll<HTMLElement>(".carrusel").forEach((c) => {
+        const tarjetas = c.querySelectorAll<HTMLElement>(".tarjeta");
+        if (innerWidth <= 760 && tarjetas.length >= 3) {
+          const t = tarjetas[1];
+          c.scrollLeft = t.offsetLeft - (c.clientWidth - t.offsetWidth) / 2;
+        }
+      });
       const panel = document.querySelector<HTMLElement>(".panel");
       const tabs = document.querySelectorAll<HTMLButtonElement>(".pestanas [role=tab]");
       tabs.forEach((t, k) => {

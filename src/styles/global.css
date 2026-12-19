@@ -505,3 +505,15 @@ html { scroll-behavior: smooth; }
   .filtro span { font-size: .7rem; }
 }
 .filtro:disabled { display: none; }
+
+/* Carrusel centrado: la tarjeta activa en el centro y un trozo de las vecinas a cada lado */
+@media (max-width: 760px) {
+  .carrusel { --ancho-tarjeta: 82%; gap: .7rem; margin: 0 -1.25rem; padding: .25rem calc((100% + 2.5rem - var(--ancho-tarjeta)) / 2 - 0rem) 1rem; scroll-padding: 0; }
+  .carrusel > .tarjeta { flex: 0 0 calc((100% - 0rem) * 0 + var(--ancho-tarjeta)); scroll-snap-align: center; }
+  .carrusel > .tarjeta:last-child { margin-right: 0; }
+  .carrusel > .tarjeta:only-child { flex-basis: var(--ancho-tarjeta); }
+  .carrusel {
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 9%, #000 91%, transparent 100%);
+            mask-image: linear-gradient(to right, transparent 0, #000 9%, #000 91%, transparent 100%);
+  }
+}
