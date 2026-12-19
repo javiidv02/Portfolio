@@ -770,3 +770,5 @@ main { background: var(--fondo); }
 @keyframes latido { 40% { transform: scale(1.3); } 100% { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .like.latido .icono { animation: none; } }
 .cron-logo img { padding: 0; object-fit: cover; }
+.cronologia .cron-detalle { margin: .1rem 0 0; font-size: .82rem; color: var(--tenue); }
+.cronologia .cron-cuerpo p.cron-detalle { margin: .05rem 0 .5rem !important; }

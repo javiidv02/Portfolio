@@ -43,6 +43,7 @@ import { perfil, sobreMi, experiencia, formacion, certificaciones, herramientas 
             <div>
             <h3>{e.puesto}</h3>
             <p class="cron-lugar">{e.empresa}</p>
+            {e.detalle && <p class="cron-detalle">{e.detalle}</p>}
             {e.descripcion && <p>{e.descripcion}</p>}
             </div>
           </div>
