@@ -5,6 +5,7 @@ fecha: 2025-07-01
 etiquetas: ["Optimización", "Programación lineal", "MATLAB"]
 documento: "https://dspace.umh.es/server/api/core/bitstreams/7e7241f1-c61c-4d48-8f1c-339094b4c777/content"
 documentoTexto: "Leer el TFG (PDF)"
+visual: "tfg"
 borrador: false
 ---
 

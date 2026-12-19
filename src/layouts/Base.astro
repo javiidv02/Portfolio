@@ -1,5 +1,6 @@
 ---
 import "../styles/global.css";
+import "../styles/visuales.css";
 import { ClientRouter } from "astro:transitions";
 import Icono from "../components/Icono.astro";
 import { perfil } from "../data/perfil";
@@ -95,6 +96,43 @@ const activo = (href: string) => (href === "/" ? ruta === "/" : ruta === href ||
         clearTimeout((a as any)._t);
         (a as any)._t = setTimeout(() => a.classList.remove("visible"), 2200);
       };
+
+      // Likes de proyectos: uno por navegador. Si la base de datos no está conectada, los botones siguen ocultos.
+      document.addEventListener("astro:page-load", async () => {
+        const botones = [...document.querySelectorAll<HTMLButtonElement>("[data-like]")];
+        if (!botones.length) return;
+        const ids = [...new Set(botones.map((b) => b.dataset.like!))];
+        const pintar = (id: string, total: number, mio: boolean) => {
+          botones.filter((b) => b.dataset.like === id).forEach((b) => {
+            b.querySelector(".like-n")!.textContent = String(total);
+            b.setAttribute("aria-pressed", String(mio));
+            b.setAttribute("aria-label", mio ? `Te gusta este proyecto (${total})` : `Me gusta este proyecto (${total})`);
+          });
+        };
+        try {
+          const r = await fetch(`/api/likes?ids=${ids.join(",")}`);
+          if (!r.ok) return;
+          const { conteos, mios } = await r.json();
+          ids.forEach((id) => pintar(id, conteos[id] ?? 0, mios.includes(id)));
+          botones.forEach((b) => {
+            b.hidden = false;
+            b.onclick = async (e) => {
+              e.preventDefault(); e.stopPropagation();
+              const id = b.dataset.like!;
+              const mio = b.getAttribute("aria-pressed") === "true";
+              const n = Number(b.querySelector(".like-n")!.textContent);
+              pintar(id, Math.max(0, n + (mio ? -1 : 1)), !mio);
+              b.classList.remove("latido"); void b.offsetWidth; if (!mio) b.classList.add("latido");
+              try {
+                const resp = await fetch("/api/likes", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, accion: mio ? "quitar" : "dar" }) });
+                const d = await resp.json();
+                if (resp.ok) { pintar(id, d.total, d.mio); if (!mio && !d.mio) (window as any).avisar("Ya se registró un like desde esta conexión"); }
+                else pintar(id, n, mio);
+              } catch { pintar(id, n, mio); }
+            };
+          });
+        } catch {}
+      });
 
       // Botones de compartir
       document.addEventListener("astro:page-load", () => {

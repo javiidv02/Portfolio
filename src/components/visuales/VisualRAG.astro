@@ -1,0 +1,29 @@
+---
+// Flujo del asistente (proyecto final IA4LEGOS, jun 2024).
+interface Props { mini?: boolean }
+const { mini = false } = Astro.props;
+const pasos = [
+  { t: "Le das un tema", d: "Cualquier asunto sobre el que quieras informarte." },
+  { t: "Busca noticias", d: "Primero en la API de Event Registry; si no hay nada, recorre webs con un navegador automático." },
+  { t: "Resume y limpia", d: "Llama 3 (70B, vía Groq) selecciona lo relevante y redacta un resumen único." },
+  { t: "Crea el informe", d: "Lo guarda en PDF con las fuentes enlazadas." },
+  { t: "Lo indexa", d: "Trocea el texto (700 caracteres) y lo guarda en ChromaDB con embeddings multilingües." },
+  { t: "Responde preguntas", d: "Busca los trozos más parecidos a tu pregunta y contesta citando el contexto." },
+];
+---
+{mini ? (
+  <svg class="vp-mini" viewBox="20 100 520 100" aria-hidden="true" preserveAspectRatio="xMidYMid meet">
+    <path class="vp-palo" d="M60 150 H500" />
+    {pasos.map((_, k) => <circle class={k === 5 ? "vp-opt" : "vp-punto"} cx={60 + k * 88} cy="150" r={k === 5 ? 18 : 13} />)}
+  </svg>
+) : (
+  <figure class="vp">
+    <figcaption class="vp-cab">
+      <strong>Cómo funciona por dentro</strong>
+      <span>De un tema suelto a un informe al que puedes hacerle preguntas.</span>
+    </figcaption>
+    <ol class="vp-flujo">
+      {pasos.map((p, k) => <li><span class="vp-n">{k + 1}</span><strong>{p.t}</strong><span>{p.d}</span></li>)}
+    </ol>
+  </figure>
+)}

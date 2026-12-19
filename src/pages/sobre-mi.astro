@@ -37,10 +37,13 @@ import { perfil, sobreMi, experiencia, formacion, certificaciones, herramientas 
       {experiencia.map((e) => (
         <li>
           <div class="cron-fecha">{e.fechas}</div>
-          <div class="cron-cuerpo">
+          <div class="cron-cuerpo cron-con-logo">
+            <span class="cron-logo" aria-hidden="true">{e.logo ? <img src={e.logo} alt="" loading="lazy" /> : e.empresa.split(" ").filter((w) => w.length > 2).map((w) => w[0]).join("").slice(0, 3)}</span>
+            <div>
             <h3>{e.puesto}</h3>
             <p class="cron-lugar">{e.empresa}</p>
             {e.descripcion && <p>{e.descripcion}</p>}
+            </div>
           </div>
         </li>
       ))}

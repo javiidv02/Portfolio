@@ -1,0 +1,53 @@
+---
+// Región factible del ejemplo del TFG (capítulo 3) y efecto de subir la demanda mínima de 30 a 35.
+// min 5x1 + 4x2  s.a. 2x1 + x2 <= 100, x1 <= 40, x2 <= 60, x1 + x2 >= 30, x >= 0  ->  óptimo (0, 30), 120 €
+interface Props { mini?: boolean }
+const { mini = false } = Astro.props;
+const W = 560, H = 340, M = { t: 18, r: 18, b: 42, l: 46 };
+const X = 48, Y = 66;
+const x = (v: number) => M.l + (v / X) * (W - M.l - M.r);
+const y = (v: number) => H - M.b - (v / Y) * (H - M.t - M.b);
+const pts = (a: number[][]) => a.map(([p, q]) => `${x(p).toFixed(1)},${y(q).toFixed(1)}`).join(" ");
+const region = pts([[0, 30], [30, 0], [40, 0], [40, 20], [20, 60], [0, 60]]);
+const ticksX = [0, 10, 20, 30, 40], ticksY = [0, 20, 40, 60];
+---
+{mini ? (
+  <svg class="vp-mini" viewBox={`${x(-3)} ${y(64)} ${x(46) - x(-3)} ${y(-3) - y(64)}`} aria-hidden="true" preserveAspectRatio="xMidYMid meet">
+    {ticksY.map((t) => <line class="vp-rej" x1={M.l} x2={W - M.r} y1={y(t)} y2={y(t)} />)}
+    <polygon class="vp-region" points={region} />
+    <line class="vp-iso" x1={x(0)} y1={y(30)} x2={x(24)} y2={y(0)} />
+    <line class="vp-pert" x1={x(0)} y1={y(35)} x2={x(35)} y2={y(0)} />
+    <circle class="vp-opt" cx={x(0)} cy={y(30)} r="11" />
+  </svg>
+) : (
+  <figure class="vp">
+    <figcaption class="vp-cab">
+      <strong>El problema de la fábrica, dibujado</strong>
+      <span>Cada punto de la zona verde es un plan de producción que cumple todas las condiciones.</span>
+    </figcaption>
+    <div class="vp-cuerpo vp-dos">
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Zona de planes de producción posibles. El plan más barato es fabricar 0 unidades de P1 y 30 de P2, con un coste de 120 euros. Si la demanda mínima sube a 35, el óptimo pasa a 35 unidades de P2 y 140 euros.">
+        {ticksY.map((t) => <g><line class="vp-rej" x1={M.l} x2={W - M.r} y1={y(t)} y2={y(t)} /><text class="vp-eje-t" x={M.l - 8} y={y(t) + 4} text-anchor="end">{t}</text></g>)}
+        {ticksX.map((t) => <text class="vp-eje-t" x={x(t)} y={H - M.b + 18} text-anchor="middle">{t}</text>)}
+        <polygon class="vp-region" points={region} />
+        <line class="vp-lim" x1={x(17.5)} y1={y(65)} x2={x(45)} y2={y(10)} />
+        <text class="vp-nota" x={x(33)} y={y(40)}>materia prima</text>
+        <line class="vp-iso" x1={x(0)} y1={y(30)} x2={x(24)} y2={y(0)} />
+        <text class="vp-nota" x={x(13)} y={y(5)}>coste 120 €</text>
+        <line class="vp-pert" x1={x(0)} y1={y(35)} x2={x(35)} y2={y(0)} />
+        <text class="vp-nota vp-nota-pert" x={x(21)} y={y(17)}>demanda 35</text>
+        <line class="vp-flecha" x1={x(0)} y1={y(30.8)} x2={x(0)} y2={y(34.2)} />
+        <circle class="vp-pert-p" cx={x(0)} cy={y(35)} r="6" />
+        <circle class="vp-opt" cx={x(0)} cy={y(30)} r="7" />
+        <text class="vp-opt-t" x={x(1.6)} y={y(29)}>óptimo · 120 €</text>
+        <text class="vp-eje-n" x={(M.l + W - M.r) / 2} y={H - 6} text-anchor="middle">Unidades de P1 al día</text>
+        <text class="vp-eje-n" transform={`translate(12 ${(M.t + H - M.b) / 2}) rotate(-90)`} text-anchor="middle">Unidades de P2</text>
+      </svg>
+      <ul class="vp-datos">
+        <li><strong>0 + 30</strong><span>unidades de P1 y P2: el plan más barato</span></li>
+        <li><strong>120 €</strong><span>coste diario mínimo</span></li>
+        <li><strong>0,71</strong><span>módulo de Lipschitz: cuánto se mueve la solución si cambian las condiciones</span></li>
+      </ul>
+    </div>
+  </figure>
+)}

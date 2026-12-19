@@ -33,11 +33,12 @@ export const ahora = [
   { titulo: "Exploro", texto: "Inferencia causal aplicada al marketing y usos prácticos de la IA generativa." },
 ];
 
-// Del más reciente al más antiguo. "fechas" puede dejarse vacío.
+// Del más reciente al más antiguo. "fechas" puede dejarse vacío. "logo": ruta en public/img/logos/ (opcional).
 export const experiencia = [
   {
     puesto: "Marketing Measurement Analyst",
     empresa: "t2ó",
+    logo: "/img/logos/t2o.png",
     fechas: "Nov 2025 – actualidad",
     descripcion:
       "Modelos de Marketing Mix Modeling, tests de incrementalidad e inferencia causal para medir el retorno de la inversión publicitaria y orientar el reparto de presupuesto.",
@@ -45,18 +46,21 @@ export const experiencia = [
   {
     puesto: "Sales Support Analyst (prácticas)",
     empresa: "EPS",
+    logo: "/img/logos/eps.png",
     fechas: "",
     descripcion: "Análisis de datos comerciales y apoyo al equipo de ventas.",
   },
   {
     puesto: "Analista de datos (prácticas)",
     empresa: "GreenE",
+    logo: "/img/logos/greene.png",
     fechas: "",
     descripcion: "",
   },
   {
     puesto: "Analista de datos (prácticas)",
     empresa: "Universidad Miguel Hernández",
+    logo: "/img/logos/umh.png",
     fechas: "",
     descripcion: "",
   },

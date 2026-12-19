@@ -1,0 +1,56 @@
+---
+// Tasa media de acierto en validación cruzada (trabajo final TEAM, jun 2023).
+interface Props { mini?: boolean }
+const { mini = false } = Astro.props;
+const datos = [
+  { m: "Bosques aleatorios", v: 96.48, mejor: true },
+  { m: "SVM lineal", v: 95.96 },
+  { m: "SVM polinomial", v: 95.25 },
+  { m: "Árbol de clasificación", v: 95.08 },
+  { m: "KNN (K = 9)", v: 93.50 },
+  { m: "SVM radial", v: 63.27 },
+];
+const variables = ["Área del tumor", "Perímetro", "Puntos cóncavos", "Radio", "Puntos cóncavos (media)"];
+const W = 560, filaH = 40, M = { t: 10, r: 70, b: 34, l: 200 };
+const H = M.t + datos.length * filaH + M.b;
+const min = 60, max = 100;
+const x = (v: number) => M.l + ((v - min) / (max - min)) * (W - M.l - M.r);
+const fmt = (v: number) => v.toFixed(1).replace(".", ",") + " %";
+---
+{mini ? (
+  <svg class="vp-mini" viewBox={`${x(min) - 20} ${M.t - 6} ${x(100) - x(min) + 40} ${datos.length * filaH + 12}`} aria-hidden="true" preserveAspectRatio="xMidYMid meet">
+    {datos.map((d, k) => (
+      <g>
+        <line class="vp-palo" x1={x(min)} x2={x(d.v)} y1={M.t + k * filaH + filaH / 2} y2={M.t + k * filaH + filaH / 2} />
+        <circle class={d.mejor ? "vp-opt" : "vp-punto"} cx={x(d.v)} cy={M.t + k * filaH + filaH / 2} r={d.mejor ? 11 : 8} />
+      </g>
+    ))}
+  </svg>
+) : (
+  <figure class="vp">
+    <figcaption class="vp-cab">
+      <strong>Qué modelo acierta más</strong>
+      <span>Porcentaje medio de diagnósticos correctos en validación cruzada.</span>
+    </figcaption>
+    <div class="vp-cuerpo">
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={"Acierto medio por modelo: " + datos.map((d) => `${d.m} ${fmt(d.v)}`).join(", ")}>
+        {[60, 70, 80, 90, 100].map((t) => <g><line class="vp-rej" x1={x(t)} x2={x(t)} y1={M.t} y2={H - M.b} /><text class="vp-eje-t" x={x(t)} y={H - M.b + 18} text-anchor="middle">{t} %</text></g>)}
+        {datos.map((d, k) => {
+          const cy = M.t + k * filaH + filaH / 2;
+          return (
+            <g class={d.mejor ? "vp-fila-mejor" : ""}>
+              <text class="vp-etq" x={M.l - 12} y={cy + 4} text-anchor="end">{d.m}</text>
+              <line class="vp-palo" x1={x(min)} x2={x(d.v)} y1={cy} y2={cy} />
+              <circle class={d.mejor ? "vp-opt" : "vp-punto"} cx={x(d.v)} cy={cy} r={d.mejor ? 7 : 5.5} />
+              <text class="vp-valor" x={x(d.v) + 12} y={cy + 4}>{fmt(d.v)}</text>
+            </g>
+          );
+        })}
+      </svg>
+      <div class="vp-pie">
+        <span>Lo que más pesa en la predicción del modelo ganador</span>
+        <ol class="vp-ranking">{variables.map((v) => <li>{v}</li>)}</ol>
+      </div>
+    </div>
+  </figure>
+)}

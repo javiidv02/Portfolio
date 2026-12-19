@@ -1,4 +1,6 @@
 ---
+import VisualProyecto from "../../components/VisualProyecto.astro";
+import Like from "../../components/Like.astro";
 import Base from "../../layouts/Base.astro";
 import Chip from "../../components/Chip.astro";
 import Icono from "../../components/Icono.astro";
@@ -23,7 +25,10 @@ const d = entry.data;
   <article class="contenedor articulo">
     <div class="articulo-barra">
       <a class="volver" href="/portfolio">Portfolio</a>
-      <button type="button" class="boton-icono" data-compartir><Icono nombre="compartir" /><span>Compartir</span></button>
+      <div class="articulo-acciones">
+        <Like id={entry.id} />
+        <button type="button" class="boton-icono" data-compartir><Icono nombre="compartir" /><span>Compartir</span></button>
+      </div>
     </div>
     <header class="pagina-cabecera">
       <div class="tarjeta-meta"><Chip tipo="proyecto" /><time datetime={d.fecha.toISOString()}>{formatoFecha(d.fecha)}</time></div>
@@ -31,6 +36,7 @@ const d = entry.data;
       <p>{d.resumen}</p>
       {d.etiquetas.length > 0 && <ul class="etiquetas">{d.etiquetas.map((e) => <li>{e}</li>)}</ul>}
     </header>
+    {d.visual && <VisualProyecto visual={d.visual} />}
     <div class="prosa"><Content /></div>
     {d.documento && (
       <aside class="repo">
