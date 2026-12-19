@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Javier Maciá Davó · Medición de marketing y datos</title>
+  <meta name="description" content="Quién soy, mi trayectoria y proyectos personales con datos, contados para todos los públicos.">
+  <meta property="og:title" content="Javier Maciá Davó">
+  <meta property="og:description" content="Medición de marketing, inferencia causal y proyectos personales con datos.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='8' cy='16' r='5' fill='%232B4C7E'/><circle cx='24' cy='16' r='5' fill='%232B4C7E'/><path d='M13 16h6' stroke='%232B4C7E' stroke-width='2.5'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <a class="saltar" href="#contenido">Ir al contenido</a>
+
+  <header class="hero">
+    <div class="hero-texto">
+      <h1 id="nombre"></h1>
+      <p class="rol" id="rol"></p>
+      <p class="presentacion" id="presentacion"></p>
+      <nav class="hero-enlaces" id="enlaces" aria-label="Enlaces"></nav>
+    </div>
+
+    <figure class="dag" aria-labelledby="dag-pie">
+      <svg viewBox="0 0 420 300" role="img" aria-label="Diagrama: la estadística lleva a la ciencia de datos, que lleva a la medición de marketing; la curiosidad influye en las tres; todo apunta al impacto real.">
+        <defs>
+          <marker id="punta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0 0 L10 5 L0 10 z" fill="currentColor"/>
+          </marker>
+        </defs>
+        <g class="flechas" fill="none" stroke="currentColor" stroke-width="1.6" marker-end="url(#punta)">
+          <path d="M92 70 C 140 70, 150 150, 172 150"/>
+          <path d="M260 150 C 290 150, 300 70, 318 70"/>
+          <path d="M210 170 L 210 222"/>
+          <path d="M360 92 C 360 160, 300 235, 262 240"/>
+          <path d="M60 92 C 60 180, 120 240, 158 240" class="trazo-suave"/>
+        </g>
+        <g class="nodos">
+          <g><rect x="12" y="48" width="96" height="44" rx="22"/><text x="60" y="75">Estadística</text></g>
+          <g><rect x="160" y="128" width="100" height="44" rx="22"/><text x="210" y="148">Ciencia</text><text x="210" y="163">de datos</text></g>
+          <g><rect x="310" y="48" width="100" height="44" rx="22"/><text x="360" y="75">Medición</text></g>
+          <g class="nodo-final"><rect x="158" y="222" width="104" height="40" rx="20"/><text x="210" y="247">Impacto real</text></g>
+        </g>
+        <text class="nota" x="84" y="200" text-anchor="end">curiosidad</text>
+      </svg>
+      <figcaption id="dag-pie">Mi trayectoria, dibujada como me gusta pensar: cada flecha quiere decir «esto llevó a aquello».</figcaption>
+    </figure>
+  </header>
+
+  <main id="contenido">
+    <section class="bloque" aria-labelledby="t-sobre">
+      <h2 id="t-sobre">Sobre mí</h2>
+      <div class="cuerpo" id="sobre"></div>
+    </section>
+
+    <section class="bloque" aria-labelledby="t-proyectos">
+      <h2 id="t-proyectos">Proyectos</h2>
+      <div class="cuerpo">
+        <p class="intro">Cosas que hago por curiosidad. Cada una cuenta la idea en cristiano; el detalle técnico está en GitHub.</p>
+        <ol class="proyectos" id="proyectos" reversed></ol>
+      </div>
+    </section>
+
+    <section class="bloque" aria-labelledby="t-trayectoria">
+      <h2 id="t-trayectoria">Trayectoria</h2>
+      <div class="cuerpo">
+        <ol class="linea" id="trayectoria"></ol>
+        <h3>Certificaciones</h3>
+        <ul class="lista-simple" id="certificaciones"></ul>
+      </div>
+    </section>
+
+    <section class="bloque" aria-labelledby="t-intereses">
+      <h2 id="t-intereses">Lo que me interesa</h2>
+      <div class="cuerpo">
+        <dl class="intereses" id="intereses"></dl>
+        <p class="herramientas">Trabajo sobre todo con <span id="herramientas"></span>.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="pie">
+    <p>¿Hablamos? <span id="pie-enlaces"></span></p>
+  </footer>
+
+  <script src="contenido.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
