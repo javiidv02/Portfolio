@@ -94,6 +94,13 @@ export const certificaciones = [
     credencial: "https://courses.edx.org/certificates/4824fed849d2477c8992b44774a25a15",
     documento: "/documentos/certificado-harvardx-causal-diagrams.pdf",
   },
+  {
+    nombre: "Python Machine Learning (Certificado de Formación Permanente, 3 ECTS)",
+    emisor: "Universidad Miguel Hernández de Elche",
+    fechas: "Jul 2024",
+    credencial: "",
+    documento: "",
+  },
 ];
 
 export const herramientas = [
