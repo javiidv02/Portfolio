@@ -24,8 +24,6 @@
 .p-item:has(a):hover .p-item-texto > a { color: var(--c); }
 .p-item-meta { display: flex; align-items: center; gap: .5rem; flex: none; font: 400 .78rem var(--mono); color: var(--tenue); }
 
-.p-ahora { padding-top: 0; overflow: hidden; }
-.p-ahora-banda { height: 64px; margin: 0 -1.5rem 1.1rem; background: var(--acento) center/cover; }
 .p-ahora h2 { font-size: 1.2rem; }
 .p-ahora dl { margin: 0 0 1rem; display: grid; gap: .75rem; }
 .p-ahora dt { font-size: .75rem; font-weight: 600; color: var(--acento-2); letter-spacing: .02em; }
@@ -52,7 +50,6 @@
   .p-bento { margin: 2rem 0 2rem; gap: 1rem; }
   .p-item-texto { flex-direction: column; gap: .25rem; }
   .p-item-texto > a, .p-item-texto > span { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-  .p-ahora-banda { margin: 0 -1rem 1rem; height: 52px; }
 }
 @media (min-width: 761px) { .p-item { padding: .85rem 0; } }
 @media (max-width: 760px) {
@@ -60,3 +57,19 @@
   .p-ahora .etiquetas { display: none; }
   .p-hero .leyenda { font-size: .78rem; gap: .2rem .8rem; }
 }
+
+/* Ahora mismo: filas con icono, sin banner */
+.p-estado { display: inline-flex; align-items: center; gap: .45rem; font: 400 .78rem var(--mono); color: var(--tenue); white-space: nowrap; }
+.p-estado span { width: 8px; height: 8px; border-radius: 50%; background: #1D9A6C; box-shadow: 0 0 0 3px #DDF3EA; }
+.p-ahora-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: .3rem; }
+.p-ahora-item { display: grid; grid-template-columns: 38px 1fr; gap: .8rem; align-items: start; padding: .65rem 0; border-top: 1px solid var(--linea); }
+.p-ahora-item:first-child { border-top: 0; padding-top: .1rem; }
+.p-ahora-icono { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; background: var(--fi); color: var(--ci); }
+.p-ahora-icono svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.p-ahora-0 { --ci: #2F6BB0; --fi: #E7EEF7; }
+.p-ahora-1 { --ci: #0E7490; --fi: #DFF1F6; }
+.p-ahora-2 { --ci: #6B4FBF; --fi: #EEEAFA; }
+.p-ahora-item strong { display: block; font-size: .95rem; color: var(--tinta); }
+.p-ahora-item p { margin: .1rem 0 0; font-size: .9rem; line-height: 1.45; color: var(--tenue); }
+.p-ahora .bloque-cabecera h2 { white-space: nowrap; }
+@media (max-width: 760px) { .p-ahora .bloque-cabecera { flex-wrap: wrap; align-items: center; row-gap: .3rem; } }

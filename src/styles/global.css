@@ -722,3 +722,31 @@ main { background: var(--fondo); }
   .pagina-cuerpo { padding-top: 2rem; padding-bottom: 3rem; }
   .seccion { padding: 2rem 0; }
 }
+
+/* v8: sin caja bajo los títulos. Los puntos se despejan detrás del texto */
+.hero-resumen, .banda-dentro > p, .articulo .pagina-cabecera > p {
+  background: none !important; border: 0 !important; padding: 0 !important; border-radius: 0;
+  -webkit-backdrop-filter: none; backdrop-filter: none; width: auto; color: #2A3446;
+}
+.banda-dentro > p { color: var(--tenue); }
+.hero, .banda { background-image: radial-gradient(ellipse 70% 120% at 100% 100%, color-mix(in srgb, var(--tono) 14%, transparent), transparent 70%) !important; background-size: 100% 100% !important; }
+.hero::after, .banda::after {
+  content: ""; position: absolute; inset: 0; z-index: -2; pointer-events: none;
+  background-image: radial-gradient(var(--rejilla) 1px, transparent 1px); background-size: 22px 22px;
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, transparent 38%, rgba(0,0,0,.6) 55%, #000 75%);
+          mask-image: linear-gradient(to right, transparent 0%, transparent 38%, rgba(0,0,0,.6) 55%, #000 75%);
+}
+.banda::before { -webkit-mask-image: radial-gradient(ellipse 45% 140% at 100% 100%, #000 0%, rgba(0,0,0,.6) 30%, transparent 70%); mask-image: radial-gradient(ellipse 45% 140% at 100% 100%, #000 0%, rgba(0,0,0,.6) 30%, transparent 70%); }
+.articulo .pagina-cabecera { background-image: none; }
+.articulo .pagina-cabecera > p { margin-bottom: 1rem; color: var(--tenue); }
+@media (max-width: 760px) {
+  .hero::after, .banda::after {
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, transparent 62%, rgba(0,0,0,.5) 80%, #000 100%);
+            mask-image: linear-gradient(to right, transparent 0%, transparent 62%, rgba(0,0,0,.5) 80%, #000 100%);
+  }
+  .hero::before { -webkit-mask-image: radial-gradient(ellipse 70% 45% at 100% 100%, #000 0%, rgba(0,0,0,.5) 40%, transparent 75%); mask-image: radial-gradient(ellipse 70% 45% at 100% 100%, #000 0%, rgba(0,0,0,.5) 40%, transparent 75%); }
+  .banda::before { -webkit-mask-image: radial-gradient(ellipse 55% 90% at 100% 100%, #000 0%, rgba(0,0,0,.5) 35%, transparent 70%); mask-image: radial-gradient(ellipse 55% 90% at 100% 100%, #000 0%, rgba(0,0,0,.5) 35%, transparent 70%); }
+}
+@media (max-width: 760px) {
+  .banda::before { -webkit-mask-image: radial-gradient(ellipse 40% 60% at 100% 100%, #000 0%, rgba(0,0,0,.5) 35%, transparent 70%); mask-image: radial-gradient(ellipse 40% 60% at 100% 100%, #000 0%, rgba(0,0,0,.5) 35%, transparent 70%); }
+}

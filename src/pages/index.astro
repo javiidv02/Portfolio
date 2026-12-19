@@ -104,12 +104,22 @@ const cifras = [
       </section>
 
       <aside class="caja p-ahora" aria-labelledby="t-ahora">
-        <div class="p-ahora-banda" aria-hidden="true" style={perfil.banner ? `background-image:url(${perfil.banner})` : undefined}></div>
-        <h2 id="t-ahora">Ahora mismo</h2>
-        <dl>
-          {ahora.map((a) => <div><dt>{a.titulo}</dt><dd>{a.texto}</dd></div>)}
-        </dl>
-        <ul class="etiquetas">{stack.map((s) => <li>{s}</li>)}</ul>
+        <div class="bloque-cabecera">
+          <h2 id="t-ahora">Ahora mismo</h2>
+          <span class="p-estado"><span aria-hidden="true"></span>Actualizado en {formatoMes(feedCompleto[0]?.fecha ?? new Date())}</span>
+        </div>
+        <ul class="p-ahora-lista">
+          {ahora.map((a, k) => (
+            <li class={`p-ahora-item p-ahora-${k}`}>
+              <span class="p-ahora-icono" aria-hidden="true">
+                {k === 0 && <svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/></svg>}
+                {k === 1 && <svg viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5M22 9v6"/></svg>}
+                {k === 2 && <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>}
+              </span>
+              <div><strong>{a.titulo}</strong><p>{a.texto}</p></div>
+            </li>
+          ))}
+        </ul>
         <div class="p-ahora-enlaces">
           <a href="/sobre-mi">Trayectoria completa</a>
           <a href={perfil.enlaces.github} target="_blank" rel="noopener">GitHub</a>
