@@ -9,6 +9,8 @@ export const perfil = {
     "Analista de datos especializado en medir el impacto real del marketing: qué parte de las ventas se debe a la publicidad y qué parte habría llegado igualmente.",
   // Versión breve del resumen para móvil
   resumenCorto: "Mido qué parte de las ventas se debe de verdad a la publicidad.",
+  // Fecha desde la que se cuentan los años de experiencia (cambiar si se incluyen las prácticas)
+  experienciaDesde: "2025-11-01",
   // Imágenes en public/img/. Si están vacías se muestran las iniciales y una banda azul.
   foto: "/img/foto-perfil.jpg",
   banner: "/img/banner.jpg",

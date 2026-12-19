@@ -15,8 +15,13 @@ const feedCompleto = await obtenerFeed();
 const feed = feedCompleto.slice(0, 4);
 const stack = herramientas.flatMap((h) => h.items).slice(0, 7);
 const master = formacion[0];
+const meses = Math.floor((Date.now() - new Date(perfil.experienciaDesde).getTime()) / (1000 * 60 * 60 * 24 * 30.44));
+const anios = Math.floor(meses / 12);
+const experiencia = anios >= 1
+  ? { valor: `${anios}${meses % 12 >= 1 ? "+" : ""}`, texto: anios === 1 ? "año de experiencia" : "años de experiencia" }
+  : { valor: `${meses}`, texto: "meses de experiencia" };
 const cifras = [
-  { valor: posts.length, texto: posts.length === 1 ? "post" : "posts" },
+  experiencia,
   { valor: proyectos.length, texto: proyectos.length === 1 ? "proyecto" : "proyectos" },
   { valor: certificaciones.length, texto: "certificaciones" },
 ];
