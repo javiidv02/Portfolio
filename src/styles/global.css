@@ -422,3 +422,65 @@ html { scroll-behavior: smooth; }
   .boton-icono span { display: none; }
   .boton-icono { padding: .45rem; }
 }
+
+/* ── Texto en móvil: más aire, menos densidad ── */
+.solo-movil { display: none; }
+@media (max-width: 760px) {
+  .solo-movil { display: inline; }
+  .solo-escritorio { display: none; }
+  body { font-size: .9375rem; line-height: 1.55; }
+  .contenedor { padding-left: 1.25rem; padding-right: 1.25rem; }
+  .pagina-cuerpo > .prosa { font-family: var(--sans); font-size: .95rem; line-height: 1.7; color: #2A3446; }
+  .pagina-cuerpo > .prosa p { margin-bottom: 1rem; }
+
+  .hero-rol { font-size: .85rem; }
+  .hero h1 { font-size: 1.95rem; margin-bottom: .6rem; }
+  .hero-resumen { font-size: 1rem; line-height: 1.55; color: var(--tenue); margin-bottom: 1.4rem; }
+  .boton { padding: .6rem 1.1rem; font-size: .9rem; }
+
+  .bloque-sub, .banda p + p { display: none; }
+  .bloque-cabecera { margin-bottom: 1rem; align-items: center; }
+  .bloque-cabecera h2 { font-size: 1.1rem; }
+  .bloque-cabecera a { font-size: .82rem; padding: .3rem .7rem; }
+  .bloque { padding-top: 2.75rem; }
+
+  .banda h1 { font-size: 1.85rem; }
+  .banda p { font-size: .92rem; line-height: 1.5; }
+
+  /* Recortes para que las tarjetas no se llenen de texto */
+  .tl-tarjeta p, .tarjeta p { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; }
+  .tl-tarjeta p { -webkit-line-clamp: 2; font-size: .86rem; line-height: 1.5; }
+  .tarjeta p { -webkit-line-clamp: 3; font-size: .88rem; }
+  .tl-tarjeta { padding: .8rem .95rem; }
+  .tl-tarjeta h3 { font-size: .95rem; line-height: 1.35; margin: .45rem 0 .25rem; }
+  .tl-meta, .tarjeta-meta { font-size: .72rem; gap: .5rem; }
+  .chip { font-size: .7rem; padding: .25rem .5rem; }
+  .tl-item { padding-bottom: .7rem; }
+  .tarjeta { padding: 1.15rem 1.1rem 1rem; gap: .5rem; }
+  .tarjeta h3 { font-size: 1rem; }
+  .tarjeta .etiquetas { display: none; }
+  .tarjeta-destacada h3 { font-size: 1.3rem; }
+
+  .ficha dd { font-size: .88rem; font-weight: 500; }
+  .ficha dl { gap: .55rem; }
+  .etiquetas li { font-size: .72rem; }
+
+  .accesos strong { font-size: .9rem; }
+  .accesos span { font-size: .72rem; }
+
+  /* Lectura de posts y Sobre mí */
+  .prosa { font-size: 1rem; line-height: 1.72; padding-bottom: 1.5rem; }
+  .prosa p { margin-bottom: 1.15rem; }
+  .prosa h2 { font-size: 1.12rem; margin-top: 2rem; }
+  .articulo .pagina-cabecera h1 { font-size: 1.6rem; line-height: 1.2; }
+  .articulo .pagina-cabecera > p { font-size: 1rem; }
+  .seccion { padding: 2rem 0; }
+  .seccion h2 { font-size: 1.1rem; margin-bottom: 1rem; }
+  .cronologia li { padding: .95rem 1rem; }
+  .cronologia h3, .certs h3 { font-size: .95rem; line-height: 1.35; }
+  .cron-lugar { font-size: .88rem; }
+  .cron-cuerpo p:not(.cron-lugar) { font-size: .88rem; line-height: 1.5; color: var(--tenue); }
+  .cron-fecha { font-size: .72rem; }
+  .certs li { padding: 1rem 1.05rem; }
+  .pie-fila { font-size: .82rem; }
+}
