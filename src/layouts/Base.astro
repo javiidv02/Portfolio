@@ -45,9 +45,9 @@ const activo = (href: string) => (href === "/" ? ruta === "/" : ruta === href ||
     <div class="carga" aria-hidden="true" transition:persist></div>
     <header class="cabecera">
       <div class="contenedor cabecera-fila">
-        <a href="/" class="marca" aria-current={ruta === "/" ? "page" : undefined}>{perfil.nombre}</a>
         <nav class="nav-superior" aria-label="Principal">
           <ul>
+            <li><a href="/" aria-current={ruta === "/" ? "page" : undefined}>Inicio</a></li>
             {nav.map((n) => (
               <li><a href={n.href} aria-current={activo(n.href) ? "page" : undefined}>{n.texto}</a></li>
             ))}
