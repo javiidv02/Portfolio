@@ -59,6 +59,16 @@ h1, h2, h3 { font-weight: 600; letter-spacing: -0.015em; }
   background-image: radial-gradient(var(--rejilla) 1px, transparent 1px);
   background-size: 22px 22px;
   border-bottom: 1px solid var(--linea);
+  position: relative;
+  isolation: isolate;
+}
+/* Puntos azules que se funden con los grises desde la esquina inferior derecha */
+.hero::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background-image: radial-gradient(var(--acento-2) 1.6px, transparent 1.9px);
+  background-size: 22px 22px;
+  -webkit-mask-image: radial-gradient(ellipse 120% 160% at 100% 100%, #000 0%, rgba(0,0,0,.75) 25%, rgba(0,0,0,.3) 50%, transparent 72%);
+          mask-image: radial-gradient(ellipse 120% 160% at 100% 100%, #000 0%, rgba(0,0,0,.75) 25%, rgba(0,0,0,.3) 50%, transparent 72%);
 }
 .hero-rejilla { display: grid; grid-template-columns: 1fr 1.1fr; gap: 3rem; align-items: center; padding-top: 4rem; padding-bottom: 3.5rem; }
 .hero-rol { font: 500 .95rem var(--sans); color: var(--acento-2); margin: 0 0 .6rem; }
