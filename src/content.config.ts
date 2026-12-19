@@ -11,6 +11,8 @@ const proyectos = defineCollection({
     fecha: z.coerce.date(),
     etiquetas: z.array(z.string()).default([]),
     repositorio: z.string().url().optional(), // enlace a GitHub con el detalle técnico
+    documento: z.string().url().optional(), // enlace a la memoria o publicación (PDF, repositorio institucional...)
+    documentoTexto: z.string().default("Leer el documento completo"),
     borrador: z.boolean().default(false), // true = no se publica
   }),
 });

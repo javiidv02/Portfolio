@@ -141,6 +141,6 @@ export const actualizaciones: { fecha: string; tipo: "perfil" | "trayectoria"; t
     fecha: "2025-07-01",
     tipo: "trayectoria",
     titulo: "Me gradúo en Estadística Empresarial",
-    texto: "Termino el grado en la Universidad Miguel Hernández de Elche.",
+    texto: "Termino el grado en la Universidad Miguel Hernández de Elche con un TFG sobre estabilidad en optimización.",
   },
 ];

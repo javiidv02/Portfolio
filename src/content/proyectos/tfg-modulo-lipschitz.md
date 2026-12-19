@@ -1,0 +1,27 @@
+---
+titulo: "TFG: ¿Cuánto se tambalea una decisión óptima si cambian los datos?"
+resumen: "Mi Trabajo de Fin de Grado: medir lo estable que es la solución de un problema de optimización cuando sus condiciones varían un poco."
+fecha: 2025-07-01
+etiquetas: ["Optimización", "Programación lineal", "MATLAB"]
+documento: "https://dspace.umh.es/server/api/core/bitstreams/7e7241f1-c61c-4d48-8f1c-339094b4c777/content"
+documentoTexto: "Leer el TFG (PDF)"
+borrador: false
+---
+
+## La idea
+
+Muchas empresas deciden cuánto producir, comprar o invertir resolviendo problemas de **programación lineal**: buscan la mejor opción posible (la más barata o la más rentable) respetando unas condiciones, como la materia prima disponible, la capacidad de las máquinas o los pedidos mínimos.
+
+Pero esas condiciones casi nunca son exactas. ¿Qué pasa si mañana llega un poco menos de material o cambia un contrato? Mi TFG, dirigido por la profesora M. J. Cánovas en la Universidad Miguel Hernández, trata justo de eso: **medir cuánto puede moverse la solución cuando los datos cambian ligeramente**. Esa medida se llama *módulo de Lipschitz*.
+
+## Qué hice
+
+- Repasé la teoría que hay detrás: qué es el conjunto de soluciones posibles y cómo se comporta ante pequeñas perturbaciones (la llamada propiedad de Aubin).
+- Implementé en **MATLAB** una fórmula que permite calcular ese módulo paso a paso, a partir de la solución del problema y de un problema auxiliar de distancias.
+- Lo apliqué a un caso empresarial: una fábrica con dos productos que debe minimizar costes cumpliendo límites de material, de capacidad y de demanda mínima.
+
+## Qué descubrí
+
+En el ejemplo, lo óptimo era fabricar 30 unidades de uno de los productos y ninguna del otro, con un coste de 120 €. El módulo de Lipschitz salió 0,71: si las condiciones del problema cambian un poco, la solución se desplaza como mucho unas 0,7 veces ese cambio. Dicho de otra forma, es una decisión **estable**.
+
+Me quedo con la idea de fondo, que conecta con lo que hago ahora: una respuesta no vale solo por ser la mejor hoy, también importa cuánto aguanta cuando el mundo cambia un poco.

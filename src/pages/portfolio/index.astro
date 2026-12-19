@@ -7,7 +7,7 @@ import { publicados } from "../../data/util";
 const proyectos = publicados(await getCollection("proyectos"));
 ---
 <Base titulo="Portfolio" descripcion="Proyectos personales con datos, explicados para todos los públicos y con enlace a su repositorio.">
-  <CabeceraPagina tono="portfolio" titulo="Portfolio" texto="Proyectos personales con datos. Cada uno se explica en lenguaje sencillo y enlaza a su repositorio de GitHub, donde está el detalle técnico." />
+  <CabeceraPagina tono="portfolio" titulo="Portfolio" texto="Proyectos de mi etapa universitaria y personales, explicados en lenguaje sencillo. Cuando está disponible, enlazo al código en GitHub o al documento completo." />
   <div class="contenedor pagina-cuerpo">
     {proyectos.length ? (
       <div class="rejilla-tarjetas">{proyectos.map((p) => <Tarjeta tipo="proyecto" entrada={p} />)}</div>

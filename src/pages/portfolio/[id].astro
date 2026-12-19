@@ -27,6 +27,12 @@ const d = entry.data;
       {d.etiquetas.length > 0 && <ul class="etiquetas">{d.etiquetas.map((e) => <li>{e}</li>)}</ul>}
     </header>
     <div class="prosa"><Content /></div>
+    {d.documento && (
+      <aside class="repo">
+        <p>La versión completa, con todo el desarrollo técnico, está publicada en abierto.</p>
+        <a class="boton" href={d.documento} target="_blank" rel="noopener">{d.documentoTexto}</a>
+      </aside>
+    )}
     {d.repositorio && (
       <aside class="repo">
         <p>El código y la explicación técnica completa están en GitHub.</p>
