@@ -487,7 +487,7 @@ html { scroll-behavior: smooth; }
 
 /* Degradado en los laterales de lo que se desplaza en horizontal */
 @media (max-width: 760px) {
-  .carrusel, .filtros {
+  .carrusel {
     -webkit-mask-image: linear-gradient(to right, transparent 0, #000 1.25rem, #000 calc(100% - 2.25rem), transparent 100%);
             mask-image: linear-gradient(to right, transparent 0, #000 1.25rem, #000 calc(100% - 2.25rem), transparent 100%);
   }
@@ -497,3 +497,11 @@ html { scroll-behavior: smooth; }
   .indice .contenedor { display: grid; grid-template-columns: repeat(4, 1fr); gap: .3rem; overflow: visible; padding-top: .55rem; padding-bottom: .55rem; }
   .indice a { padding: .45rem .15rem; font-size: .76rem; text-align: center; white-space: nowrap; }
 }
+
+/* Filtros de Novedades en móvil: todos visibles, sin scroll lateral */
+@media (max-width: 760px) {
+  .filtros { flex-wrap: wrap; overflow: visible; gap: .4rem; justify-content: flex-start; }
+  .filtro { padding: .38rem .75rem; font-size: .82rem; gap: .35rem; }
+  .filtro span { font-size: .7rem; }
+}
+.filtro:disabled { display: none; }
