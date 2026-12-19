@@ -12,6 +12,7 @@ const ruta = Astro.url.pathname;
 const nav = [
   { href: "/portfolio", texto: "Portfolio" },
   { href: "/posts", texto: "Posts" },
+  { href: "/actualizaciones", texto: "Actualizaciones" },
   { href: "/sobre-mi", texto: "Sobre mí" },
 ];
 const activo = (href: string) => ruta === href || ruta.startsWith(href + "/");

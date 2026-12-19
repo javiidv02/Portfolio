@@ -1,20 +1,27 @@
 ---
 import Base from "../../layouts/Base.astro";
+import CabeceraPagina from "../../components/CabeceraPagina.astro";
 import Tarjeta from "../../components/Tarjeta.astro";
 import { getCollection } from "astro:content";
 import { publicados } from "../../data/util";
 const posts = publicados(await getCollection("posts"));
+const [destacado, ...resto] = posts;
 ---
 <Base titulo="Posts" descripcion="Ideas y reflexiones sobre medición de marketing, inferencia causal y datos.">
-  <div class="contenedor">
-    <header class="pagina-cabecera">
-      <h1>Posts</h1>
-      <p>Ideas y reflexiones sobre medición de marketing, inferencia causal y trabajo con datos, explicadas para cualquier lector.</p>
-    </header>
-    {posts.length ? (
-      <div class="lista-posts">{posts.map((p) => <Tarjeta tipo="post" entrada={p} />)}</div>
+  <CabeceraPagina titulo="Posts" texto="Ideas y reflexiones sobre medición de marketing, inferencia causal y trabajo con datos, explicadas para cualquier lector." />
+  <div class="contenedor pagina-cuerpo">
+    {destacado ? (
+      <>
+        <Tarjeta tipo="post" entrada={destacado} destacada />
+        {resto.length > 0 && (
+          <>
+            <h2 class="subtitulo">Anteriores</h2>
+            <div class="rejilla-tarjetas">{resto.map((p) => <Tarjeta tipo="post" entrada={p} />)}</div>
+          </>
+        )}
+      </>
     ) : (
-      <p class="vacio">Pronto publicaré aquí ideas sobre medición, causalidad y datos.</p>
+      <div class="vacio"><span class="vacio-icono" aria-hidden="true"></span><p>Pronto publicaré aquí ideas sobre medición, causalidad y datos.</p></div>
     )}
   </div>
 </Base>

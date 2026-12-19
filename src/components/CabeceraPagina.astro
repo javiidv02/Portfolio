@@ -1,0 +1,11 @@
+---
+interface Props { titulo: string; texto?: string }
+const { titulo, texto } = Astro.props;
+---
+<header class="banda">
+  <div class="contenedor banda-dentro">
+    <h1>{titulo}</h1>
+    {texto && <p>{texto}</p>}
+    <slot />
+  </div>
+</header>

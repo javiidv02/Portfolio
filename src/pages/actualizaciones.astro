@@ -1,0 +1,39 @@
+---
+import Base from "../layouts/Base.astro";
+import CabeceraPagina from "../components/CabeceraPagina.astro";
+import Feed from "../components/Feed.astro";
+import { obtenerFeed } from "../data/feed";
+
+const feed = await obtenerFeed();
+const filtros = [
+  { tipo: "todo", texto: "Todo" },
+  { tipo: "post", texto: "Posts" },
+  { tipo: "proyecto", texto: "Proyectos" },
+  { tipo: "perfil", texto: "Perfil" },
+  { tipo: "trayectoria", texto: "Trayectoria" },
+].map((f) => ({ ...f, n: f.tipo === "todo" ? feed.length : feed.filter((i) => i.tipo === f.tipo).length }));
+---
+<Base titulo="Actualizaciones" descripcion="Todas las novedades de perfil, trayectoria, posts y proyectos de Javier Maciá Davó.">
+  <CabeceraPagina titulo="Actualizaciones" texto="Todo lo nuevo en un solo sitio: cambios de trayectoria, certificaciones, posts y proyectos, del más reciente al más antiguo." />
+  <div class="contenedor pagina-cuerpo">
+    <div class="filtros" role="group" aria-label="Filtrar por tipo">
+      {filtros.map((f, k) => (
+        <button type="button" class={`filtro filtro-${f.tipo}`} data-filtro={f.tipo} aria-pressed={k === 0 ? "true" : "false"} disabled={f.n === 0}>
+          {f.texto} <span>{f.n}</span>
+        </button>
+      ))}
+    </div>
+    <div class="timeline-ancha"><Feed items={feed} /></div>
+  </div>
+  <script>
+    const botones = document.querySelectorAll<HTMLButtonElement>(".filtro");
+    const items = document.querySelectorAll<HTMLElement>(".tl-item");
+    botones.forEach((b) =>
+      b.addEventListener("click", () => {
+        const f = b.dataset.filtro;
+        botones.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+        items.forEach((i) => (i.hidden = f !== "todo" && i.dataset.tipo !== f));
+      })
+    );
+  </script>
+</Base>

@@ -3,22 +3,26 @@ import Chip from "./Chip.astro";
 import { formatoFecha, minutosLectura } from "../data/util";
 interface Props {
   tipo: "post" | "proyecto";
+  destacada?: boolean;
   entrada: { id: string; body?: string; data: { titulo: string; resumen: string; fecha: Date; etiquetas: string[]; repositorio?: string } };
 }
-const { tipo, entrada } = Astro.props;
+const { tipo, entrada, destacada = false } = Astro.props;
 const d = entrada.data;
 const href = `/${tipo === "post" ? "posts" : "portfolio"}/${entrada.id}`;
 ---
-<article class="tarjeta">
+<article class={`tarjeta tarjeta-${tipo} ${destacada ? "tarjeta-destacada" : ""}`}>
   <div class="tarjeta-meta">
     <Chip tipo={tipo} />
     <time datetime={d.fecha.toISOString()}>{formatoFecha(d.fecha)}</time>
-    {tipo === "post" && <span>{minutosLectura(entrada.body)} min</span>}
+    {tipo === "post" && <span>{minutosLectura(entrada.body)} min de lectura</span>}
   </div>
   <h3><a href={href}>{d.titulo}</a></h3>
   <p>{d.resumen}</p>
   {d.etiquetas.length > 0 && <ul class="etiquetas">{d.etiquetas.map((e) => <li>{e}</li>)}</ul>}
-  {tipo === "proyecto" && d.repositorio && (
-    <a class="tarjeta-repo" href={d.repositorio} target="_blank" rel="noopener">Repositorio en GitHub</a>
-  )}
+  <div class="tarjeta-pie">
+    <span class="tarjeta-leer" aria-hidden="true">{tipo === "post" ? "Leer post" : "Ver proyecto"}</span>
+    {tipo === "proyecto" && d.repositorio && (
+      <a class="tarjeta-repo" href={d.repositorio} target="_blank" rel="noopener">GitHub</a>
+    )}
+  </div>
 </article>

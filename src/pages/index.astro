@@ -2,25 +2,22 @@
 import Base from "../layouts/Base.astro";
 import GraficoImpacto from "../components/GraficoImpacto.astro";
 import Tarjeta from "../components/Tarjeta.astro";
-import Chip from "../components/Chip.astro";
+import Feed from "../components/Feed.astro";
 import { getCollection } from "astro:content";
-import { perfil, actualizaciones, formacion, herramientas } from "../data/perfil";
-import { publicados, formatoFecha, formatoMes } from "../data/util";
+import { perfil, formacion, herramientas, certificaciones } from "../data/perfil";
+import { publicados } from "../data/util";
+import { obtenerFeed } from "../data/feed";
 
 const posts = publicados(await getCollection("posts"));
 const proyectos = publicados(await getCollection("proyectos"));
-
-type Item = { fecha: Date; tipo: "post" | "proyecto" | "perfil" | "trayectoria"; titulo: string; texto: string; href?: string };
-const feed: Item[] = [
-  ...posts.map((p) => ({ fecha: p.data.fecha, tipo: "post" as const, titulo: p.data.titulo, texto: p.data.resumen, href: `/posts/${p.id}` })),
-  ...proyectos.map((p) => ({ fecha: p.data.fecha, tipo: "proyecto" as const, titulo: p.data.titulo, texto: p.data.resumen, href: `/portfolio/${p.id}` })),
-  ...actualizaciones.map((a) => ({ ...a, fecha: new Date(a.fecha) })),
-]
-  .sort((a, b) => b.fecha.getTime() - a.fecha.getTime())
-  .slice(0, 6);
-
+const feed = (await obtenerFeed()).slice(0, 5);
 const stack = herramientas.flatMap((h) => h.items).slice(0, 7);
 const master = formacion[0];
+const cifras = [
+  { valor: posts.length, texto: posts.length === 1 ? "post" : "posts" },
+  { valor: proyectos.length, texto: proyectos.length === 1 ? "proyecto" : "proyectos" },
+  { valor: certificaciones.length, texto: "certificaciones" },
+];
 ---
 <Base>
   <section class="hero">
@@ -42,61 +39,66 @@ const master = formacion[0];
     <div class="panel">
       <section class="bloque" aria-labelledby="t-act">
         <div class="bloque-cabecera">
-          <h2 id="t-act">Últimas actualizaciones</h2>
+          <div>
+            <h2 id="t-act">Últimas actualizaciones</h2>
+            <p class="bloque-sub">Novedades de perfil, trayectoria, posts y proyectos.</p>
+          </div>
+          <a href="/actualizaciones">Ver todas</a>
         </div>
-        <ol class="feed">
-          {feed.map((i) => (
-            <li class="feed-item">
-              <time class="feed-fecha" datetime={i.fecha.toISOString()}>{i.href ? formatoFecha(i.fecha) : formatoMes(i.fecha)}</time>
-              <div class="feed-cuerpo">
-                <Chip tipo={i.tipo} />
-                <h3>{i.href ? <a href={i.href}>{i.titulo}</a> : i.titulo}</h3>
-                <p>{i.texto}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
+        <Feed items={feed} />
       </section>
 
       <aside class="ficha" aria-labelledby="t-ficha">
-        <h2 id="t-ficha">Perfil en breve</h2>
-        <dl>
-          <div><dt>Puesto</dt><dd>{perfil.rol}</dd></div>
-          <div><dt>Empresa</dt><dd>t2ó</dd></div>
-          <div><dt>Formación</dt><dd>{master.titulo.replace("Máster Universitario", "Máster")} ({master.centro.match(/\((.*)\)/)?.[1]}, en curso)</dd></div>
-          <div><dt>Base</dt><dd>Grado en Estadística Empresarial</dd></div>
-          <div><dt>Ubicación</dt><dd>{perfil.ubicacion}</dd></div>
-        </dl>
-        <ul class="etiquetas">{stack.map((s) => <li>{s}</li>)}</ul>
-        <div class="ficha-enlaces">
-          <a href={perfil.enlaces.linkedin} target="_blank" rel="noopener">LinkedIn</a>
-          <a href={perfil.enlaces.github} target="_blank" rel="noopener">GitHub</a>
-          <a href="/sobre-mi">Trayectoria completa</a>
+        <div class="ficha-banda" aria-hidden="true"></div>
+        <div class="ficha-cuerpo">
+          <div class="ficha-avatar" aria-hidden="true">JM</div>
+          <h2 id="t-ficha">Perfil en breve</h2>
+          <p class="ficha-rol">{perfil.rol} en t2ó</p>
+          <dl>
+            <div><dt>Formación</dt><dd>{master.titulo.replace("Máster Universitario", "Máster")}, UOC (en curso)</dd></div>
+            <div><dt>Base</dt><dd>Grado en Estadística Empresarial, UMH</dd></div>
+            <div><dt>Ubicación</dt><dd>{perfil.ubicacion}</dd></div>
+          </dl>
+          <ul class="cifras">
+            {cifras.map((c) => <li><strong>{c.valor}</strong><span>{c.texto}</span></li>)}
+          </ul>
+          <ul class="etiquetas">{stack.map((s) => <li>{s}</li>)}</ul>
+          <div class="ficha-enlaces">
+            <a href={perfil.enlaces.linkedin} target="_blank" rel="noopener">LinkedIn</a>
+            <a href={perfil.enlaces.github} target="_blank" rel="noopener">GitHub</a>
+            <a href="/sobre-mi">Trayectoria completa</a>
+          </div>
         </div>
       </aside>
     </div>
 
     <section class="bloque" aria-labelledby="t-port">
       <div class="bloque-cabecera">
-        <h2 id="t-port">Portfolio</h2>
-        {proyectos.length > 0 && <a href="/portfolio">Ver todos los proyectos</a>}
+        <div>
+          <h2 id="t-port">Portfolio</h2>
+          <p class="bloque-sub">Proyectos personales explicados en lenguaje sencillo, con su código en GitHub.</p>
+        </div>
+        {proyectos.length > 0 && <a href="/portfolio">Ver todos</a>}
       </div>
       {proyectos.length ? (
         <div class="rejilla-tarjetas">{proyectos.slice(0, 3).map((p) => <Tarjeta tipo="proyecto" entrada={p} />)}</div>
       ) : (
-        <p class="vacio">Los primeros proyectos están en preparación y aparecerán aquí muy pronto.</p>
+        <div class="vacio"><span class="vacio-icono" aria-hidden="true"></span><p>Los primeros proyectos están en preparación y aparecerán aquí muy pronto.</p></div>
       )}
     </section>
 
     <section class="bloque" aria-labelledby="t-posts">
       <div class="bloque-cabecera">
-        <h2 id="t-posts">Últimos posts</h2>
-        {posts.length > 0 && <a href="/posts">Ver todos los posts</a>}
+        <div>
+          <h2 id="t-posts">Últimos posts</h2>
+          <p class="bloque-sub">Ideas sobre medición, causalidad y datos.</p>
+        </div>
+        {posts.length > 0 && <a href="/posts">Ver todos</a>}
       </div>
       {posts.length ? (
         <div class="rejilla-tarjetas">{posts.slice(0, 3).map((p) => <Tarjeta tipo="post" entrada={p} />)}</div>
       ) : (
-        <p class="vacio">Pronto publicaré aquí ideas sobre medición, causalidad y datos.</p>
+        <div class="vacio"><span class="vacio-icono" aria-hidden="true"></span><p>Pronto publicaré aquí ideas sobre medición, causalidad y datos.</p></div>
       )}
     </section>
   </div>

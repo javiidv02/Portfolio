@@ -1,20 +1,18 @@
 ---
 import Base from "../../layouts/Base.astro";
+import CabeceraPagina from "../../components/CabeceraPagina.astro";
 import Tarjeta from "../../components/Tarjeta.astro";
 import { getCollection } from "astro:content";
 import { publicados } from "../../data/util";
 const proyectos = publicados(await getCollection("proyectos"));
 ---
 <Base titulo="Portfolio" descripcion="Proyectos personales con datos, explicados para todos los públicos y con enlace a su repositorio.">
-  <div class="contenedor">
-    <header class="pagina-cabecera">
-      <h1>Portfolio</h1>
-      <p>Proyectos personales con datos. Cada uno se explica en lenguaje sencillo y enlaza a su repositorio de GitHub, donde está el detalle técnico.</p>
-    </header>
+  <CabeceraPagina titulo="Portfolio" texto="Proyectos personales con datos. Cada uno se explica en lenguaje sencillo y enlaza a su repositorio de GitHub, donde está el detalle técnico." />
+  <div class="contenedor pagina-cuerpo">
     {proyectos.length ? (
       <div class="rejilla-tarjetas">{proyectos.map((p) => <Tarjeta tipo="proyecto" entrada={p} />)}</div>
     ) : (
-      <p class="vacio">Los primeros proyectos están en preparación y aparecerán aquí muy pronto.</p>
+      <div class="vacio"><span class="vacio-icono" aria-hidden="true"></span><p>Los primeros proyectos están en preparación y aparecerán aquí muy pronto.</p></div>
     )}
   </div>
 </Base>
