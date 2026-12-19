@@ -5,15 +5,18 @@ import Tarjeta from "../components/Tarjeta.astro";
 import Feed from "../components/Feed.astro";
 import Icono from "../components/Icono.astro";
 import { getCollection } from "astro:content";
-import { perfil, formacion, herramientas, certificaciones } from "../data/perfil";
+import { perfil, formacion, herramientas, certificaciones, ahora } from "../data/perfil";
+import Chip from "../components/Chip.astro";
+import { formatoMes } from "../data/util";
+import "../styles/inicio.css";
 import { publicados } from "../data/util";
 import { obtenerFeed } from "../data/feed";
 
 const posts = publicados(await getCollection("posts"));
 const proyectos = publicados(await getCollection("proyectos"));
 const feedCompleto = await obtenerFeed();
-const feed = feedCompleto.slice(0, 4);
-const stack = herramientas.flatMap((h) => h.items).slice(0, 7);
+const feed = feedCompleto.slice(0, 6);
+const stack = herramientas.flatMap((h) => h.items).slice(0, 6);
 const master = formacion[0];
 const meses = Math.floor((Date.now() - new Date(perfil.experienciaDesde).getTime()) / (1000 * 60 * 60 * 24 * 30.44));
 const anios = Math.floor(meses / 12);
@@ -28,69 +31,30 @@ const cifras = [
 ---
 <Base>
   <section class="hero tono-inicio">
-    <div class="contenedor hero-rejilla">
-      <div class="hero-texto">
-        <p class="hero-rol">{perfil.rol} en t2ó</p>
+    <div class="contenedor p-hero">
+      <div class="p-hero-texto">
+        <div class="p-id">
+          {perfil.foto && <img src={perfil.foto} alt="" width="52" height="52" />}
+          <div>
+            <p class="hero-rol">{perfil.rol} en t2ó</p>
+            <p class="p-ubicacion">{perfil.ubicacion}</p>
+          </div>
+        </div>
         <h1>{perfil.nombre.split(" ").slice(0,-1).join(" ")} <span class="h1-acento">{perfil.nombre.split(" ").at(-1)}</span></h1>
         <p class="hero-resumen"><span class="solo-escritorio">{perfil.resumen}</span><span class="solo-movil">{perfil.resumenCorto}</span></p>
-        <div class="acciones hero-acciones">
+        <ul class="p-cifras" aria-label="En cifras">
+          {cifras.map((c) => <li><strong>{c.valor}</strong><span>{c.texto}</span></li>)}
+        </ul>
+        <div class="p-acciones">
           <a class="boton" href="/portfolio">Ver portfolio</a>
-          <a class="boton boton-secundario" href="/sobre-mi">Trayectoria</a>
+          <a class="boton boton-secundario" href={perfil.enlaces.linkedin} target="_blank" rel="noopener">Contactar en LinkedIn</a>
         </div>
       </div>
-      <nav class="accesos" aria-label="Accesos rápidos">
-        <a href="/portfolio"><Icono nombre="portfolio" /><strong>Portfolio</strong><span>{proyectos.length ? `${proyectos.length} ${proyectos.length === 1 ? "proyecto" : "proyectos"}` : "Próximamente"}</span></a>
-        <a href="/posts"><Icono nombre="posts" /><strong>Posts</strong><span>{posts.length ? `${posts.length} ${posts.length === 1 ? "post" : "posts"}` : "Próximamente"}</span></a>
-        <a href="/actualizaciones"><Icono nombre="novedades" /><strong>Novedades</strong><span>{feedCompleto.length} entradas</span></a>
-        <a href="/sobre-mi"><Icono nombre="perfil" /><strong>Trayectoria</strong><span>Experiencia y formación</span></a>
-      </nav>
       <GraficoImpacto />
     </div>
   </section>
 
   <div class="contenedor">
-
-    <div class="pestanas" role="tablist" aria-label="Contenido de la portada">
-      <button type="button" role="tab" id="tab-nov" aria-controls="t-act-panel" aria-selected="true">Novedades</button>
-      <button type="button" role="tab" id="tab-perfil" aria-controls="t-ficha-panel" aria-selected="false">Perfil en breve</button>
-    </div>
-
-    <div class="panel" data-activa="novedades">
-      <section class="caja panel-nov" id="t-act-panel" aria-labelledby="t-act">
-        <div class="bloque-cabecera">
-          <div>
-            <h2 id="t-act">Últimas novedades</h2>
-            <p class="bloque-sub">Perfil, trayectoria, posts y proyectos.</p>
-          </div>
-          <a href="/actualizaciones">Ver todas</a>
-        </div>
-        <Feed items={feed} />
-      </section>
-
-      <aside class="ficha panel-perfil" id="t-ficha-panel" aria-labelledby="t-ficha">
-        <div class="ficha-banda" aria-hidden="true" style={perfil.banner ? `background-image:url(${perfil.banner});background-size:cover;background-position:center` : undefined}></div>
-        <div class="ficha-cuerpo">
-          {perfil.foto ? <img class="ficha-avatar" src={perfil.foto} alt={`Foto de ${perfil.nombre}`} width="84" height="84" /> : <div class="ficha-avatar" aria-hidden="true">JM</div>}
-          <h2 id="t-ficha">Perfil en breve</h2>
-          <p class="ficha-rol">{perfil.rol} en t2ó</p>
-          <dl>
-            <div><dt>Máster</dt><dd>Ciencia de Datos, UOC (en curso)</dd></div>
-            <div><dt>Grado</dt><dd>Estadística Empresarial, UMH</dd></div>
-            <div><dt>Ubicación</dt><dd>{perfil.ubicacion}</dd></div>
-          </dl>
-          <ul class="cifras">
-            {cifras.map((c) => <li><strong>{c.valor}</strong><span>{c.texto}</span></li>)}
-          </ul>
-          <ul class="etiquetas">{stack.map((s) => <li>{s}</li>)}</ul>
-          <div class="ficha-enlaces">
-            <a href={perfil.enlaces.linkedin} target="_blank" rel="noopener">LinkedIn</a>
-            <a href={perfil.enlaces.github} target="_blank" rel="noopener">GitHub</a>
-            <a href="/sobre-mi">Trayectoria completa</a>
-          </div>
-        </div>
-      </aside>
-    </div>
-
     <section class="bloque" aria-labelledby="t-port">
       <div class="bloque-cabecera">
         <div>
@@ -106,21 +70,52 @@ const cifras = [
       )}
     </section>
 
-    <section class="bloque" aria-labelledby="t-posts">
-      <div class="bloque-cabecera">
-        <div>
-          <h2 id="t-posts">Últimos posts</h2>
-          <p class="bloque-sub">Ideas sobre medición, causalidad y datos.</p>
+    {posts.length > 0 && (
+      <section class="bloque" aria-labelledby="t-posts">
+        <div class="bloque-cabecera">
+          <div>
+            <h2 id="t-posts">Últimos posts</h2>
+            <p class="bloque-sub">Ideas sobre medición, causalidad y datos.</p>
+          </div>
+          <a href="/posts">Ver todos</a>
         </div>
-        {posts.length > 0 && <a href="/posts">Ver todos</a>}
-      </div>
-      {posts.length ? (
-        posts.length === 1 ? <Tarjeta tipo="post" entrada={posts[0]} destacada /> :
-        <div class="rejilla-tarjetas carrusel">{posts.slice(0, 3).map((p) => <Tarjeta tipo="post" entrada={p} />)}</div>
-      ) : (
-        <div class="vacio"><span class="vacio-icono" aria-hidden="true"></span><p>Pronto publicaré aquí ideas sobre medición, causalidad y datos.</p></div>
-      )}
-    </section>
+        {posts.length === 1 ? <Tarjeta tipo="post" entrada={posts[0]} destacada /> :
+          <div class="rejilla-tarjetas carrusel">{posts.slice(0, 3).map((p) => <Tarjeta tipo="post" entrada={p} />)}</div>}
+      </section>
+    )}
+
+    <div class="p-bento">
+      <section class="caja p-novedades" aria-labelledby="t-act">
+        <div class="bloque-cabecera">
+          <h2 id="t-act">Últimas novedades</h2>
+          <a href="/actualizaciones">Ver todas</a>
+        </div>
+        <ol class="p-lista">
+          {feed.map((i) => (
+            <li class={`p-item tl-${i.tipo}`}>
+              <span class="p-punto" aria-hidden="true"></span>
+              <div class="p-item-texto">
+                {i.href ? <a href={i.href}>{i.titulo}</a> : <span>{i.titulo}</span>}
+                <div class="p-item-meta"><Chip tipo={i.tipo} /><time datetime={i.fecha.toISOString()}>{formatoMes(i.fecha)}</time></div>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <aside class="caja p-ahora" aria-labelledby="t-ahora">
+        <div class="p-ahora-banda" aria-hidden="true" style={perfil.banner ? `background-image:url(${perfil.banner})` : undefined}></div>
+        <h2 id="t-ahora">Ahora mismo</h2>
+        <dl>
+          {ahora.map((a) => <div><dt>{a.titulo}</dt><dd>{a.texto}</dd></div>)}
+        </dl>
+        <ul class="etiquetas">{stack.map((s) => <li>{s}</li>)}</ul>
+        <div class="p-ahora-enlaces">
+          <a href="/sobre-mi">Trayectoria completa</a>
+          <a href={perfil.enlaces.github} target="_blank" rel="noopener">GitHub</a>
+        </div>
+      </aside>
+    </div>
   </div>
   <script>
     document.addEventListener("astro:page-load", () => {
@@ -131,14 +126,6 @@ const cifras = [
           const t = tarjetas[1];
           c.scrollLeft = t.offsetLeft - (c.clientWidth - t.offsetWidth) / 2;
         }
-      });
-      const panel = document.querySelector<HTMLElement>(".panel");
-      const tabs = document.querySelectorAll<HTMLButtonElement>(".pestanas [role=tab]");
-      tabs.forEach((t, k) => {
-        t.onclick = () => {
-          tabs.forEach((x) => x.setAttribute("aria-selected", String(x === t)));
-          if (panel) panel.dataset.activa = k === 0 ? "novedades" : "perfil";
-        };
       });
     });
   </script>

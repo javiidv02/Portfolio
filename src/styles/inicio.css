@@ -1,0 +1,62 @@
+/* Portada: hero con identidad y cifras, portfolio primero, novedades y "ahora mismo" en dos columnas */
+.p-hero { display: grid; grid-template-columns: 1.05fr 1fr; gap: 3rem; align-items: center; padding-top: 5rem; padding-bottom: 3rem; }
+.p-id { display: flex; align-items: center; gap: .8rem; margin-bottom: .9rem; }
+.p-id img { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; border: 2px solid #fff; box-shadow: 0 0 0 1px color-mix(in srgb, var(--tono) 30%, var(--linea)); }
+.p-id .hero-rol { margin: 0; }
+.p-ubicacion { margin: .1rem 0 0; font-size: .85rem; color: var(--tenue); }
+.p-hero h1 { font-size: clamp(2.3rem, 4.6vw, 3.3rem); line-height: 1.05; margin: 0 0 1rem; }
+.p-hero .hero-resumen { margin: 0 0 1.1rem; }
+.p-cifras { list-style: none; padding: 0; margin: 0 0 1.4rem; display: flex; gap: .5rem; flex-wrap: wrap; }
+.p-cifras li { display: flex; align-items: baseline; gap: .4rem; background: #fff; border: 1px solid var(--linea); border-radius: 999px; padding: .35rem .85rem; }
+.p-cifras strong { font: 500 1rem var(--mono); color: color-mix(in srgb, var(--tono) 80%, var(--tinta)); }
+.p-cifras span { font-size: .85rem; color: var(--tenue); }
+.p-acciones { display: flex; gap: .65rem; flex-wrap: wrap; }
+
+.p-bento { display: grid; grid-template-columns: 1.35fr 1fr; gap: 1.5rem; align-items: stretch; margin: 3rem 0 3.5rem; }
+.p-novedades .bloque-cabecera, .p-ahora h2 { margin-bottom: .9rem; }
+.p-lista { list-style: none; margin: 0; padding: 0; }
+.p-item { display: grid; grid-template-columns: 14px 1fr; gap: .85rem; padding: .7rem 0; border-top: 1px solid var(--linea); position: relative; }
+.p-item:first-child { border-top: 0; padding-top: .2rem; }
+.p-punto { width: 10px; height: 10px; border-radius: 50%; background: var(--c); margin-top: .45rem; box-shadow: 0 0 0 4px var(--cf); }
+.p-item-texto { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; min-width: 0; }
+.p-item-texto > a, .p-item-texto > span { font-weight: 500; color: var(--tinta); text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.p-item-texto > a::after { content: ""; position: absolute; inset: 0; }
+.p-item:has(a):hover .p-item-texto > a { color: var(--c); }
+.p-item-meta { display: flex; align-items: center; gap: .5rem; flex: none; font: 400 .78rem var(--mono); color: var(--tenue); }
+
+.p-ahora { padding-top: 0; overflow: hidden; }
+.p-ahora-banda { height: 64px; margin: 0 -1.5rem 1.1rem; background: var(--acento) center/cover; }
+.p-ahora h2 { font-size: 1.2rem; }
+.p-ahora dl { margin: 0 0 1rem; display: grid; gap: .75rem; }
+.p-ahora dt { font-size: .75rem; font-weight: 600; color: var(--acento-2); letter-spacing: .02em; }
+.p-ahora dd { margin: .1rem 0 0; font-size: .93rem; line-height: 1.45; color: #2A3446; }
+.p-ahora .etiquetas { margin: 0 0 1rem; }
+.p-ahora-enlaces { display: flex; gap: 1.1rem; margin-top: auto; padding: .9rem 0 .8rem; border-top: 1px solid var(--linea); font-size: .9rem; font-weight: 500; }
+
+@media (max-width: 960px) {
+  .p-hero { grid-template-columns: 1fr; gap: 2rem; }
+  .p-bento { grid-template-columns: 1fr; }
+}
+@media (max-width: 760px) {
+  .p-hero { padding-top: calc(1.4rem + env(safe-area-inset-top)); padding-bottom: 1.4rem; gap: 1.1rem; }
+  .p-id { margin-bottom: .6rem; }
+  .p-id img { width: 44px; height: 44px; }
+  .p-hero h1 { font-size: 2rem; margin-bottom: .7rem; }
+  .p-hero .hero-resumen { margin-bottom: .8rem; }
+  .p-cifras { display: grid; grid-template-columns: repeat(3, 1fr); gap: .4rem; margin-bottom: .9rem; }
+  .p-cifras li { flex-direction: column; align-items: center; gap: 0; border-radius: 10px; padding: .45rem .3rem; }
+  .p-cifras span { font-size: .75rem; }
+  .p-acciones { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+  .p-acciones .boton { justify-content: center; text-align: center; padding-left: .5rem; padding-right: .5rem; font-size: .9rem; }
+  .p-hero .grafico svg { max-height: 130px; }
+  .p-bento { margin: 2rem 0 2rem; gap: 1rem; }
+  .p-item-texto { flex-direction: column; gap: .25rem; }
+  .p-item-texto > a, .p-item-texto > span { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .p-ahora-banda { margin: 0 -1rem 1rem; height: 52px; }
+}
+@media (min-width: 761px) { .p-item { padding: .85rem 0; } }
+@media (max-width: 760px) {
+  .p-item:nth-child(n+5) { display: none; }
+  .p-ahora .etiquetas { display: none; }
+  .p-hero .leyenda { font-size: .78rem; gap: .2rem .8rem; }
+}
