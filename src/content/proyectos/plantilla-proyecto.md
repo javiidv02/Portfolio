@@ -7,7 +7,7 @@ repositorio: "https://github.com/javiidv02/nombre-del-repositorio"
 borrador: true
 ---
 
-Plantilla para nuevos proyectos. Copia este archivo, cámbiale el nombre (será la dirección de la página, por ejemplo `mi-proyecto.md` → `/proyectos/mi-proyecto`) y pon `borrador: true` cuando quieras publicarlo.
+Plantilla para nuevos proyectos. Copia este archivo, cámbiale el nombre (será la dirección de la página, por ejemplo `mi-proyecto.md` → `/portfolio/mi-proyecto`) y cambia `borrador: true` por `borrador: false` cuando quieras publicarlo.
 
 ## La idea
 
