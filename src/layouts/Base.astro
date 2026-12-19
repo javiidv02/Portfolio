@@ -1,5 +1,7 @@
 ---
 import "../styles/global.css";
+import { ClientRouter } from "astro:transitions";
+import Icono from "../components/Icono.astro";
 import { perfil } from "../data/perfil";
 
 interface Props {
@@ -8,20 +10,21 @@ interface Props {
 }
 const { titulo, descripcion = perfil.resumen } = Astro.props;
 const tituloCompleto = titulo ? `${titulo} | ${perfil.nombre}` : `${perfil.nombre} | ${perfil.rol}`;
-const ruta = Astro.url.pathname;
+const ruta = Astro.url.pathname.replace(/\/$/, "") || "/";
 const nav = [
-  { href: "/portfolio", texto: "Portfolio" },
-  { href: "/posts", texto: "Posts" },
-  { href: "/actualizaciones", texto: "Actualizaciones" },
-  { href: "/sobre-mi", texto: "Sobre mí" },
-];
-const activo = (href: string) => ruta === href || ruta.startsWith(href + "/");
+  { href: "/portfolio", texto: "Portfolio", corto: "Portfolio", icono: "portfolio" },
+  { href: "/posts", texto: "Posts", corto: "Posts", icono: "posts" },
+  { href: "/actualizaciones", texto: "Actualizaciones", corto: "Novedades", icono: "novedades" },
+  { href: "/sobre-mi", texto: "Sobre mí", corto: "Sobre mí", icono: "perfil" },
+] as const;
+const activo = (href: string) => (href === "/" ? ruta === "/" : ruta === href || ruta.startsWith(href + "/"));
 ---
 <!doctype html>
 <html lang="es">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#FFFFFF" />
     <title>{tituloCompleto}</title>
     <meta name="description" content={descripcion} />
     <meta property="og:title" content={tituloCompleto} />
@@ -34,13 +37,15 @@ const activo = (href: string) => ruta === href || ruta.startsWith(href + "/");
       href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Serif:ital,wght@0,400;0,500;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap"
       rel="stylesheet"
     />
+    <ClientRouter fallback="swap" />
   </head>
   <body>
     <a class="saltar" href="#contenido">Ir al contenido</a>
+    <div class="carga" aria-hidden="true" transition:persist></div>
     <header class="cabecera">
       <div class="contenedor cabecera-fila">
         <a href="/" class="marca" aria-current={ruta === "/" ? "page" : undefined}>{perfil.nombre}</a>
-        <nav aria-label="Principal">
+        <nav class="nav-superior" aria-label="Principal">
           <ul>
             {nav.map((n) => (
               <li><a href={n.href} aria-current={activo(n.href) ? "page" : undefined}>{n.texto}</a></li>
@@ -50,7 +55,7 @@ const activo = (href: string) => ruta === href || ruta.startsWith(href + "/");
       </div>
     </header>
 
-    <main id="contenido">
+    <main id="contenido" transition:animate="fade">
       <slot />
     </main>
 
@@ -64,5 +69,46 @@ const activo = (href: string) => ruta === href || ruta.startsWith(href + "/");
         </ul>
       </div>
     </footer>
+
+    <nav class="tabbar" aria-label="Navegación móvil">
+      <a href="/" aria-current={ruta === "/" ? "page" : undefined}><Icono nombre="inicio" /><span>Inicio</span></a>
+      {nav.map((n) => (
+        <a href={n.href} aria-current={activo(n.href) ? "page" : undefined}><Icono nombre={n.icono} /><span>{n.corto}</span></a>
+      ))}
+    </nav>
+
+    <div class="aviso" role="status" aria-live="polite"></div>
+
+    <script>
+      // Barra de carga fina mientras se cambia de página
+      const barra = () => document.querySelector<HTMLElement>(".carga");
+      document.addEventListener("astro:before-preparation", () => barra()?.classList.add("activa"));
+      document.addEventListener("astro:after-swap", () => barra()?.classList.remove("activa"));
+
+      // Aviso breve (por ejemplo, "Enlace copiado")
+      (window as any).avisar = (texto: string) => {
+        const a = document.querySelector<HTMLElement>(".aviso");
+        if (!a) return;
+        a.textContent = texto;
+        a.classList.add("visible");
+        clearTimeout((a as any)._t);
+        (a as any)._t = setTimeout(() => a.classList.remove("visible"), 2200);
+      };
+
+      // Botones de compartir
+      document.addEventListener("astro:page-load", () => {
+        document.querySelectorAll<HTMLButtonElement>("[data-compartir]").forEach((b) => {
+          b.onclick = async () => {
+            const datos = { title: document.title, url: location.href };
+            if (navigator.share) {
+              try { await navigator.share(datos); } catch {}
+            } else {
+              await navigator.clipboard.writeText(location.href);
+              (window as any).avisar("Enlace copiado");
+            }
+          };
+        });
+      });
+    </script>
   </body>
 </html>

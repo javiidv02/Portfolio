@@ -7,6 +7,9 @@ export const perfil = {
   ubicacion: "Elche y Madrid",
   resumen:
     "Analista de datos especializado en medir el impacto real del marketing: qué parte de las ventas se debe a la publicidad y qué parte habría llegado igualmente.",
+  // Imágenes en public/img/. Si están vacías se muestran las iniciales y una banda azul.
+  foto: "",
+  banner: "",
   enlaces: {
     linkedin: "https://www.linkedin.com/in/javier-maci%C3%A1-dav%C3%B3-228374235/",
     github: "https://github.com/javiidv02",

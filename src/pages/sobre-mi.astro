@@ -5,13 +5,21 @@ import { sobreMi, experiencia, formacion, certificaciones, herramientas } from "
 ---
 <Base titulo="Sobre mí" descripcion="Trayectoria, formación y certificaciones de Javier Maciá Davó.">
   <CabeceraPagina titulo="Sobre mí" texto="Trayectoria, formación y certificaciones." />
+  <nav class="indice" aria-label="Secciones de la página">
+    <div class="contenedor">
+      <a href="#experiencia">Experiencia</a>
+      <a href="#formacion">Formación</a>
+      <a href="#certificaciones">Certificaciones</a>
+      <a href="#herramientas">Herramientas</a>
+    </div>
+  </nav>
   <div class="contenedor pagina-cuerpo">
 
   <div class="prosa">
     {sobreMi.map((p) => <p>{p}</p>)}
   </div>
 
-  <section class="seccion" aria-labelledby="t-exp">
+  <section class="seccion" id="experiencia" aria-labelledby="t-exp">
     <h2 id="t-exp">Experiencia</h2>
     <ol class="cronologia">
       {experiencia.map((e) => (
@@ -27,7 +35,7 @@ import { sobreMi, experiencia, formacion, certificaciones, herramientas } from "
     </ol>
   </section>
 
-  <section class="seccion" aria-labelledby="t-form">
+  <section class="seccion" id="formacion" aria-labelledby="t-form">
     <h2 id="t-form">Formación</h2>
     <ol class="cronologia">
       {formacion.map((f) => (
@@ -43,7 +51,7 @@ import { sobreMi, experiencia, formacion, certificaciones, herramientas } from "
     </ol>
   </section>
 
-  <section class="seccion" aria-labelledby="t-cert">
+  <section class="seccion" id="certificaciones" aria-labelledby="t-cert">
     <h2 id="t-cert">Certificaciones</h2>
     <ul class="certs">
       {certificaciones.map((c) => (
@@ -61,7 +69,7 @@ import { sobreMi, experiencia, formacion, certificaciones, herramientas } from "
     </ul>
   </section>
 
-  <section class="seccion" aria-labelledby="t-herr">
+  <section class="seccion" id="herramientas" aria-labelledby="t-herr">
     <h2 id="t-herr">Herramientas y métodos</h2>
     <dl class="herramientas">
       {herramientas.map((h) => (
@@ -75,4 +83,17 @@ import { sobreMi, experiencia, formacion, certificaciones, herramientas } from "
     </dl>
   </section>
   </div>
+  <script>
+    document.addEventListener("astro:page-load", () => {
+      const enlaces = document.querySelectorAll<HTMLAnchorElement>(".indice a");
+      if (!enlaces.length) return;
+      const marcar = (id: string) =>
+        enlaces.forEach((a) => a.setAttribute("aria-current", String(a.hash === "#" + id)));
+      const obs = new IntersectionObserver(
+        (entradas) => entradas.forEach((e) => e.isIntersecting && marcar(e.target.id)),
+        { rootMargin: "-30% 0px -60% 0px" }
+      );
+      document.querySelectorAll("section.seccion[id]").forEach((s) => obs.observe(s));
+    });
+  </script>
 </Base>

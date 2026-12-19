@@ -23,17 +23,23 @@ const filtros = [
         </button>
       ))}
     </div>
+    <p class="contador" aria-live="polite">Mostrando {feed.length} de {feed.length}</p>
     <div class="timeline-ancha"><Feed items={feed} /></div>
   </div>
   <script>
-    const botones = document.querySelectorAll<HTMLButtonElement>(".filtro");
-    const items = document.querySelectorAll<HTMLElement>(".tl-item");
-    botones.forEach((b) =>
-      b.addEventListener("click", () => {
-        const f = b.dataset.filtro;
-        botones.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
-        items.forEach((i) => (i.hidden = f !== "todo" && i.dataset.tipo !== f));
-      })
-    );
+    document.addEventListener("astro:page-load", () => {
+      const botones = document.querySelectorAll<HTMLButtonElement>(".filtro");
+      const items = document.querySelectorAll<HTMLElement>(".tl-item");
+      const contador = document.querySelector(".contador");
+      botones.forEach((b) => {
+        b.onclick = () => {
+          const f = b.dataset.filtro;
+          botones.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+          let n = 0;
+          items.forEach((i) => { i.hidden = f !== "todo" && i.dataset.tipo !== f; if (!i.hidden) n++; });
+          if (contador) contador.textContent = `Mostrando ${n} de ${items.length}`;
+        };
+      });
+    });
   </script>
 </Base>
