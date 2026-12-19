@@ -18,6 +18,7 @@ export const perfil = {
     linkedin: "https://www.linkedin.com/in/javier-maci%C3%A1-dav%C3%B3-228374235/",
     github: "https://github.com/javiidv02",
     email: "", // opcional
+    cv: "/documentos/cv-javier-macia.pdf",
   },
 };
 
@@ -41,28 +42,28 @@ export const experiencia = [
     logo: "/img/logos/t2o.png",
     fechas: "Nov 2025 – actualidad",
     descripcion:
-      "Modelos de Marketing Mix Modeling, tests de incrementalidad e inferencia causal para medir el retorno de la inversión publicitaria y orientar el reparto de presupuesto.",
+      "Mido el efecto real de las campañas con Causal Impact, modelos de atribución con regresión y preanálisis de GeoLift (potencia y efecto mínimo detectable). Presento a clientes los resultados, sus límites y recomendaciones.",
   },
   {
-    puesto: "Sales Support Analyst (prácticas)",
-    empresa: "EPS",
+    puesto: "Analista de soporte de ventas",
+    empresa: "Euro Pool System",
     logo: "/img/logos/eps.png",
-    fechas: "",
-    descripcion: "Análisis de datos comerciales y apoyo al equipo de ventas.",
+    fechas: "2024 – 2025",
+    descripcion: "Automatización y depuración de datos para KPIs, informes y dashboards de seguimiento; modelos de previsión y análisis de colas para estudiar demanda, capacidad y tiempos de respuesta.",
   },
   {
-    puesto: "Analista de datos (prácticas)",
-    empresa: "GreenE",
-    logo: "/img/logos/greene.png",
-    fechas: "",
-    descripcion: "",
-  },
-  {
-    puesto: "Analista de datos (prácticas)",
-    empresa: "Universidad Miguel Hernández",
+    puesto: "Analista de datos",
+    empresa: "Observatorio Ocupacional UMH",
     logo: "/img/logos/umh.png",
-    fechas: "",
-    descripcion: "",
+    fechas: "2024",
+    descripcion: "Depuración y análisis estadístico de datos de inserción laboral para un estudio nacional del mercado laboral.",
+  },
+  {
+    puesto: "Analista de datos",
+    empresa: "Greene Enterprise",
+    logo: "/img/logos/greene.png",
+    fechas: "2023 – 2024",
+    descripcion: "Dashboards en Power BI y algoritmos en Python para visualizar indicadores y analizar relaciones entre variables.",
   },
 ];
 
