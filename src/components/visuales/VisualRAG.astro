@@ -22,6 +22,7 @@ const pasos = [
       <strong>Arquitectura del sistema RAG</strong>
       <span>De un tema suelto a un informe consultable en lenguaje natural. Python en Google Colab.</span>
     </figcaption>
+    <p class="sencillo vp-sencillo-cab"><b>En sencillo.</b> Funciona como un documentalista: busca noticias, las resume en un informe, lo archiva por temas y responde a tus preguntas usando solo lo que ha leído.</p>
     <ol class="vp-flujo">
       {pasos.map((p, k) => <li><span class="vp-n">{k + 1}</span><strong>{p.t}</strong><span class="vp-flujo-d">{p.d}</span><span class="vp-tec">{p.tec.map((t) => <code>{t}</code>)}</span></li>)}
     </ol>

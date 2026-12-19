@@ -8,6 +8,8 @@ import FinArticulo from "../../components/FinArticulo.astro";
 import { publicados } from "../../data/util";
 import { getCollection, render } from "astro:content";
 import { formatoFecha } from "../../data/util";
+import { conMates } from "../../data/mates";
+import "katex/dist/katex.min.css";
 
 export async function getStaticPaths() {
   const items = publicados(await getCollection("proyectos"));
@@ -39,7 +41,7 @@ const d = entry.data;
     {d.ficha.length > 0 && (
       <section class="ficha-tecnica" aria-labelledby="t-ficha">
         <h2 id="t-ficha">Ficha técnica</h2>
-        <dl>{d.ficha.map((f) => <div><dt>{f.k}</dt><dd>{f.v}</dd></div>)}</dl>
+        <dl>{d.ficha.map((f) => <div><dt>{f.k}</dt><dd set:html={conMates(f.v)} /></div>)}</dl>
       </section>
     )}
     {d.visual && <VisualProyecto visual={d.visual} />}

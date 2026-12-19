@@ -6,6 +6,7 @@ import FinArticulo from "../../components/FinArticulo.astro";
 import { publicados } from "../../data/util";
 import { getCollection, render } from "astro:content";
 import { formatoFecha, minutosLectura } from "../../data/util";
+import "katex/dist/katex.min.css";
 
 export async function getStaticPaths() {
   const items = publicados(await getCollection("posts"));

@@ -28,6 +28,8 @@ El asistente funciona en tres pasos:
 
 ## Detalle técnico
 
+> **En sencillo.** El informe se parte en trozos y cada trozo se convierte en una lista de números que resume su significado. Ante una pregunta, el sistema busca los trozos con el significado más parecido y el modelo responde usando solo esos trozos.
+
 - **Ingesta.** El módulo `eventregistry` busca hasta 10 artículos recientes sobre el tema. Si la API no devuelve nada, un navegador Chromium headless controlado con Selenium recorre los resultados de Google y extrae el texto de cada página.
 - **Síntesis.** Dos «asistentes» sobre Groq. Uno con `llama3-70b-8192` selecciona y resume las noticias en un JSON (título, URL y resumen). Otro con `llama3-8b-8192` corrige la redacción, porque tiene más cuota de tokens por minuto. El informe se maqueta con python-docx y se exporta a PDF.
 - **Indexación.** El PDF se trocea con `RecursiveCharacterTextSplitter` (fragmentos de 700 caracteres con 70 de solape). Los embeddings salen de `paraphrase-multilingual-MiniLM-L12-v2`, que funciona en español, y se guardan en ChromaDB.

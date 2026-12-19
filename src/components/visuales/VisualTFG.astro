@@ -1,15 +1,33 @@
 ---
 // Región factible del ejemplo del TFG (capítulo 3) y efecto de subir la demanda mínima de 30 a 35.
 // min 5x1 + 4x2  s.a. 2x1 + x2 <= 100, x1 <= 40, x2 <= 60, x1 + x2 >= 30, x >= 0  ->  óptimo (0, 30), 120 €
+import Formula from "../Formula.astro";
 interface Props { mini?: boolean }
 const { mini = false } = Astro.props;
-const W = 560, H = 340, M = { t: 18, r: 18, b: 42, l: 46 };
+const W = 680, H = 320, M = { t: 16, r: 18, b: 42, l: 46 };
 const X = 48, Y = 66;
 const x = (v: number) => M.l + (v / X) * (W - M.l - M.r);
 const y = (v: number) => H - M.b - (v / Y) * (H - M.t - M.b);
 const pts = (a: number[][]) => a.map(([p, q]) => `${x(p).toFixed(1)},${y(q).toFixed(1)}`).join(" ");
 const region = pts([[0, 30], [30, 0], [40, 0], [40, 20], [20, 60], [0, 60]]);
 const ticksX = [0, 10, 20, 30, 40], ticksY = [0, 20, 40, 60];
+const mates = [
+  {
+    tit: "Planteamiento",
+    tex: String.raw`\begin{aligned} \min_{x}\;\; & 5x_1 + 4x_2 \\ \text{s.a.}\;\; & 2x_1 + x_2 \le 100 \\ & x_1 \le 40,\quad x_2 \le 60 \\ & x_1 + x_2 \ge 30,\quad x \ge 0 \end{aligned}`,
+    sencillo: "Una fábrica decide cuántas unidades de P1 y P2 hacer al día gastando lo mínimo, sin pasarse de material ni de capacidad y sirviendo al menos 30 unidades.",
+  },
+  {
+    tit: "Solución (linprog)",
+    tex: String.raw`\begin{array}{l} \bar x = (0,\ 30), \qquad v = 120\ \text{€} \\[2pt] \text{activa: } -x_1 - x_2 \le -30, \qquad \lambda = 4 \end{array}`,
+    sencillo: "Lo más barato es hacer 30 unidades de P2 y ninguna de P1: 120 € al día. Solo «aprieta» el pedido mínimo, y cada unidad más que se exija sube el coste 4 €.",
+  },
+  {
+    tit: "Estabilidad: módulo de Lipschitz (quadprog)",
+    tex: String.raw`\begin{aligned} \operatorname{lip} F(\bar b, \bar x) &= \frac{1}{d\big(0,\ \operatorname{conv}\{a_i : i \in I_b(\bar x)\}\big)} \\[4pt] &= \frac{1}{\lVert(-1,\,-1)\rVert} = \frac{1}{\sqrt{2}} \approx 0{,}7071 \end{aligned}`,
+    sencillo: "Si los límites cambian un poco, basta corregir el plan como mucho 0,71 veces ese cambio para que vuelva a cumplirlo todo. La decisión es estable.",
+  },
+];
 ---
 {mini ? (
   <svg class="vp-mini" viewBox={`${x(-3)} ${y(64)} ${x(46) - x(-3)} ${y(-3) - y(64)}`} aria-hidden="true" preserveAspectRatio="xMidYMid meet">
@@ -23,9 +41,9 @@ const ticksX = [0, 10, 20, 30, 40], ticksY = [0, 20, 40, 60];
   <figure class="vp vp-tecnico">
     <figcaption class="vp-cab">
       <strong>Caso aplicado: región factible, óptimo y perturbación de b</strong>
-      <span>Zona verde: conjunto factible F(b). Si la demanda mínima pasa de 30 a 35, el óptimo se desplaza por el eje x₂.</span>
+      <span>La zona verde son todos los planes de producción posibles. Si la demanda mínima pasa de 30 a 35 (línea ámbar), el plan óptimo sube por el eje vertical.</span>
     </figcaption>
-    <div class="vp-cuerpo vp-dos">
+    <div class="vp-cuerpo vp-grafico">
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Zona de planes de producción posibles. El plan más barato es fabricar 0 unidades de P1 y 30 de P2, con un coste de 120 euros. Si la demanda mínima sube a 35, el óptimo pasa a 35 unidades de P2 y 140 euros.">
         {ticksY.map((t) => <g><line class="vp-rej" x1={M.l} x2={W - M.r} y1={y(t)} y2={y(t)} /><text class="vp-eje-t" x={M.l - 8} y={y(t) + 4} text-anchor="end">{t}</text></g>)}
         {ticksX.map((t) => <text class="vp-eje-t" x={x(t)} y={H - M.b + 18} text-anchor="middle">{t}</text>)}
@@ -43,20 +61,14 @@ const ticksX = [0, 10, 20, 30, 40], ticksY = [0, 20, 40, 60];
         <text class="vp-eje-n" x={(M.l + W - M.r) / 2} y={H - 6} text-anchor="middle">Unidades de P1 al día</text>
         <text class="vp-eje-n" transform={`translate(12 ${(M.t + H - M.b) / 2}) rotate(-90)`} text-anchor="middle">Unidades de P2</text>
       </svg>
-      <div class="vp-formula" aria-label="Formulación del problema">
-        <p class="vp-f-tit">Primal</p>
-        <p><b>min</b> 5x₁ + 4x₂</p>
-        <p><b>s.a.</b> 2x₁ + x₂ ≤ 100</p>
-        <p class="vp-f-ind">x₁ ≤ 40,  x₂ ≤ 60</p>
-        <p class="vp-f-ind">x₁ + x₂ ≥ 30,  x ≥ 0</p>
-        <p class="vp-f-tit">Solución (linprog)</p>
-        <p>x̄ = (0, 30),  v = 120 €</p>
-        <p>activa: −x₁ − x₂ ≤ −30,  λ = 4</p>
-        <p class="vp-f-tit">Módulo de Lipschitz</p>
-        <p>lip = 1 / d(0, conv{"{"}aᵢ : i ∈ I(x̄){"}"})</p>
-        <p>d = ‖(−1, −1)‖ = √2 ≈ 1,4142 (quadprog)</p>
-        <p class="vp-f-res">lip ≈ 0,7071</p>
-      </div>
+    </div>
+    <div class="vp-mates" aria-label="Formulación matemática y su traducción">
+      {mates.map((m) => (
+        <div class="vp-mates-fila">
+          <div class="vp-mates-tex"><span class="vp-mates-tit">{m.tit}</span><Formula bloque tex={m.tex} /></div>
+          <p class="sencillo"><b>En sencillo.</b> {m.sencillo}</p>
+        </div>
+      ))}
     </div>
   </figure>
 )}

@@ -1,0 +1,8 @@
+---
+// Fórmula LaTeX renderizada con KaTeX al compilar (sin JavaScript en el navegador).
+import { tex as render } from "../data/mates";
+interface Props { tex: string; bloque?: boolean }
+const { tex, bloque = false } = Astro.props;
+const html = render(tex, bloque);
+---
+<span class:list={["formula", { "formula-bloque": bloque }]} set:html={html} />

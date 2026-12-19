@@ -14,13 +14,14 @@ import rf from "../../data/cancer-rf.json";
 const r = rf.res;
 const maxCm = Math.max(r.tn, r.fp, r.fn, r.tp);
 const pct = (v: number, dec = 1, p = true) => p ? (v * 100).toFixed(dec).replace(".", ",") + " %" : v.toFixed(dec).replace(".", ",");
+const de100 = (v: number) => Math.round(v * 100);
 const metricas = [
-  { k: "Exactitud", v: pct(r.accuracy), w: r.accuracy * 100 },
-  { k: "Sensibilidad (recall)", v: pct(r.sensibilidad), w: r.sensibilidad * 100 },
-  { k: "Especificidad", v: pct(r.especificidad), w: r.especificidad * 100 },
-  { k: "Precisión", v: pct(r.precision), w: r.precision * 100 },
-  { k: "F1", v: pct(r.f1, 3, false), w: r.f1 * 100 },
-  { k: "AUC ROC", v: pct(r.auc, 3, false), w: r.auc * 100 },
+  { k: "Exactitud", v: pct(r.accuracy), w: r.accuracy * 100, s: `Acierta ${de100(r.accuracy)} de cada 100 tumores.` },
+  { k: "Sensibilidad (recall)", v: pct(r.sensibilidad), w: r.sensibilidad * 100, s: `Detecta ${de100(r.sensibilidad)} de cada 100 malignos.` },
+  { k: "Especificidad", v: pct(r.especificidad), w: r.especificidad * 100, s: `Descarta bien ${de100(r.especificidad)} de cada 100 benignos.` },
+  { k: "Precisión", v: pct(r.precision), w: r.precision * 100, s: `Cuando avisa de «maligno», acierta ${de100(r.precision)} de cada 100.` },
+  { k: "F1", v: pct(r.f1, 3, false), w: r.f1 * 100, s: "Equilibrio entre detectar y no dar falsas alarmas (máximo 1)." },
+  { k: "AUC ROC", v: pct(r.auc, 3, false), w: r.auc * 100, s: `Puntúa más alto a un maligno que a un benigno ${de100(r.auc)} de cada 100 veces.` },
 ];
 const nombres: Record<string, string> = {
   "worst radius": "Radio (peor)", "worst area": "Área (peor)", "worst concave points": "Puntos cóncavos (peor)",
@@ -51,7 +52,7 @@ const fmt = (v: number) => v.toFixed(1).replace(".", ",") + " %";
   <figure class="vp vp-tecnico">
     <figcaption class="vp-cab">
       <strong>Evaluación del modelo ganador: bosque aleatorio</strong>
-      <span>Predicciones fuera de muestra con validación cruzada estratificada de 10 particiones · 569 tumores · clase positiva: maligno.</span>
+      <span>Cada tumor se predice con un modelo que no lo vio al entrenar (validación cruzada estratificada de 10 particiones). 569 tumores; clase positiva: maligno.</span>
     </figcaption>
     <div class="vp-cuerpo">
       <div class="vp-rejilla">
@@ -66,11 +67,13 @@ const fmt = (v: number) => v.toFixed(1).replace(".", ",") + " %";
             <div class="cm-c cm-mal" style={`--a:${(r.fn / maxCm).toFixed(2)}`}><strong>{r.fn}</strong><span>FN</span></div>
             <div class="cm-c cm-ok" style={`--a:${(r.tp / maxCm).toFixed(2)}`}><strong>{r.tp}</strong><span>VP</span></div>
           </div>
+          <p class="cm-ley"><span><i class="cm-i-ok"></i>acierto</span><span><i class="cm-i-mal"></i>error</span><span>VN/VP: verdaderos negativos/positivos · FP/FN: falsos</span></p>
+          <p class="sencillo"><b>En sencillo.</b> De {r.tp + r.fn} tumores malignos detecta {r.tp} y se le escapan {r.fn}. De {r.tn + r.fp} benignos, da falsa alarma en {r.fp}.</p>
         </section>
         <section class="vp-panel" aria-label="Métricas">
           <h4>Métricas</h4>
           <dl class="vp-metricas">
-            {metricas.map((m) => <div><dt>{m.k}</dt><dd>{m.v}</dd><span style={`--w:${m.w}%`}></span></div>)}
+            {metricas.map((m) => <div><dt>{m.k}</dt><dd>{m.v}</dd><span style={`--w:${m.w}%`}></span><small>{m.s}</small></div>)}
           </dl>
         </section>
         <section class="vp-panel" aria-label="Curva ROC">
@@ -86,6 +89,7 @@ const fmt = (v: number) => v.toFixed(1).replace(".", ",") + " %";
             <text class="vp-eje-n" transform={`translate(12 ${(ry(0) + ry(1)) / 2}) rotate(-90)`} text-anchor="middle">Sensibilidad</text>
             <text class="vp-nota" x={rx(.62)} y={ry(.42)}>azar</text>
           </svg>
+          <p class="sencillo"><b>En sencillo.</b> Cuanto más se pega la curva a la esquina superior izquierda, mejor. La diagonal sería tirar una moneda.</p>
         </section>
         <section class="vp-panel" aria-label="Importancia de variables">
           <h4>Importancia de variables (Gini)</h4>
@@ -93,6 +97,7 @@ const fmt = (v: number) => v.toFixed(1).replace(".", ",") + " %";
             {imp.map((v) => <li><span>{v.n}</span><i style={`--w:${(v.v / imp[0].v * 100).toFixed(1)}%`}></i><b>{v.v.toFixed(3).replace(".", ",")}</b></li>)}
           </ol>
           <p class="vp-mini-nota">«peor» = media de los tres valores más extremos de cada imagen.</p>
+          <p class="sencillo"><b>En sencillo.</b> Lo que más pesa para decidir es el tamaño del núcleo de la célula y lo irregular de su contorno.</p>
         </section>
       </div>
       <section class="vp-panel vp-panel-ancho" aria-label="Comparativa de modelos">
@@ -111,6 +116,7 @@ const fmt = (v: number) => v.toFixed(1).replace(".", ",") + " %";
             );
           })}
         </svg>
+        <p class="sencillo"><b>En sencillo.</b> Casi todos los modelos rondan el 95 % de acierto. La SVM radial, mal ajustada, se queda en el 63 %.</p>
       </section>
       <p class="vp-fuente">Matriz, métricas, ROC e importancias: reproducción en Python (scikit-learn, 500 árboles, max_features = 5) con el mismo conjunto Breast Cancer Wisconsin. Comparativa: resultados del trabajo original en R (validación cruzada de 3 particiones).</p>
     </div>

@@ -7,11 +7,11 @@ documento: "https://dspace.umh.es/server/api/core/bitstreams/7e7241f1-c61c-4d48-
 documentoTexto: "Leer el TFG (PDF)"
 ficha:
   - { k: "Área", v: "Optimización y análisis variacional" }
-  - { k: "Modelo", v: "Programación lineal π(c, b) con perturbaciones del lado derecho b" }
+  - { k: "Modelo", v: "Programación lineal $\\pi(c, b)$ con perturbaciones del lado derecho $b$" }
   - { k: "Medida", v: "Módulo de Lipschitz del conjunto factible (propiedad de Aubin)" }
   - { k: "Método", v: "Restricciones activas + distancia mínima a una envoltura convexa (problema cuadrático)" }
   - { k: "Herramientas", v: "MATLAB: linprog, quadprog" }
-  - { k: "Resultado", v: "x̄ = (0, 30), coste 120 €, lip ≈ 0,7071" }
+  - { k: "Resultado", v: "$\\bar x = (0, 30)$, coste 120 €, $\\operatorname{lip} \\approx 0{,}7071$" }
 visual: "tfg"
 borrador: false
 ---
@@ -30,10 +30,25 @@ Pero esas condiciones casi nunca son exactas. ¿Qué pasa si mañana llega un po
 
 ## Detalle técnico
 
-- **Marco.** Problema lineal π(c, b): minimizar c′x sujeto a Ax ≤ b. Se estudia cómo cambia el conjunto factible F(b) cuando se perturba el lado derecho b. La medida es el módulo de Lipschitz de F en (b̄, x̄), asociado a la propiedad de Aubin.
-- **Cálculo.** El módulo es el inverso de la distancia del origen a la envoltura convexa de los gradientes de las restricciones activas en x̄. Esa distancia se obtiene con un problema cuadrático: minimizar x′x sujeto a x = Σ λᵢaᵢ, con Σ λᵢ = 1 y λᵢ ≥ 0.
-- **Implementación en MATLAB.** `linprog` resuelve el primal y devuelve las restricciones activas y sus multiplicadores. `quadprog` calcula la distancia mínima, y el módulo sale como 1/‖z*‖.
-- **Caso aplicado.** x̄ = (0, 30) con coste 120 €. La única restricción activa es −x₁ − x₂ ≤ −30, con multiplicador λ = 4. La distancia es ‖(−1, −1)‖ = √2 ≈ 1,4142, así que lip ≈ 0,7071.
+> **En sencillo.** Primero se busca el plan más barato. Después se mide cuánto habría que corregirlo si los datos cambiaran un poco. Cuanto más pequeño sale ese número, más estable es la decisión.
+
+- **Marco.** Problema lineal $\pi(c, b)$: minimizar $c^\top x$ sujeto a $Ax \le b$. Se estudia cómo cambia el conjunto factible $F(b)$ cuando se perturba el lado derecho $b$. La medida es el módulo de Lipschitz de $F$ en $(\bar b, \bar x)$, asociado a la propiedad de Aubin:
+
+  $$
+  d\big(x_2, F(b_1)\big) \le K \,\lVert b_2 - b_1 \rVert_\infty
+  $$
+
+  para $b_1, b_2$ cerca de $\bar b$ y $x_2 \in F(b_2)$ cerca de $\bar x$. El módulo de Lipschitz es la menor $K$ que cumple la desigualdad.
+
+- **Cálculo.** Por el teorema de Cánovas, Dontchev, López y Parra, el módulo es el inverso de la distancia del origen a la envoltura convexa de los gradientes de las restricciones activas en $\bar x$:
+
+  $$
+  \operatorname{lip} F(\bar b, \bar x) = \frac{1}{d\big(0,\, C_b(\bar x)\big)}, \qquad C_b(\bar x) = \operatorname{conv}\{a_i : i \in I_b(\bar x)\}
+  $$
+
+  Esa distancia sale de un problema cuadrático: minimizar $\lVert z \rVert^2$ sujeto a $z = \sum_i \lambda_i a_i$, con $\sum_i \lambda_i = 1$ y $\lambda_i \ge 0$.
+- **Implementación en MATLAB.** `linprog` resuelve el primal y devuelve las restricciones activas y sus multiplicadores. `quadprog` calcula la distancia mínima, y el módulo sale como $1/\lVert z^\ast \rVert$.
+- **Caso aplicado.** $\bar x = (0, 30)$ con coste 120 €. La única restricción activa es $-x_1 - x_2 \le -30$, con multiplicador $\lambda = 4$. La distancia es $\lVert(-1, -1)\rVert = \sqrt{2} \approx 1{,}4142$, así que $\operatorname{lip} F(\bar b, \bar x) \approx 0{,}7071$.
 
 ## Qué descubrí
 
