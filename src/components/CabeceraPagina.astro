@@ -1,11 +1,13 @@
 ---
-// tono: color de la sección (inicio, portfolio, posts, novedades, perfil)
-interface Props { titulo: string; texto?: string; tono?: "portfolio" | "posts" | "novedades" | "perfil" }
+// tono: color de la sección (portfolio, posts, novedades, perfil)
+interface Props { titulo: string; texto?: string; tono?: "portfolio" | "posts" | "novedades" | "perfil" | "inicio" }
 const { titulo, texto, tono = "posts" } = Astro.props;
+const palabras = titulo.split(" ");
+const ultima = palabras.pop();
 ---
 <header class={`banda tono-${tono}`}>
   <div class="contenedor banda-dentro">
-    <h1>{titulo}</h1><br />
+    <h1>{palabras.length > 0 && <>{palabras.join(" ")} </>}<span class="h1-acento">{ultima}</span></h1>
     {texto && <p>{texto}</p>}
     <slot />
   </div>

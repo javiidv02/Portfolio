@@ -18,12 +18,12 @@ const master = formacion[0];
 const meses = Math.floor((Date.now() - new Date(perfil.experienciaDesde).getTime()) / (1000 * 60 * 60 * 24 * 30.44));
 const anios = Math.floor(meses / 12);
 const experiencia = anios >= 1
-  ? { valor: `${anios}${meses % 12 >= 1 ? "+" : ""}`, texto: anios === 1 ? "año de experiencia" : "años de experiencia" }
-  : { valor: `${meses}`, texto: "meses de experiencia" };
+  ? { valor: `${anios}${meses % 12 >= 1 ? "+" : ""}`, texto: anios === 1 ? "año exp." : "años exp." }
+  : { valor: `${meses}`, texto: "meses exp." };
 const cifras = [
   experiencia,
   { valor: proyectos.length, texto: proyectos.length === 1 ? "proyecto" : "proyectos" },
-  { valor: certificaciones.length, texto: "certificaciones" },
+  { valor: certificaciones.length, texto: "certificados" },
 ];
 ---
 <Base>
@@ -31,9 +31,9 @@ const cifras = [
     <div class="contenedor hero-rejilla">
       <div class="hero-texto">
         <p class="hero-rol">{perfil.rol} en t2ó</p>
-        <h1>{perfil.nombre}</h1>
+        <h1>{perfil.nombre.split(" ").slice(0,-1).join(" ")} <span class="h1-acento">{perfil.nombre.split(" ").at(-1)}</span></h1>
         <p class="hero-resumen"><span class="solo-escritorio">{perfil.resumen}</span><span class="solo-movil">{perfil.resumenCorto}</span></p>
-        <div class="acciones">
+        <div class="acciones hero-acciones">
           <a class="boton" href="/portfolio">Ver portfolio</a>
           <a class="boton boton-secundario" href="/sobre-mi">Trayectoria</a>
         </div>
@@ -59,7 +59,7 @@ const cifras = [
       <section class="caja panel-nov" id="t-act-panel" aria-labelledby="t-act">
         <div class="bloque-cabecera">
           <div>
-            <h2 id="t-act">Últimas actualizaciones</h2>
+            <h2 id="t-act">Últimas novedades</h2>
             <p class="bloque-sub">Perfil, trayectoria, posts y proyectos.</p>
           </div>
           <a href="/actualizaciones">Ver todas</a>
@@ -74,8 +74,8 @@ const cifras = [
           <h2 id="t-ficha">Perfil en breve</h2>
           <p class="ficha-rol">{perfil.rol} en t2ó</p>
           <dl>
-            <div><dt>Formación</dt><dd>{master.titulo.replace("Máster Universitario", "Máster")}, UOC (en curso)</dd></div>
-            <div><dt>Base</dt><dd>Grado en Estadística Empresarial, UMH</dd></div>
+            <div><dt>Máster</dt><dd>Ciencia de Datos, UOC (en curso)</dd></div>
+            <div><dt>Grado</dt><dd>Estadística Empresarial, UMH</dd></div>
             <div><dt>Ubicación</dt><dd>{perfil.ubicacion}</dd></div>
           </dl>
           <ul class="cifras">
@@ -115,6 +115,7 @@ const cifras = [
         {posts.length > 0 && <a href="/posts">Ver todos</a>}
       </div>
       {posts.length ? (
+        posts.length === 1 ? <Tarjeta tipo="post" entrada={posts[0]} destacada /> :
         <div class="rejilla-tarjetas carrusel">{posts.slice(0, 3).map((p) => <Tarjeta tipo="post" entrada={p} />)}</div>
       ) : (
         <div class="vacio"><span class="vacio-icono" aria-hidden="true"></span><p>Pronto publicaré aquí ideas sobre medición, causalidad y datos.</p></div>

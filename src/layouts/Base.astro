@@ -7,14 +7,15 @@ import { perfil } from "../data/perfil";
 interface Props {
   titulo?: string;
   descripcion?: string;
+  tono?: "inicio" | "portfolio" | "posts" | "novedades" | "perfil";
 }
-const { titulo, descripcion = perfil.resumen } = Astro.props;
+const { titulo, descripcion = perfil.resumen, tono = "inicio" } = Astro.props;
 const tituloCompleto = titulo ? `${titulo} | ${perfil.nombre}` : `${perfil.nombre} | ${perfil.rol}`;
 const ruta = Astro.url.pathname.replace(/\/$/, "") || "/";
 const nav = [
   { href: "/portfolio", texto: "Portfolio", corto: "Portfolio", icono: "portfolio" },
   { href: "/posts", texto: "Posts", corto: "Posts", icono: "posts" },
-  { href: "/actualizaciones", texto: "Actualizaciones", corto: "Novedades", icono: "novedades" },
+  { href: "/actualizaciones", texto: "Novedades", corto: "Novedades", icono: "novedades" },
   { href: "/sobre-mi", texto: "Sobre mí", corto: "Sobre mí", icono: "perfil" },
 ] as const;
 const activo = (href: string) => (href === "/" ? ruta === "/" : ruta === href || ruta.startsWith(href + "/"));
@@ -39,7 +40,7 @@ const activo = (href: string) => (href === "/" ? ruta === "/" : ruta === href ||
     />
     <ClientRouter fallback="swap" />
   </head>
-  <body>
+  <body class={`tono-${tono}`}>
     <a class="saltar" href="#contenido">Ir al contenido</a>
     <div class="carga" aria-hidden="true" transition:persist></div>
     <header class="cabecera">

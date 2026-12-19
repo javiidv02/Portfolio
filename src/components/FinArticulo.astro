@@ -1,0 +1,22 @@
+---
+import Icono from "./Icono.astro";
+import { perfil } from "../data/perfil";
+interface Props {
+  siguiente?: { href: string; titulo: string; etiqueta: string };
+  volver: { href: string; texto: string };
+}
+const { siguiente, volver } = Astro.props;
+---
+<footer class="articulo-fin">
+  {siguiente && (
+    <a class="fin-siguiente" href={siguiente.href}>
+      <span>{siguiente.etiqueta}</span>
+      <strong>{siguiente.titulo}</strong>
+    </a>
+  )}
+  <div class="fin-acciones">
+    <a class="boton boton-secundario" href={volver.href}>{volver.texto}</a>
+    <button type="button" class="boton boton-secundario boton-con-icono" data-compartir><Icono nombre="compartir" />Compartir</button>
+    <a class="boton boton-secundario" href={perfil.enlaces.linkedin} target="_blank" rel="noopener">Contactar en LinkedIn</a>
+  </div>
+</footer>

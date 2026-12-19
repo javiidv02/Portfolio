@@ -7,7 +7,7 @@ import { publicados } from "../../data/util";
 const posts = publicados(await getCollection("posts"));
 const [destacado, ...resto] = posts;
 ---
-<Base titulo="Posts" descripcion="Ideas y reflexiones sobre medición de marketing, inferencia causal y datos.">
+<Base tono="posts" titulo="Posts" descripcion="Ideas y reflexiones sobre medición de marketing, inferencia causal y datos.">
   <CabeceraPagina tono="posts" titulo="Posts" texto="Ideas y reflexiones sobre medición de marketing, inferencia causal y trabajo con datos, explicadas para cualquier lector." />
   <div class="contenedor pagina-cuerpo">
     {destacado ? (
