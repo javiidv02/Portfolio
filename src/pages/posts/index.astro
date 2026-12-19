@@ -8,7 +8,7 @@ const posts = publicados(await getCollection("posts"));
 const [destacado, ...resto] = posts;
 ---
 <Base titulo="Posts" descripcion="Ideas y reflexiones sobre medición de marketing, inferencia causal y datos.">
-  <CabeceraPagina titulo="Posts" texto="Ideas y reflexiones sobre medición de marketing, inferencia causal y trabajo con datos, explicadas para cualquier lector." />
+  <CabeceraPagina tono="posts" titulo="Posts" texto="Ideas y reflexiones sobre medición de marketing, inferencia causal y trabajo con datos, explicadas para cualquier lector." />
   <div class="contenedor pagina-cuerpo">
     {destacado ? (
       <>

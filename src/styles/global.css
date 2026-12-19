@@ -10,10 +10,10 @@
   --acento-suave: #E7EEF7;
 
   /* Colores por tipo de actualización */
-  --c-post: #2F6BB0;        --c-post-f: #E5EEF8;
+  --c-post: #6B4FBF;        --c-post-f: #EEEAFA;
   --c-proyecto: #1D7A62;    --c-proyecto-f: #E0F1EA;
   --c-perfil: #8C5B0E;      --c-perfil-f: #F6EDDA;
-  --c-trayectoria: #5A4B9C; --c-trayectoria-f: #ECE9F6;
+  --c-trayectoria: #0E7490; --c-trayectoria-f: #DFF1F6;
 
   --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --serif: "IBM Plex Serif", Georgia, serif;
@@ -62,10 +62,22 @@ h1, h2, h3 { font-weight: 600; letter-spacing: -0.015em; }
   position: relative;
   isolation: isolate;
 }
+/* Color de cada sección (puntos y velo del degradado de la cabecera)
+   inicio: azul, confianza y datos · portfolio: verde, construir y crecer
+   posts: violeta, ideas y reflexión · novedades: ámbar, actividad y novedad
+   perfil: cian, claridad y trayectoria profesional */
+.tono-inicio { --tono: #2F6BB0; }
+.tono-portfolio { --tono: #1D7A62; }
+.tono-posts { --tono: #6B4FBF; }
+.tono-novedades { --tono: #C27C0E; }
+.tono-perfil { --tono: #0E7490; }
+.hero, .banda { background-image: radial-gradient(ellipse 70% 120% at 100% 100%, color-mix(in srgb, var(--tono) 14%, transparent), transparent 70%), radial-gradient(var(--rejilla) 1px, transparent 1px) !important; background-size: 100% 100%, 22px 22px !important; }
+.hero h1, .banda h1 { display: inline-block; background: linear-gradient(90deg, var(--tinta) 35%, color-mix(in srgb, var(--tono) 90%, var(--tinta))); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hero-rol { color: var(--tono) !important; }
 /* Puntos azules que se funden con los grises desde la esquina inferior derecha */
 .hero::before {
   content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background-image: radial-gradient(var(--acento-2) 1.6px, transparent 1.9px);
+  background-image: radial-gradient(var(--tono) 1.6px, transparent 1.9px);
   background-size: 22px 22px;
   -webkit-mask-image: radial-gradient(ellipse 120% 160% at 100% 100%, #000 0%, rgba(0,0,0,.75) 25%, rgba(0,0,0,.3) 50%, transparent 72%);
           mask-image: radial-gradient(ellipse 120% 160% at 100% 100%, #000 0%, rgba(0,0,0,.75) 25%, rgba(0,0,0,.3) 50%, transparent 72%);
@@ -217,7 +229,7 @@ img.ficha-avatar { object-fit: cover; width: 84px; height: 84px; margin-top: -42
 .banda { background-color: var(--superficie); background-image: radial-gradient(var(--rejilla) 1px, transparent 1px); background-size: 22px 22px; border-bottom: 1px solid var(--linea); position: relative; isolation: isolate; }
 .banda::before {
   content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background-image: radial-gradient(var(--acento-2) 1.6px, transparent 1.9px); background-size: 22px 22px;
+  background-image: radial-gradient(var(--tono) 1.6px, transparent 1.9px); background-size: 22px 22px;
   -webkit-mask-image: radial-gradient(ellipse 60% 140% at 100% 100%, #000 0%, rgba(0,0,0,.6) 30%, transparent 70%);
           mask-image: radial-gradient(ellipse 60% 140% at 100% 100%, #000 0%, rgba(0,0,0,.6) 30%, transparent 70%);
 }

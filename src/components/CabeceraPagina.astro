@@ -1,10 +1,11 @@
 ---
-interface Props { titulo: string; texto?: string }
-const { titulo, texto } = Astro.props;
+// tono: color de la sección (inicio, portfolio, posts, novedades, perfil)
+interface Props { titulo: string; texto?: string; tono?: "portfolio" | "posts" | "novedades" | "perfil" }
+const { titulo, texto, tono = "posts" } = Astro.props;
 ---
-<header class="banda">
+<header class={`banda tono-${tono}`}>
   <div class="contenedor banda-dentro">
-    <h1>{titulo}</h1>
+    <h1>{titulo}</h1><br />
     {texto && <p>{texto}</p>}
     <slot />
   </div>
