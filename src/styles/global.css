@@ -623,3 +623,19 @@ body { --tono: #2F6BB0; }
   .filtros { gap: .3rem; flex-wrap: nowrap; }
   .filtro { padding: .4rem .55rem; font-size: .78rem; flex: 1 1 auto; justify-content: center; }
 }
+
+/* Textos bajo los títulos: en una caja para que la rejilla de puntos no moleste */
+.hero-resumen, .banda-dentro > p {
+  background: color-mix(in srgb, var(--superficie, #fff) 88%, transparent);
+  -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+  border: 1px solid var(--linea);
+  border-left: 3px solid color-mix(in srgb, var(--tono) 70%, transparent);
+  border-radius: 10px;
+  padding: .85rem 1.1rem;
+  width: fit-content;
+  color: #2A3446;
+}
+.banda-dentro > p + p { margin-top: .6rem; }
+@media (max-width: 760px) {
+  .hero-resumen, .banda-dentro > p { padding: .7rem .9rem; width: auto; }
+}
