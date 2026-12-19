@@ -10,9 +10,9 @@ const { titulo, descripcion = perfil.resumen } = Astro.props;
 const tituloCompleto = titulo ? `${titulo} | ${perfil.nombre}` : `${perfil.nombre} | ${perfil.rol}`;
 const ruta = Astro.url.pathname;
 const nav = [
+  { href: "/portfolio", texto: "Portfolio" },
+  { href: "/posts", texto: "Posts" },
   { href: "/sobre-mi", texto: "Sobre mí" },
-  { href: "/proyectos", texto: "Proyectos" },
-  { href: "/notas", texto: "Notas" },
 ];
 const activo = (href: string) => ruta === href || ruta.startsWith(href + "/");
 ---
@@ -30,7 +30,7 @@ const activo = (href: string) => ruta === href || ruta.startsWith(href + "/");
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Serif:ital,wght@0,400;0,500;1,400&display=swap"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Serif:ital,wght@0,400;0,500;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap"
       rel="stylesheet"
     />
   </head>
@@ -49,7 +49,7 @@ const activo = (href: string) => ruta === href || ruta.startsWith(href + "/");
       </div>
     </header>
 
-    <main id="contenido" class="contenedor">
+    <main id="contenido">
       <slot />
     </main>
 

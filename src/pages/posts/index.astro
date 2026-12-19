@@ -1,0 +1,20 @@
+---
+import Base from "../../layouts/Base.astro";
+import Tarjeta from "../../components/Tarjeta.astro";
+import { getCollection } from "astro:content";
+import { publicados } from "../../data/util";
+const posts = publicados(await getCollection("posts"));
+---
+<Base titulo="Posts" descripcion="Ideas y reflexiones sobre medición de marketing, inferencia causal y datos.">
+  <div class="contenedor">
+    <header class="pagina-cabecera">
+      <h1>Posts</h1>
+      <p>Ideas y reflexiones sobre medición de marketing, inferencia causal y trabajo con datos, explicadas para cualquier lector.</p>
+    </header>
+    {posts.length ? (
+      <div class="lista-posts">{posts.map((p) => <Tarjeta tipo="post" entrada={p} />)}</div>
+    ) : (
+      <p class="vacio">Pronto publicaré aquí ideas sobre medición, causalidad y datos.</p>
+    )}
+  </div>
+</Base>

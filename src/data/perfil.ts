@@ -94,3 +94,27 @@ export const herramientas = [
   { grupo: "Métodos", items: ["Marketing Mix Modeling", "Tests de incrementalidad", "Inferencia causal"] },
   { grupo: "Visualización", items: ["Power BI"] },
 ];
+
+// Actualizaciones de perfil y trayectoria que salen en la portada junto a los posts y proyectos.
+// tipo: "perfil" (certificaciones, formación, novedades) o "trayectoria" (cambios de puesto, hitos).
+// Añade las nuevas arriba del todo; el orden final se calcula por fecha.
+export const actualizaciones: { fecha: string; tipo: "perfil" | "trayectoria"; titulo: string; texto: string }[] = [
+  {
+    fecha: "2026-12-19",
+    tipo: "perfil",
+    titulo: "Estreno esta web",
+    texto: "Un sitio donde reunir mi trayectoria, proyectos personales e ideas sobre medición y datos.",
+  },
+  {
+    fecha: "2026-03-01",
+    tipo: "perfil",
+    titulo: "Certificación Meta Marketing Science Professional",
+    texto: "Certificación oficial de Meta en medición y experimentación publicitaria, válida hasta marzo de 2028.",
+  },
+  {
+    fecha: "2025-11-01",
+    tipo: "trayectoria",
+    titulo: "Me incorporo a t2ó",
+    texto: "Como Marketing Measurement Analyst, trabajando en MMM, incrementalidad e inferencia causal.",
+  },
+];

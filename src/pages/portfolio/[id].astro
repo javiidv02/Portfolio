@@ -1,5 +1,6 @@
 ---
 import Base from "../../layouts/Base.astro";
+import Chip from "../../components/Chip.astro";
 import { getCollection, render } from "astro:content";
 import { formatoFecha } from "../../data/util";
 
@@ -12,20 +13,18 @@ const { Content } = await render(entry);
 const d = entry.data;
 ---
 <Base titulo={d.titulo} descripcion={d.resumen}>
-  <article class="articulo">
-    <a class="volver" href="/proyectos">Proyectos</a>
+  <article class="contenedor articulo">
+    <a class="volver" href="/portfolio">Portfolio</a>
     <header class="pagina-cabecera">
+      <div class="tarjeta-meta"><Chip tipo="proyecto" /><time datetime={d.fecha.toISOString()}>{formatoFecha(d.fecha)}</time></div>
       <h1>{d.titulo}</h1>
       <p>{d.resumen}</p>
-      <p class="articulo-meta">
-        <time datetime={d.fecha.toISOString()}>{formatoFecha(d.fecha)}</time>
-        {d.etiquetas.length > 0 && <span>{d.etiquetas.join(", ")}</span>}
-      </p>
+      {d.etiquetas.length > 0 && <ul class="etiquetas">{d.etiquetas.map((e) => <li>{e}</li>)}</ul>}
     </header>
     <div class="prosa"><Content /></div>
     {d.repositorio && (
       <aside class="repo">
-        <p>¿Quieres ver cómo está hecho? El código y la explicación técnica están en GitHub.</p>
+        <p>El código y la explicación técnica completa están en GitHub.</p>
         <a class="boton" href={d.repositorio} target="_blank" rel="noopener">Ver repositorio</a>
       </aside>
     )}

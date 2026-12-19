@@ -15,9 +15,9 @@ const proyectos = defineCollection({
   }),
 });
 
-// Cada nota es un archivo .md dentro de src/content/notas/
-const notas = defineCollection({
-  loader: glob({ pattern: "**/*.md", base: "./src/content/notas" }),
+// Cada post es un archivo .md dentro de src/content/posts/
+const posts = defineCollection({
+  loader: glob({ pattern: "**/*.md", base: "./src/content/posts" }),
   schema: z.object({
     titulo: z.string(),
     resumen: z.string(),
@@ -27,4 +27,4 @@ const notas = defineCollection({
   }),
 });
 
-export const collections = { proyectos, notas };
+export const collections = { proyectos, posts };
