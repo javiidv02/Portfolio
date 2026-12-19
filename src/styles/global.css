@@ -484,3 +484,16 @@ html { scroll-behavior: smooth; }
   .certs li { padding: 1rem 1.05rem; }
   .pie-fila { font-size: .82rem; }
 }
+
+/* Degradado en los laterales de lo que se desplaza en horizontal */
+@media (max-width: 760px) {
+  .carrusel, .filtros {
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 1.25rem, #000 calc(100% - 2.25rem), transparent 100%);
+            mask-image: linear-gradient(to right, transparent 0, #000 1.25rem, #000 calc(100% - 2.25rem), transparent 100%);
+  }
+  .carrusel > .tarjeta:last-child { margin-right: .5rem; }
+
+  /* Índice de Sobre mí: las 4 secciones siempre visibles */
+  .indice .contenedor { display: grid; grid-template-columns: repeat(4, 1fr); gap: .3rem; overflow: visible; padding-top: .55rem; padding-bottom: .55rem; }
+  .indice a { padding: .45rem .15rem; font-size: .76rem; text-align: center; white-space: nowrap; }
+}
