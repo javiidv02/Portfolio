@@ -6,9 +6,11 @@ export const perfil = {
   rol: "Marketing Measurement Analyst",
   ubicacion: "Elche y Madrid",
   resumen:
-    "Mido el impacto incremental de la publicidad con inferencia causal: Causal Impact, geo-experimentos y modelos de atribución. Qué parte de las ventas se debe a los anuncios y qué parte habría llegado igualmente.",
+    "Mido el impacto incremental de la publicidad con inferencia causal: análisis con Causal Impact, diseño de geo-experimentos con GeoLift y modelos de atribución. Qué parte de las ventas se debe a los anuncios y qué parte habría llegado igualmente.",
   // Versión breve del resumen para móvil
-  resumenCorto: "Mido el impacto incremental de la publicidad con inferencia causal y geo-experimentos.",
+  resumenCorto: "Mido cuántas ventas consigue de verdad la publicidad, con Causal Impact y diseño de geo-experimentos.",
+  // Fecha de la última revisión de la web (se muestra en «Ahora mismo»)
+  actualizado: "2026-12-19",
   // Fecha desde la que se cuentan los años de experiencia (cambiar si se incluyen las prácticas)
   experienciaDesde: "2025-11-01",
   // Imágenes en public/img/. Si están vacías se muestran las iniciales y una banda azul.
@@ -24,8 +26,8 @@ export const perfil = {
 
 export const sobreMi = [
   "Soy estadístico de formación y trabajo como analista de medición de marketing en t2ó. Mi día a día consiste en responder una pregunta que parece sencilla: si una marca invierte un euro más en un canal, ¿cuánto vende de más gracias a ello?",
-  "Para responderla utilizo inferencia causal: análisis de incrementalidad con Causal Impact, modelos de atribución basados en regresión y preanálisis de geo-experimentos con GeoLift (selección de mercados, potencia y efecto mínimo detectable). En la práctica, se trata de separar el efecto de la publicidad de todo lo demás que influye en las ventas: la temporada, el precio, la competencia o el simple azar. En paralelo me formo en Marketing Mix Modeling.",
-  "Lo que más me gusta de este trabajo es traducir un modelo en una decisión clara para el cliente, con sus límites y su incertidumbre. En esta web enseño cómo trabajo: proyectos con su detalle técnico y notas sobre medición y causalidad.",
+  "Para responderla combino experimentos y modelos: incrementalidad con Causal Impact, preanálisis de geo-experimentos con GeoLift (selección de mercados, potencia y efecto mínimo detectable) y modelos de atribución basados en regresión, sabiendo qué puede demostrar cada uno y qué no. En la práctica, se trata de separar el efecto de la publicidad de todo lo demás que influye en las ventas: la temporada, el precio, la competencia o el simple azar. En paralelo me formo en Marketing Mix Modeling.",
+  "Lo que más me gusta de este trabajo es traducir un modelo en una decisión clara para el cliente, con sus límites y su incertidumbre. En esta web enseño cómo trabajo, con el detalle técnico de cada proyecto.",
 ];
 
 export const ahora = [
@@ -127,8 +129,17 @@ export const certificaciones = [
   },
 ];
 
+// Métodos de medición, cada uno con su explicación en lenguaje sencillo
+export const metodos = [
+  { n: "Causal Impact", d: "Compara las ventas reales con una previsión de lo que habría pasado sin la campaña." },
+  { n: "GeoLift (preanálisis)", d: "Antes de una campaña por zonas, elige ciudades de prueba y de control y comprueba si el test podrá medir el efecto." },
+  { n: "Potencia y MDE", d: "El efecto mínimo que un test distingue del azar. Si la campaña rinde menos, no se verá." },
+  { n: "Atribución con regresión", d: "Estima qué parte de las ventas acompaña a cada canal, descontando temporada y precio. Orienta, pero no demuestra causa." },
+  { n: "Significancia y robustez", d: "Comprobar que un resultado no se debe al azar y que aguanta si cambian los supuestos." },
+  { n: "Marketing Mix Modeling", d: "En formación. Estima con años de datos cuánto aporta cada canal y cuándo invertir más deja de rendir." },
+];
+
 export const herramientas = [
-  { grupo: "Métodos", items: ["Causal Impact", "GeoLift (preanálisis)", "Atribución con regresión", "Potencia y MDE", "Significancia y robustez", "Inferencia causal", "Marketing Mix Modeling (en formación)"] },
   { grupo: "Lenguajes", items: ["Python", "R", "SQL"] },
   { grupo: "Librerías", items: ["pandas", "NumPy", "scikit-learn"] },
   { grupo: "Datos y BI", items: ["GA4", "BigQuery", "Power BI", "DAX", "Power Query", "Excel", "Power Automate"] },

@@ -1,6 +1,10 @@
 ---
 import Base from "../layouts/Base.astro";
 import CabeceraPagina from "../components/CabeceraPagina.astro";
+import Tarjeta from "../components/Tarjeta.astro";
+import { publicados } from "../data/util";
+import { getCollection } from "astro:content";
+const proyectos = publicados(await getCollection("proyectos"));
 ---
 <Base titulo="Página no encontrada">
   <CabeceraPagina tono="inicio" titulo="Esta página no existe" texto="Puede que el enlace haya cambiado o que la página ya no esté disponible." />
@@ -9,5 +13,7 @@ import CabeceraPagina from "../components/CabeceraPagina.astro";
       <a class="boton" href="/">Volver al inicio</a>
       <a class="boton boton-secundario" href="/portfolio">Ver portfolio</a>
     </div>
+    <h2 class="titulo-404">Quizá buscabas uno de estos proyectos</h2>
+    <div class="rejilla-tarjetas">{proyectos.map((p) => <Tarjeta tipo="proyecto" entrada={p} />)}</div>
   </div>
 </Base>

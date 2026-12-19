@@ -1,6 +1,6 @@
 ---
-titulo: "TFG: ¿Cuánto se tambalea una decisión óptima si cambian los datos?"
-resumen: "Mi Trabajo de Fin de Grado: medir lo estable que es la solución de un problema de optimización cuando sus condiciones varían un poco."
+titulo: "TFG: ¿Cuánto hay que reajustar un plan si cambian los datos?"
+resumen: "Mi Trabajo de Fin de Grado: medir cuánto hay que corregir un plan de producción para que siga siendo viable cuando sus límites cambian un poco."
 fecha: 2025-07-01
 etiquetas: ["Optimización", "Programación lineal", "MATLAB"]
 documento: "https://dspace.umh.es/server/api/core/bitstreams/7e7241f1-c61c-4d48-8f1c-339094b4c777/content"
@@ -20,7 +20,7 @@ borrador: false
 
 Muchas empresas deciden cuánto producir, comprar o invertir resolviendo problemas de **programación lineal**: buscan la mejor opción posible (la más barata o la más rentable) respetando unas condiciones, como la materia prima disponible, la capacidad de las máquinas o los pedidos mínimos.
 
-Pero esas condiciones casi nunca son exactas. ¿Qué pasa si mañana llega un poco menos de material o cambia un contrato? Mi TFG, dirigido por la profesora M. J. Cánovas en la Universidad Miguel Hernández, trata justo de eso: **medir cuánto puede moverse la solución cuando los datos cambian ligeramente**. Esa medida se llama *módulo de Lipschitz*.
+Pero esas condiciones casi nunca son exactas. ¿Qué pasa si mañana llega un poco menos de material o cambia un contrato? Mi TFG, dirigido por la profesora M. J. Cánovas en la Universidad Miguel Hernández, trata justo de eso: **medir cuánto hay que mover un plan para que siga cumpliendo las condiciones cuando los datos cambian ligeramente**. Esa medida se llama *módulo de Lipschitz*.
 
 ## Qué hice
 
@@ -30,9 +30,9 @@ Pero esas condiciones casi nunca son exactas. ¿Qué pasa si mañana llega un po
 
 ## Detalle técnico
 
-> **En sencillo.** Primero se busca el plan más barato. Después se mide cuánto habría que corregirlo si los datos cambiaran un poco. Cuanto más pequeño sale ese número, más estable es la decisión.
+> **En sencillo.** El número que se calcula mide cuánto hay que reajustar un plan cuando cambian sus límites. Cuanto más pequeño, menos hay que tocar y más estable es el problema.
 
-- **Marco.** Problema lineal $\pi(c, b)$: minimizar $c^\top x$ sujeto a $Ax \le b$. Se estudia cómo cambia el conjunto factible $F(b)$ cuando se perturba el lado derecho $b$. La medida es el módulo de Lipschitz de $F$ en $(\bar b, \bar x)$, asociado a la propiedad de Aubin:
+- **Marco.** Problema lineal $\pi(c, b)$: minimizar $c^\top x$ sujeto a $Ax \le b$. Se estudia cómo cambia el conjunto factible $F(b)$ cuando se perturba el lado derecho $b$. En el caso aplicado, como en el TFG, solo se perturban las restricciones de material y de demanda; las cotas $0 \le x_1 \le 40$ y $0 \le x_2 \le 60$ se mantienen fijas. La medida es el módulo de Lipschitz de $F$ en $(\bar b, \bar x)$, asociado a la propiedad de Aubin:
 
   $$
   d\big(x_2, F(b_1)\big) \le K \,\lVert b_2 - b_1 \rVert_\infty
@@ -43,16 +43,19 @@ Pero esas condiciones casi nunca son exactas. ¿Qué pasa si mañana llega un po
 - **Cálculo.** Por el teorema de Cánovas, Dontchev, López y Parra, el módulo es el inverso de la distancia del origen a la envoltura convexa de los gradientes de las restricciones activas en $\bar x$:
 
   $$
-  \operatorname{lip} F(\bar b, \bar x) = \frac{1}{d\big(0,\, C_b(\bar x)\big)}, \qquad C_b(\bar x) = \operatorname{conv}\{a_i : i \in I_b(\bar x)\}
+  \begin{aligned}
+  \operatorname{lip} F(\bar b, \bar x) &= \frac{1}{d\big(0,\, C_b(\bar x)\big)} \\[4pt]
+  C_b(\bar x) &= \operatorname{conv}\{a_i : i \in I_b(\bar x)\}
+  \end{aligned}
   $$
 
-  Esa distancia sale de un problema cuadrático: minimizar $\lVert z \rVert^2$ sujeto a $z = \sum_i \lambda_i a_i$, con $\sum_i \lambda_i = 1$ y $\lambda_i \ge 0$.
+  La distancia es euclídea y sale de un problema cuadrático: minimizar $\lVert z \rVert^2$ sujeto a $z = \sum_i \lambda_i a_i$, con $\sum_i \lambda_i = 1$ y $\lambda_i \ge 0$.
 - **Implementación en MATLAB.** `linprog` resuelve el primal y devuelve las restricciones activas y sus multiplicadores. `quadprog` calcula la distancia mínima, y el módulo sale como $1/\lVert z^\ast \rVert$.
-- **Caso aplicado.** $\bar x = (0, 30)$ con coste 120 €. La única restricción activa es $-x_1 - x_2 \le -30$, con multiplicador $\lambda = 4$. La distancia es $\lVert(-1, -1)\rVert = \sqrt{2} \approx 1{,}4142$, así que $\operatorname{lip} F(\bar b, \bar x) \approx 0{,}7071$.
+- **Caso aplicado.** $\bar x = (0, 30)$ con coste 120 €. Entre las restricciones perturbadas, la única activa es $-x_1 - x_2 \le -30$, con multiplicador $\lambda = 4$ (la cota $x_1 \ge 0$ también se cumple con igualdad, pero es fija). La distancia es $\lVert(-1, -1)\rVert = \sqrt{2} \approx 1{,}4142$, así que $\operatorname{lip} F(\bar b, \bar x) \approx 0{,}7071$.
 
 ## Qué descubrí
 
-En el ejemplo, lo óptimo era fabricar 30 unidades de uno de los productos y ninguna del otro, con un coste de 120 €. El módulo de Lipschitz salió 0,71: si los límites del problema cambian un poco, el conjunto de planes de producción posibles se desplaza como mucho unas 0,7 veces ese cambio. Dicho de otra forma, el problema es **estable** frente a pequeñas perturbaciones de sus datos.
+En el ejemplo, lo óptimo era fabricar 30 unidades de P2 y ninguna de P1, con un coste de 120 €. El módulo de Lipschitz salió 0,71, menor que 1: cerca de esa solución, los planes posibles se mueven menos que los propios datos. El problema es **estable** frente a pequeñas perturbaciones.
 
 Me quedo con la idea de fondo, que conecta con lo que hago ahora: una respuesta no vale solo por ser la mejor hoy, también importa cuánto aguanta cuando el mundo cambia un poco.
 

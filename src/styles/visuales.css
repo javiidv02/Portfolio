@@ -80,7 +80,7 @@
 .ficha-tecnica dd { margin: 0; font-size: .88rem; line-height: 1.5; color: var(--tinta); }
 
 .vp-tecnico .vp-cab { background: #F4F6F8; }
-.vp-tecnico .vp-cab strong { font-family: var(--mono); font-weight: 500; font-size: .92rem; }
+.vp-tecnico .vp-cab strong { font-family: var(--sans); font-weight: 600; font-size: 1rem; }
 .proy-cuerpo { background: var(--superficie); border: 1px solid var(--linea); border-radius: 14px; padding: 1.75rem 2rem .75rem; margin-bottom: 2rem; counter-reset: sec; }
 .prosa-proyecto { font-family: var(--sans); font-size: 1rem; line-height: 1.7; }
 .prosa-proyecto h2 { counter-increment: sec; display: flex; align-items: baseline; gap: .7rem; font-size: 1.15rem; margin: 2rem 0 .7rem; padding-top: 1.4rem; border-top: 1px solid var(--linea); }
@@ -92,7 +92,7 @@
 /* Paneles técnicos */
 .vp-rejilla { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
 .vp-panel { border: 1px solid var(--linea); border-radius: 10px; padding: .85rem .95rem; background: #fff; min-width: 0; }
-.vp-panel h4 { margin: 0 0 .7rem; font: 500 .8rem var(--mono); color: var(--tinta); }
+.vp-panel h4 { margin: 0 0 .7rem; font: 600 .88rem var(--sans); color: var(--tinta); }
 .vp-panel-ancho { margin-top: 1rem; }
 .cm { display: grid; grid-template-columns: 5.6rem 1fr 1fr; gap: 4px; font-size: .78rem; }
 .cm-col, .cm-fila { color: var(--tenue); display: grid; place-items: center; text-align: center; font-size: .75rem; }
@@ -139,21 +139,22 @@
 }
 
 /* ===== Fórmulas (KaTeX) y traducciones en lenguaje sencillo ===== */
-.katex { font-size: 1.06em; }
+.katex { font-size: 1em; }
+.prosa .katex, .ficha-tecnica .katex { white-space: nowrap; }
 .katex-display { margin: .9rem 0; overflow-x: auto; overflow-y: hidden; padding: .15rem 0; }
 .prosa-proyecto .katex-display { background: #F8F9FB; border: 1px solid var(--linea); border-radius: 10px; padding: .75rem 1rem; }
 .ficha-tecnica dd .katex { font-size: 1em; }
-.sencillo { margin: .75rem 0 0; font-size: .84rem; line-height: 1.5; color: #2A3446; background: color-mix(in srgb, var(--tono) 6%, #fff); border-radius: 8px; padding: .55rem .75rem; }
+.sencillo { margin: .75rem 0 0; font-size: .88rem; line-height: 1.55; color: #2A3446; background: color-mix(in srgb, var(--tono) 6%, #fff); border-left: 3px solid color-mix(in srgb, var(--tono) 55%, #fff); border-radius: 0 8px 8px 0; padding: .6rem .85rem; }
 .sencillo b { color: color-mix(in srgb, var(--tono) 80%, var(--tinta)); font-weight: 600; }
-.prosa-proyecto blockquote { margin: .4rem 0 1.1rem; padding: .7rem .95rem; border: 0; border-radius: 10px; background: color-mix(in srgb, var(--tono) 6%, #fff); color: #2A3446; font-size: .95rem; line-height: 1.6; }
+.prosa-proyecto blockquote { margin: .4rem 0 1.1rem; padding: .6rem .85rem; border: 0; border-left: 3px solid color-mix(in srgb, var(--tono) 55%, #fff); border-radius: 0 8px 8px 0; background: color-mix(in srgb, var(--tono) 6%, #fff); color: #2A3446; font-size: .88rem; line-height: 1.55; }
 .prosa-proyecto blockquote p { margin: 0; }
 .prosa-proyecto blockquote strong { color: color-mix(in srgb, var(--tono) 80%, var(--tinta)); }
-.vp-sencillo-cab { margin: 1rem 1.25rem 0; }
+.vp-sencillo-pie { margin: 0 1.25rem 1.2rem; }
 
 /* TFG: gráfico a todo el ancho y tabla fórmula ↔ traducción */
 .vp-grafico { padding-bottom: .4rem; }
 .vp-mates { border-top: 1px solid var(--linea); }
-.vp-mates-fila { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 1.25rem; align-items: center; padding: .9rem 1.25rem; }
+.vp-mates-fila { display: grid; gap: .5rem; padding: .9rem 1.25rem 1rem; }
 .vp-mates-fila + .vp-mates-fila { border-top: 1px solid var(--linea); }
 .vp-mates-tit { display: block; font-size: .78rem; font-weight: 600; color: color-mix(in srgb, var(--tono) 80%, var(--tinta)); }
 .vp-mates-tex .formula-bloque { display: block; }
@@ -174,8 +175,40 @@
 .cm-i-mal { background: color-mix(in srgb, #C2416B 22%, #fff); }
 
 @media (max-width: 760px) {
-  .vp-mates-fila { grid-template-columns: 1fr; gap: .55rem; padding: .85rem .9rem; }
-  .vp-sencillo-cab { margin: .85rem .9rem 0; }
+  .vp-mates-fila { padding: .85rem .9rem; }
+  .vp-sencillo-pie { margin: 0 .9rem 1rem; }
+  .sencillo, .prosa-proyecto blockquote { font-size: .9rem; }
   .katex { font-size: 1em; }
   .prosa-proyecto .katex-display { padding: .6rem .7rem; }
 }
+
+/* Comparativa de modelos en HTML (legible en móvil), escala 0–100 % */
+.vp-comp { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+.vp-comp li { display: grid; grid-template-columns: 11rem 1fr 3.6rem; gap: .75rem; align-items: center; font-size: .88rem; color: var(--tinta); }
+.vp-comp i { height: 10px; border-radius: 3px; background: linear-gradient(90deg, #A9B3C2 var(--w), #EEF1F5 var(--w)); }
+.vp-comp b { font: 400 .8rem var(--mono); color: var(--tenue); text-align: right; white-space: nowrap; }
+.vp-comp-mejor { font-weight: 600; color: #145845 !important; }
+.vp-comp-mejor i { background: linear-gradient(90deg, #1D7A62 var(--w), #EEF1F5 var(--w)); }
+.vp-comp-mejor b { color: #145845; font-weight: 500; }
+
+@media (max-width: 760px) {
+  /* Gráficos anchos: textos a unos 11-12 px reales */
+  .vp-solo-movil .vp-eje-t, .vp-solo-movil .vp-nota, .vp-solo-movil .vp-eje-n { font-size: 14px; }
+  .vp-solo-movil .vp-opt-t { font-size: 15px; }
+  .vp-roc .vp-eje-t, .vp-panel svg .vp-eje-t, .vp-panel svg .vp-eje-n, .vp-panel svg .vp-nota { font-size: 13px; }
+  .vp-comp li { grid-template-columns: 8.6rem 1fr 3.2rem; gap: .5rem; font-size: .84rem; }
+  /* Arquitectura RAG compacta: pasos en línea, sin tarjetas */
+  .vp-flujo { gap: 0; padding: .4rem .9rem .6rem; }
+  .vp-flujo li { grid-template-columns: 26px 1fr; column-gap: .7rem; padding: .7rem 0; border: 0; border-bottom: 1px solid var(--linea); border-radius: 0; background: none; }
+  .vp-flujo li:last-child { background: none; border-bottom: 0; }
+  .vp-flujo li > * { grid-column: 2; }
+  .vp-flujo li > .vp-n { grid-column: 1; grid-row: 1 / span 3; margin: 0; }
+  .vp-tec code { font-size: .66rem; }
+}
+
+.vp-solo-movil { display: none !important; }
+@media (max-width: 760px) { .vp-solo-movil { display: block !important; } .vp-solo-escritorio { display: none !important; } }
+.vp-mates-fila { grid-template-columns: minmax(0, 1fr); }
+.vp-mates-tex { min-width: 0; }
+.vp-mates-tex .katex-display { overflow-x: auto; overflow-y: hidden; }
+@media (max-width: 760px) { .vp-mates .katex { font-size: .94em; } }

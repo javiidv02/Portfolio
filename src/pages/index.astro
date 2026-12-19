@@ -106,7 +106,7 @@ const cifras = [
       <aside class="caja p-ahora" aria-labelledby="t-ahora">
         <div class="bloque-cabecera">
           <h2 id="t-ahora">Ahora mismo</h2>
-          <span class="p-estado"><span aria-hidden="true"></span>Actualizado en {formatoMes(new Date())}</span>
+          <span class="p-estado"><span aria-hidden="true"></span>Actualizado en {formatoMes(new Date(perfil.actualizado))}</span>
         </div>
         <ul class="p-ahora-lista">
           {ahora.map((a, k) => (
@@ -128,16 +128,4 @@ const cifras = [
       </aside>
     </div>
   </div>
-  <script>
-    document.addEventListener("astro:page-load", () => {
-      // En móvil, si hay 3 o más tarjetas, arranca con la segunda centrada para que se vean las dos vecinas
-      document.querySelectorAll<HTMLElement>(".carrusel").forEach((c) => {
-        const tarjetas = c.querySelectorAll<HTMLElement>(".tarjeta");
-        if (innerWidth <= 760 && tarjetas.length >= 3) {
-          const t = tarjetas[1];
-          c.scrollLeft = t.offsetLeft - (c.clientWidth - t.offsetWidth) / 2;
-        }
-      });
-    });
-  </script>
 </Base>

@@ -115,7 +115,7 @@ h1, h2, h3 { font-weight: 600; letter-spacing: -0.015em; }
 .l-area { height: 10px; background: var(--c-proyecto); opacity: .3; border-radius: 2px; }
 @media (prefers-reduced-motion: no-preference) {
   .g-obs { stroke-dasharray: 1; stroke-dashoffset: 1; animation: trazar 1.6s .2s ease-out forwards; }
-  .g-area, .g-cf { opacity: 0; animation: aparecer .6s 1.4s ease-out forwards; }
+  .g-area, .g-cf, .g-banda { opacity: 0; animation: aparecer .6s 1.4s ease-out forwards; }
   @keyframes trazar { to { stroke-dashoffset: 0; } }
   @keyframes aparecer { to { opacity: 1; } }
   .g-area { animation-name: aparecer-area; }
@@ -150,7 +150,7 @@ h1, h2, h3 { font-weight: 600; letter-spacing: -0.015em; }
 .tl-perfil { --c: var(--c-perfil); --cf: var(--c-perfil-f); }
 .tl-trayectoria { --c: var(--c-trayectoria); --cf: var(--c-trayectoria-f); }
 .tl-tarjeta {
-  background: var(--superficie); border: 1px solid var(--linea); border-left: 3px solid var(--c); border-radius: var(--radio);
+  background: var(--superficie); border: 1px solid var(--linea); border-radius: var(--radio);
   padding: 1rem 1.25rem; transition: box-shadow .2s, transform .2s;
 }
 .tl-item:has(a):hover .tl-tarjeta { box-shadow: 0 6px 20px -10px rgba(21,32,51,.25); transform: translateX(2px); }
@@ -205,7 +205,6 @@ img.ficha-avatar { object-fit: cover; width: 84px; height: 84px; margin-top: -42
   transition: transform .2s, box-shadow .2s, border-color .2s;
 }
 .tarjeta-proyecto { --c: var(--c-proyecto); }
-.tarjeta::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: linear-gradient(90deg, var(--c), color-mix(in srgb, var(--c) 35%, white)); }
 .tarjeta:hover { transform: translateY(-3px); box-shadow: 0 14px 30px -18px rgba(21,32,51,.35); border-color: #C9D3E1; }
 .tarjeta h3 { font-size: 1.12rem; line-height: 1.35; margin: 0; }
 .tarjeta h3 a { color: var(--tinta); text-decoration: none; }
@@ -378,7 +377,6 @@ html { scroll-behavior: smooth; }
   .hero h1 { font-size: 2.1rem; }
   .hero-resumen { font-size: 1.05rem; margin-bottom: 1.25rem; }
   .grafico { padding: .9rem .9rem .75rem; }
-  .grafico figcaption p { display: none; }
   .leyenda { font-size: .75rem; gap: .3rem .9rem; }
 
   .accesos { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
@@ -539,8 +537,8 @@ body { --tono: #2F6BB0; }
 .bloque-cabecera a { margin-top: .1rem; }
 
 /* Tarjetas: pie siempre abajo, enlaces con el mismo estilo, sin puntos en la destacada */
-.tarjeta p { flex: 1 0 auto; }
-.tarjeta .etiquetas { flex: none; }
+.tarjeta p { flex: 0 0 auto; }
+.tarjeta .etiquetas { flex: none; margin-top: auto; }
 .tarjeta-repo { color: var(--c); text-decoration: none; }
 .tarjeta-repo:hover { text-decoration: underline; }
 .tarjeta-destacada { background-image: none; }
@@ -773,4 +771,52 @@ main { background: var(--fondo); }
 .cronologia .cron-detalle { margin: .1rem 0 0; font-size: .82rem; color: var(--tenue); }
 .cronologia .cron-cuerpo p.cron-detalle { margin: .05rem 0 .5rem !important; }
 .cert-desc { margin: .45rem 0 0; font-size: .85rem; line-height: 1.5; color: var(--tenue); }
-.g-sim { fill: #8A96A8; font-style: italic; }
+.g-sim { fill: var(--tenue); font-style: italic; }
+
+/* ════ v9: revisión de diseño y contenido ════ */
+/* Gráfico de portada: banda de incertidumbre y traducción visible también en móvil */
+.g-banda { fill: var(--tenue); opacity: .1; }
+@media (prefers-reduced-motion: no-preference) { .g-banda { animation-name: aparecer-banda; } @keyframes aparecer-banda { to { opacity: .1; } } }
+.l-banda { height: 10px; background: var(--tenue); opacity: .22; border-radius: 2px; }
+.grafico .sencillo { margin-top: .7rem; }
+@media (max-width: 760px) { .grafico .sencillo { font-size: .85rem; } }
+
+/* Artículos: una sola columna de 46rem, centrada */
+.contenedor.articulo { max-width: calc(46rem + 3rem); }
+.articulo .pagina-cabecera, .articulo .prosa, .articulo .repo, .articulo-fin,
+.articulo-proyecto .vp, .articulo-proyecto .ficha-tecnica, .articulo-proyecto .proy-cuerpo { max-width: none; }
+.articulo .repo { background: color-mix(in srgb, var(--tono) 7%, #fff); border: 1px solid color-mix(in srgb, var(--tono) 18%, var(--linea)); }
+.articulo .repo .boton { background: color-mix(in srgb, var(--tono) 88%, var(--tinta)); }
+@media (max-width: 760px) { .contenedor.articulo { max-width: none; } }
+
+/* Sobre mí: fila de contacto en móvil (el lateral se oculta) */
+.sobre-movil { display: none; }
+@media (max-width: 960px) {
+  .sobre-movil { display: grid; gap: .8rem; background: var(--superficie); border: 1px solid var(--linea); border-radius: 12px; padding: .9rem 1rem; margin-bottom: 1.25rem; }
+  .sobre-movil-id { display: flex; align-items: center; gap: .8rem; }
+  .sobre-movil-id img { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 3px color-mix(in srgb, var(--tono) 15%, white); }
+  .sobre-movil .sobre-nombre { margin: 0; font-weight: 600; font-size: 1rem; }
+  .sobre-movil .sobre-rol { margin: .1rem 0 0; font-size: .85rem; color: var(--tenue); }
+  .sobre-movil-botones { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+  .sobre-movil-botones .boton { justify-content: center; text-align: center; padding-left: .5rem; padding-right: .5rem; }
+}
+
+/* Sobre mí: métodos con su explicación y certificaciones secundarias en lista */
+.metodos-tit { font-size: .95rem; color: var(--tenue); font-weight: 500; margin: 0 0 .75rem; }
+.metodos { list-style: none; margin: 0 0 1.75rem; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+.metodos li { display: grid; gap: .25rem; background: var(--superficie); border: 1px solid var(--linea); border-radius: 10px; padding: .85rem 1rem; }
+.metodos strong { font-size: .95rem; color: var(--tinta); }
+.metodos span { font-size: .87rem; line-height: 1.5; color: #2A3446; }
+.certs-otras { list-style: none; margin: 1rem 0 0; padding: 0; border-top: 1px solid var(--linea); }
+.certs-otras li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .2rem 1rem; padding: .7rem .1rem; border-bottom: 1px solid var(--linea); }
+.certs-otras strong { font-size: .95rem; font-weight: 500; }
+.certs-otras span { font-size: .87rem; color: var(--tenue); }
+.certs li:last-child:nth-child(odd) { grid-column: auto; }
+@media (max-width: 760px) { .metodos { grid-template-columns: 1fr; gap: .55rem; } .certs-otras li { display: grid; } }
+
+/* Novedades: misma alineación que el título de la página */
+.pagina-cuerpo > .filtros, .pagina-cuerpo > .contador, .timeline-ancha { margin-left: 0; margin-right: 0; }
+
+/* 404 */
+.titulo-404 { font-size: 1.1rem; margin: 2.5rem 0 1rem; }
+@media (max-width: 760px) { .g-texto { font-size: 19px; } }

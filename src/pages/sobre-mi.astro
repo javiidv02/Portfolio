@@ -1,7 +1,9 @@
 ---
 import Base from "../layouts/Base.astro";
 import CabeceraPagina from "../components/CabeceraPagina.astro";
-import { perfil, sobreMi, experiencia, formacion, certificaciones, herramientas } from "../data/perfil";
+import { perfil, sobreMi, experiencia, formacion, certificaciones, herramientas, metodos } from "../data/perfil";
+const certsDestacadas = certificaciones.filter((c) => c.credencial || c.documento);
+const certsOtras = certificaciones.filter((c) => !c.credencial && !c.documento);
 ---
 <Base tono="perfil" titulo="Sobre mí" descripcion="Trayectoria, formación y certificaciones de Javier Maciá Davó.">
   <CabeceraPagina tono="perfil" titulo="Sobre mí" texto="Trayectoria, formación y certificaciones." />
@@ -14,6 +16,17 @@ import { perfil, sobreMi, experiencia, formacion, certificaciones, herramientas 
     </div>
   </nav>
   <div class="contenedor pagina-cuerpo">
+
+  <div class="sobre-movil" aria-label="Contacto">
+    <div class="sobre-movil-id">
+      {perfil.foto && <img src={perfil.foto} alt="" width="56" height="56" />}
+      <div><p class="sobre-nombre">{perfil.nombre}</p><p class="sobre-rol">{perfil.rol} en t2ó · {perfil.ubicacion}</p></div>
+    </div>
+    <div class="sobre-movil-botones">
+      <a class="boton" href={perfil.enlaces.cv} download="CV Javier Maciá.pdf">Descargar CV</a>
+      <a class="boton boton-secundario" href={perfil.enlaces.linkedin} target="_blank" rel="noopener">LinkedIn</a>
+    </div>
+  </div>
 
   <div class="sobre-intro">
     <div class="prosa">
@@ -72,7 +85,7 @@ import { perfil, sobreMi, experiencia, formacion, certificaciones, herramientas 
   <section class="seccion" id="certificaciones" aria-labelledby="t-cert">
     <h2 id="t-cert">Certificaciones</h2>
     <ul class="certs">
-      {certificaciones.map((c) => (
+      {certsDestacadas.map((c) => (
         <li>
           <h3>{c.nombre}</h3>
           <p class="cron-lugar">{c.emisor}{c.fechas && <><br />{c.fechas}</>}</p>
@@ -86,10 +99,19 @@ import { perfil, sobreMi, experiencia, formacion, certificaciones, herramientas 
         </li>
       ))}
     </ul>
+    {certsOtras.length > 0 && (
+      <ul class="certs-otras">
+        {certsOtras.map((c) => <li><strong>{c.nombre}</strong><span>{c.emisor}{c.fechas && ` · ${c.fechas}`}</span></li>)}
+      </ul>
+    )}
   </section>
 
   <section class="seccion" id="herramientas" aria-labelledby="t-herr">
     <h2 id="t-herr">Herramientas y métodos</h2>
+    <h3 class="metodos-tit">Métodos de medición</h3>
+    <ul class="metodos">
+      {metodos.map((m) => <li><strong>{m.n}</strong><span>{m.d}</span></li>)}
+    </ul>
     <dl class="herramientas">
       {herramientas.map((h) => (
         <div>

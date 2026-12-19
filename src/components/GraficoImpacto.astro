@@ -17,6 +17,11 @@ const area =
   linea(obs, inicio - 1) + " " +
   cf.slice(inicio - 1).map((v, k, a) => `L${x(N - 1 - k).toFixed(1)} ${y(a[a.length - 1 - k]).toFixed(1)}`).join(" ") + " Z";
 const xi = x(inicio - 1);
+// Banda de incertidumbre de la estimación sin campaña: se ensancha con el tiempo
+const anchoBanda = (i: number) => 3 + 0.55 * (i - inicio + 1);
+const banda =
+  cf.slice(inicio - 1).map((v, k) => `${k ? "L" : "M"}${x(inicio - 1 + k).toFixed(1)} ${y(v + anchoBanda(inicio - 1 + k)).toFixed(1)}`).join(" ") + " " +
+  cf.slice(inicio - 1).map((_, k, a) => { const i = N - 1 - k; return `L${x(i).toFixed(1)} ${y(cf[i] - anchoBanda(i)).toFixed(1)}`; }).join(" ") + " Z";
 const rejilla = [80, 100, 120, 140];
 ---
 <figure class="grafico">
@@ -26,6 +31,7 @@ const rejilla = [80, 100, 120, 140];
       {rejilla.map((v) => <line x1={M.l} x2={W - M.r} y1={y(v)} y2={y(v)} />)}
     </g>
     <path class="g-area" d={area} />
+    <path class="g-banda" d={banda} />
     <path class="g-cf" d={linea(cf, inicio - 1)} />
     <path class="g-obs" d={linea(obs)} pathLength="1" />
     <line class="g-inicio" x1={xi} x2={xi} y1={M.t} y2={H - M.b} />
@@ -40,7 +46,8 @@ const rejilla = [80, 100, 120, 140];
       <li><span class="l-obs"></span>Ventas observadas</li>
       <li><span class="l-cf"></span>Sin campaña (estimado)</li>
       <li><span class="l-area"></span>Impacto incremental</li>
+      <li><span class="l-banda"></span>Margen de error</li>
     </ul>
-    <p>Ejemplo ilustrativo con datos simulados. Lo que mido es esa diferencia entre lo que pasó y lo que habría pasado, con su intervalo de incertidumbre.</p>
+    <p class="sencillo"><b>En sencillo.</b> La línea continua son las ventas reales; la discontinua, las que habría habido sin campaña. La zona coloreada es lo que aportó la publicidad.</p>
   </figcaption>
 </figure>

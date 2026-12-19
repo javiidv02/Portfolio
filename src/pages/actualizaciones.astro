@@ -12,9 +12,11 @@ const filtros = [
   { tipo: "perfil", texto: "Perfil" },
   { tipo: "trayectoria", texto: "Trayectoria" },
 ].map((f) => ({ ...f, n: f.tipo === "todo" ? feed.length : feed.filter((i) => i.tipo === f.tipo).length }));
+const hayPosts = feed.some((i) => i.tipo === "post");
+const queHay = hayPosts ? "cambios de trayectoria, certificaciones, posts y proyectos" : "cambios de trayectoria, certificaciones y proyectos";
 ---
-<Base tono="novedades" titulo="Novedades" descripcion="Todas las novedades de perfil, trayectoria, posts y proyectos de Javier Maciá Davó.">
-  <CabeceraPagina tono="novedades" titulo="Novedades" texto="Todo lo nuevo en un solo sitio: cambios de trayectoria, certificaciones, posts y proyectos, del más reciente al más antiguo." />
+<Base tono="novedades" titulo="Novedades" descripcion={`Todas las novedades de Javier Maciá Davó: ${queHay}.`}>
+  <CabeceraPagina tono="novedades" titulo="Novedades" texto={`Todo lo nuevo en un solo sitio: ${queHay}, del más reciente al más antiguo.`} />
   <div class="contenedor pagina-cuerpo">
     <div class="filtros" role="group" aria-label="Filtrar por tipo">
       {filtros.map((f, k) => (

@@ -37,7 +37,7 @@ const W = 560, filaH = 40, M = { t: 10, r: 70, b: 34, l: 200 };
 const H = M.t + datos.length * filaH + M.b;
 const min = 60, max = 100;
 const x = (v: number) => M.l + ((v - min) / (max - min)) * (W - M.l - M.r);
-const fmt = (v: number) => v.toFixed(1).replace(".", ",") + " %";
+const fmt = (v: number) => v.toFixed(1).replace(".", ",") + "\u00a0%";
 ---
 {mini ? (
   <svg class="vp-mini" viewBox={`${x(min) - 20} ${M.t - 6} ${x(100) - x(min) + 40} ${datos.length * filaH + 12}`} aria-hidden="true" preserveAspectRatio="xMidYMid meet">
@@ -101,22 +101,13 @@ const fmt = (v: number) => v.toFixed(1).replace(".", ",") + " %";
         </section>
       </div>
       <section class="vp-panel vp-panel-ancho" aria-label="Comparativa de modelos">
-        <h4>Comparativa del trabajo original (R): acierto medio en validación cruzada</h4>
-        <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={"Acierto medio por modelo: " + datos.map((d) => `${d.m} ${fmt(d.v)}`).join(", ")}>
-          {[60, 70, 80, 90, 100].map((t) => <g><line class="vp-rej" x1={x(t)} x2={x(t)} y1={M.t} y2={H - M.b} /><text class="vp-eje-t" x={x(t)} y={H - M.b + 18} text-anchor="middle">{t} %</text></g>)}
-          {datos.map((d, k) => {
-            const cy = M.t + k * filaH + filaH / 2;
-            return (
-              <g class={d.mejor ? "vp-fila-mejor" : ""}>
-                <text class="vp-etq" x={M.l - 12} y={cy + 4} text-anchor="end">{d.m}</text>
-                <line class="vp-palo" x1={x(min)} x2={x(d.v)} y1={cy} y2={cy} />
-                <circle class={d.mejor ? "vp-opt" : "vp-punto"} cx={x(d.v)} cy={cy} r={d.mejor ? 7 : 5.5} />
-                <text class="vp-valor" x={x(d.v) + 12} y={cy + 4}>{fmt(d.v)}</text>
-              </g>
-            );
-          })}
-        </svg>
-        <p class="sencillo"><b>En sencillo.</b> Casi todos los modelos rondan el 95 % de acierto. La SVM radial, mal ajustada, se queda en el 63 %.</p>
+        <h4>Comparativa del trabajo original en R: acierto medio en validación cruzada</h4>
+        <ol class="vp-comp" aria-label={"Acierto medio por modelo: " + datos.map((d) => `${d.m} ${fmt(d.v)}`).join(", ")}>
+          {datos.map((d) => (
+            <li class={d.mejor ? "vp-comp-mejor" : ""}><span>{d.m}</span><i style={`--w:${d.v}%`}></i><b>{fmt(d.v)}</b></li>
+          ))}
+        </ol>
+        <p class="sencillo"><b>En sencillo.</b> Casi todos los modelos rondan el 95 % de acierto. La SVM radial, mal ajustada, acierta un 63 %: casi lo mismo que decir «benigno» a todo.</p>
       </section>
       <p class="vp-fuente">Matriz, métricas, ROC e importancias: reproducción en Python (scikit-learn, 500 árboles, max_features = 5) con el mismo conjunto Breast Cancer Wisconsin. Comparativa: resultados del trabajo original en R (validación cruzada de 3 particiones).</p>
     </div>

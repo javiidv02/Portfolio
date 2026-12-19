@@ -1,6 +1,6 @@
 ---
 titulo: "Un asistente que investiga por ti"
-resumen: "Le pides un tema y en segundos busca información en noticias y webs, te prepara un informe y te deja hacerle preguntas sobre él."
+resumen: "Le das un tema; busca noticias y webs, prepara un informe y te deja hacerle preguntas sobre él."
 fecha: 2024-06-14
 etiquetas: ["Python", "IA generativa", "RAG", "Web scraping"]
 ficha:
