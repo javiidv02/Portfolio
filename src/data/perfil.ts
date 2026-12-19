@@ -66,8 +66,8 @@ export const formacion = [
   {
     titulo: "Grado en Estadística Empresarial",
     centro: "Universidad Miguel Hernández de Elche",
-    fechas: "",
-    documento: "", // p. ej. "/documentos/diploma-grado-estadistica.pdf"
+    fechas: "Finalizado en 2025",
+    documento: "/documentos/titulo-grado-estadistica-empresarial.pdf",
   },
 ];
 
@@ -76,16 +76,16 @@ export const certificaciones = [
   {
     nombre: "Meta Certified Marketing Science Professional",
     emisor: "Meta",
-    fechas: "Expedida en mar 2026 · válida hasta mar 2028",
-    credencial: "",
+    fechas: "Expedida en mar 2026, válida hasta mar 2028",
+    credencial: "https://www.credly.com/badges/c18532e1-8165-4611-8d3d-613e118247ac",
     documento: "",
   },
   {
     nombre: "Causal Diagrams: Draw Your Assumptions Before Your Conclusions",
     emisor: "Harvard University (HarvardX)",
-    fechas: "",
-    credencial: "",
-    documento: "",
+    fechas: "Expedido en jun 2026",
+    credencial: "https://courses.edx.org/certificates/4824fed849d2477c8992b44774a25a15",
+    documento: "/documentos/certificado-harvardx-causal-diagrams.pdf",
   },
 ];
 
@@ -106,6 +106,12 @@ export const actualizaciones: { fecha: string; tipo: "perfil" | "trayectoria"; t
     texto: "Un sitio donde reunir mi trayectoria, proyectos personales e ideas sobre medición y datos.",
   },
   {
+    fecha: "2026-06-17",
+    tipo: "perfil",
+    titulo: "Certificado de Harvard en diagramas causales",
+    texto: "Completo «Causal Diagrams: Draw Your Assumptions Before Your Conclusions» (HarvardX), impartido por Miguel Hernán.",
+  },
+  {
     fecha: "2026-03-01",
     tipo: "perfil",
     titulo: "Certificación Meta Marketing Science Professional",
@@ -116,5 +122,11 @@ export const actualizaciones: { fecha: string; tipo: "perfil" | "trayectoria"; t
     tipo: "trayectoria",
     titulo: "Me incorporo a t2ó",
     texto: "Como Marketing Measurement Analyst, trabajando en MMM, incrementalidad e inferencia causal.",
+  },
+  {
+    fecha: "2025-07-01",
+    tipo: "trayectoria",
+    titulo: "Me gradúo en Estadística Empresarial",
+    texto: "Termino el grado en la Universidad Miguel Hernández de Elche.",
   },
 ];

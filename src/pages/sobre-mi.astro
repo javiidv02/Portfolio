@@ -37,7 +37,7 @@ import { sobreMi, experiencia, formacion, certificaciones, herramientas } from "
           <div class="cron-cuerpo">
             <h3>{f.titulo}</h3>
             <p class="cron-lugar">{f.centro}</p>
-            {f.documento && <p><a href={f.documento} target="_blank" rel="noopener">Ver diploma (PDF)</a></p>}
+            {f.documento && <p class="certs-enlaces"><a href={f.documento} target="_blank" rel="noopener">Ver título (PDF)</a></p>}
           </div>
         </li>
       ))}
