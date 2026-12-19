@@ -1,28 +1,35 @@
-# Portfolio de Javier
+# Portfolio de Javier Maciá Davó
 
-Web estática (HTML + CSS + un poco de JavaScript). No necesita instalar nada ni compilar.
+Web personal hecha con [Astro](https://astro.build) y publicada en Vercel. Cada cambio que se sube a la rama `main` se publica automáticamente.
 
-## Qué archivo tocar
+## Dónde está cada cosa
 
-- `contenido.js`: todo el texto de la web (presentación, trayectoria, intereses y proyectos). Es el único que hace falta editar.
-- `index.html`, `estilos.css`, `app.js`: estructura, diseño y lógica. Solo si quieres cambiar el aspecto.
+| Quiero cambiar…                              | Archivo                                   |
+| -------------------------------------------- | ----------------------------------------- |
+| Textos de perfil, experiencia, formación, certificaciones | `src/data/perfil.ts`          |
+| Un proyecto                                  | `src/content/proyectos/*.md`              |
+| Una nota                                     | `src/content/notas/*.md`                  |
+| Diplomas y certificados en PDF               | `public/documentos/`                      |
+| Colores y tipografía                         | `src/styles/global.css`                   |
 
-## Añadir un proyecto
+## Añadir un proyecto o una nota
 
-1. Abre `contenido.js` y baja hasta `proyectos`.
-2. Copia el bloque `{ ... }` del proyecto de ejemplo, pégalo debajo y cambia el texto.
-3. Pon `borrador: true` mientras lo escribes; así no se publica.
-4. Borra el proyecto de ejemplo cuando tengas el primero de verdad.
+1. Copia `src/content/proyectos/plantilla-proyecto.md` (o una nota existente).
+2. Cambia el nombre del archivo: será la dirección de la página.
+3. Rellena la cabecera (`titulo`, `resumen`, `fecha`, `etiquetas`, `repositorio`).
+4. Escribe el texto debajo, en Markdown.
+5. Pon `borrador: false` para publicarlo.
 
-## Publicar en Vercel (una sola vez)
+## Añadir un diploma
 
-1. Sube esta carpeta a un repositorio de GitHub (por ejemplo `portfolio`).
-2. Entra en https://vercel.com, inicia sesión con tu cuenta de GitHub y pulsa **Add New → Project**.
-3. Elige el repositorio `portfolio` y pulsa **Deploy** (no hay que configurar nada: Framework "Other").
-4. Vercel te da una URL tipo `portfolio-javier.vercel.app`. Puedes cambiar el nombre en Settings → Domains.
+1. Sube el PDF a `public/documentos/`, por ejemplo `diploma-grado-estadistica.pdf`.
+2. En `src/data/perfil.ts`, escribe su ruta en el campo `documento`: `"/documentos/diploma-grado-estadistica.pdf"`.
 
-A partir de ahí, cada cambio que subas a GitHub se publica solo en un minuto.
+Para las certificaciones con credencial pública (Credly, edX…), pega el enlace en el campo `credencial`.
 
-## Ver la web en tu ordenador
+## Probar en local
 
-Abre `index.html` con doble clic.
+```
+npm install
+npm run dev
+```

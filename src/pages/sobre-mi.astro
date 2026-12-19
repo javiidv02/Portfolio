@@ -1,0 +1,77 @@
+---
+import Base from "../layouts/Base.astro";
+import { sobreMi, experiencia, formacion, certificaciones, herramientas } from "../data/perfil";
+---
+<Base titulo="Sobre mí" descripcion="Trayectoria, formación y certificaciones de Javier Maciá Davó.">
+  <header class="pagina-cabecera">
+    <h1>Sobre mí</h1>
+  </header>
+
+  <div class="prosa">
+    {sobreMi.map((p) => <p>{p}</p>)}
+  </div>
+
+  <section class="seccion" aria-labelledby="t-exp">
+    <h2 id="t-exp">Experiencia</h2>
+    <ol class="cronologia">
+      {experiencia.map((e) => (
+        <li>
+          <div class="cron-fecha">{e.fechas}</div>
+          <div class="cron-cuerpo">
+            <h3>{e.puesto}</h3>
+            <p class="cron-lugar">{e.empresa}</p>
+            {e.descripcion && <p>{e.descripcion}</p>}
+          </div>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="seccion" aria-labelledby="t-form">
+    <h2 id="t-form">Formación</h2>
+    <ol class="cronologia">
+      {formacion.map((f) => (
+        <li>
+          <div class="cron-fecha">{f.fechas}</div>
+          <div class="cron-cuerpo">
+            <h3>{f.titulo}</h3>
+            <p class="cron-lugar">{f.centro}</p>
+            {f.documento && <p><a href={f.documento} target="_blank" rel="noopener">Ver diploma (PDF)</a></p>}
+          </div>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="seccion" aria-labelledby="t-cert">
+    <h2 id="t-cert">Certificaciones</h2>
+    <ul class="certs">
+      {certificaciones.map((c) => (
+        <li>
+          <h3>{c.nombre}</h3>
+          <p class="cron-lugar">{c.emisor}{c.fechas && <><br />{c.fechas}</>}</p>
+          {(c.credencial || c.documento) && (
+            <p class="certs-enlaces">
+              {c.credencial && <a href={c.credencial} target="_blank" rel="noopener">Verificar credencial</a>}
+              {c.documento && <a href={c.documento} target="_blank" rel="noopener">Ver certificado (PDF)</a>}
+            </p>
+          )}
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="seccion" aria-labelledby="t-herr">
+    <h2 id="t-herr">Herramientas y métodos</h2>
+    <dl class="herramientas">
+      {herramientas.map((h) => (
+        <div>
+          <dt>{h.grupo}</dt>
+          <dd>
+            <ul class="etiquetas">{h.items.map((i) => <li>{i}</li>)}</ul>
+          </dd>
+        </div>
+      ))}
+    </dl>
+  </section>
+</Base>

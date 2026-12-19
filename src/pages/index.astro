@@ -1,0 +1,49 @@
+---
+import Base from "../layouts/Base.astro";
+import ListaEntradas from "../components/ListaEntradas.astro";
+import { getCollection } from "astro:content";
+import { perfil, ahora } from "../data/perfil";
+import { publicados } from "../data/util";
+
+const proyectos = publicados(await getCollection("proyectos")).slice(0, 3);
+const notas = publicados(await getCollection("notas")).slice(0, 3);
+---
+<Base>
+  <section class="portada">
+    <h1>{perfil.nombre}</h1>
+    <p class="portada-rol">{perfil.rol}</p>
+    <p class="portada-resumen">{perfil.resumen}</p>
+    <div class="acciones">
+      <a class="boton" href="/sobre-mi">Ver trayectoria</a>
+      <a class="boton boton-secundario" href={perfil.enlaces.linkedin} rel="noopener" target="_blank">LinkedIn</a>
+    </div>
+  </section>
+
+  <section class="seccion" aria-labelledby="t-ahora">
+    <h2 id="t-ahora">Ahora mismo</h2>
+    <dl class="ahora">
+      {ahora.map((a) => (
+        <div>
+          <dt>{a.titulo}</dt>
+          <dd>{a.texto}</dd>
+        </div>
+      ))}
+    </dl>
+  </section>
+
+  <section class="seccion" aria-labelledby="t-proyectos">
+    <div class="seccion-cabecera">
+      <h2 id="t-proyectos">Proyectos</h2>
+      {proyectos.length > 0 && <a href="/proyectos">Ver todos</a>}
+    </div>
+    <ListaEntradas entradas={proyectos} base="/proyectos" vacio="Estoy preparando los primeros proyectos. Aparecerán aquí muy pronto." />
+  </section>
+
+  <section class="seccion" aria-labelledby="t-notas">
+    <div class="seccion-cabecera">
+      <h2 id="t-notas">Notas</h2>
+      {notas.length > 0 && <a href="/notas">Ver todas</a>}
+    </div>
+    <ListaEntradas entradas={notas} base="/notas" vacio="Aquí iré publicando ideas sobre medición, causalidad y datos." />
+  </section>
+</Base>

@@ -1,0 +1,14 @@
+---
+import Base from "../../layouts/Base.astro";
+import ListaEntradas from "../../components/ListaEntradas.astro";
+import { getCollection } from "astro:content";
+import { publicados } from "../../data/util";
+const proyectos = publicados(await getCollection("proyectos"));
+---
+<Base titulo="Proyectos" descripcion="Proyectos personales con datos, explicados para todos los públicos.">
+  <header class="pagina-cabecera">
+    <h1>Proyectos</h1>
+    <p>Proyectos personales que hago por curiosidad. Cada uno se explica en lenguaje sencillo y enlaza a su repositorio de GitHub, donde está el detalle técnico.</p>
+  </header>
+  <ListaEntradas entradas={proyectos} base="/proyectos" vacio="Estoy preparando los primeros proyectos. Aparecerán aquí muy pronto." />
+</Base>
