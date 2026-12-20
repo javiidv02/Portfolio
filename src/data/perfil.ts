@@ -29,10 +29,13 @@ export const perfil = {
   },
 };
 
+// «Sobre mí» desarrolla el mismo mensaje que la presentación inicial (perfil.resumen):
+// impacto real → validación con experimentación e inferencia causal → decisiones,
+// presupuestos, eficiencia y rentabilidad para el cliente.
 export const sobreMi = [
-  "Soy estadístico de formación y trabajo como analista de medición de marketing en t2ó. Mi día a día consiste en responder una pregunta que parece sencilla: si una marca invierte un euro más en un canal, ¿cuánto vende de más gracias a ello?",
-  "Para responderla combino experimentos y modelos: incrementalidad con Causal Impact, geo-experimentos con GeoLift (selección de mercados, potencia y efecto mínimo detectable) y modelos de atribución basados en regresión, sabiendo qué puede demostrar cada uno y qué no. En la práctica, se trata de separar el efecto de la publicidad de todo lo demás que influye en las ventas: la temporada, el precio, la competencia o el simple azar. En paralelo me formo en Marketing Mix Modeling.",
-  "Lo que más me gusta de este trabajo es traducir un modelo en una decisión clara para el cliente, con sus límites y su incertidumbre. En esta web muestro cómo trabajo, con el detalle técnico de cada proyecto.",
+  "Soy estadístico de formación y trabajo como analista de medición de marketing en t2ó. Mido el impacto real de acciones, campañas e inversión: qué parte de los resultados se debe a la publicidad y qué parte habría ocurrido igualmente.",
+  "Para ello valido los datos con experimentación e inferencia causal: incrementalidad con Causal Impact, geo-experimentos con GeoLift (selección de mercados, potencia y efecto mínimo detectable) y modelos de atribución basados en regresión, sabiendo qué puede demostrar cada uno y qué no. En la práctica, separo el efecto de la publicidad de todo lo demás que influye en las ventas: la temporada, el precio, la competencia o el simple azar. En paralelo me formo en Marketing Mix Modeling.",
+  "Con esa base es posible planificar y decidir mejor: optimizar presupuestos, mejorar la eficiencia de las acciones y justificar la rentabilidad de las inversiones de los clientes. En esta web muestro cómo trabajo, con sus límites, su incertidumbre y el detalle técnico de cada proyecto.",
 ];
 
 // Capacidades: cada tarjeta indica con honestidad el nivel (uso profesional, formación o proyectos)
