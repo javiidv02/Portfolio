@@ -6,7 +6,7 @@ import { getCollection } from "astro:content";
 import { publicados } from "../../data/util";
 const proyectos = publicados(await getCollection("proyectos"));
 ---
-<Base tono="portfolio" titulo="Portfolio" descripcion="Proyectos académicos y de formación con datos: planteamiento, método, resultados y ficha técnica, explicados también en lenguaje sencillo.">
+<Base tono="portfolio" titulo="Portfolio" descripcion="Proyectos académicos y de formación con datos: planteamiento, método, resultados y ficha técnica.">
   <CabeceraPagina tono="portfolio" titulo="Portfolio" texto="Proyectos con su planteamiento, método y resultados, y una ficha técnica de cada uno. Cuando está disponible, enlazo al código o al documento completo." />
   <div class="contenedor pagina-cuerpo">
     {proyectos.length ? (

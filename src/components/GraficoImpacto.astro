@@ -7,7 +7,9 @@ const base = (i: number) => 100 + 18 * Math.sin((i / N) * 2 * Math.PI - 1.2) + 4
 const efecto = (i: number) => (i < inicio ? 0 : 26 * (1 - Math.exp(-(i - inicio) / 3)) * Math.exp(-(Math.max(0, i - inicio - 10)) / 9));
 const ruido = (i: number) => 1.6 * Math.sin(i * 2.7) + 1.1 * Math.cos(i * 1.3);
 const obs = Array.from({ length: N }, (_, i) => base(i) + efecto(i) + ruido(i));
-const cf = Array.from({ length: N }, (_, i) => base(i) + (i < inicio ? ruido(i) : 0));
+// La predicción sin campaña también lleva su propio ruido, como una estimación real
+const ruidoPred = (i: number) => 1.5 * Math.sin(i * 2.3 + 0.9) + 1.2 * Math.cos(i * 1.1 + 0.4);
+const cf = Array.from({ length: N }, (_, i) => base(i) + (i < inicio ? ruido(i) : ruidoPred(i)));
 const min = 70, max = 160;
 const x = (i: number) => M.l + (i / (N - 1)) * (W - M.l - M.r);
 const y = (v: number) => M.t + (1 - (v - min) / (max - min)) * (H - M.t - M.b);
@@ -48,6 +50,5 @@ const rejilla = [80, 100, 120, 140];
       <li><span class="l-area"></span>Impacto incremental</li>
       <li><span class="l-banda"></span>Margen de error</li>
     </ul>
-    <p class="sencillo"><b>En sencillo.</b> La línea continua son las ventas reales; la discontinua, las que habría habido sin campaña. La zona coloreada es lo que aportó la publicidad.</p>
   </figcaption>
 </figure>

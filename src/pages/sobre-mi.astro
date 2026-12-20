@@ -1,7 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
 import CabeceraPagina from "../components/CabeceraPagina.astro";
-import { perfil, sobreMi, experiencia, formacion, certificaciones, herramientas, metodos } from "../data/perfil";
+import { perfil, sobreMi, experiencia, formacion, certificaciones, herramientas } from "../data/perfil";
 const certsDestacadas = certificaciones.filter((c) => c.credencial || c.documento);
 const certsOtras = certificaciones.filter((c) => !c.credencial && !c.documento);
 ---
@@ -108,10 +108,6 @@ const certsOtras = certificaciones.filter((c) => !c.credencial && !c.documento);
 
   <section class="seccion" id="herramientas" aria-labelledby="t-herr">
     <h2 id="t-herr">Herramientas y métodos</h2>
-    <h3 class="metodos-tit">Métodos de medición</h3>
-    <ul class="metodos">
-      {metodos.map((m) => <li><strong>{m.n}</strong><span>{m.d}</span></li>)}
-    </ul>
     <dl class="herramientas">
       {herramientas.map((h) => (
         <div>

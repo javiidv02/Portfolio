@@ -129,17 +129,8 @@ export const certificaciones = [
   },
 ];
 
-// Métodos de medición, cada uno con su explicación en lenguaje sencillo
-export const metodos = [
-  { n: "Causal Impact", d: "Compara las ventas reales con una previsión de lo que habría pasado sin la campaña." },
-  { n: "GeoLift (preanálisis)", d: "Antes de una campaña por zonas, elige ciudades de prueba y de control y comprueba si el test podrá medir el efecto." },
-  { n: "Potencia y MDE", d: "El efecto mínimo que un test distingue del azar. Si la campaña rinde menos, no se verá." },
-  { n: "Atribución con regresión", d: "Estima qué parte de las ventas acompaña a cada canal, descontando temporada y precio. Orienta, pero no demuestra causa." },
-  { n: "Significancia y robustez", d: "Comprobar que un resultado no se debe al azar y que aguanta si cambian los supuestos." },
-  { n: "Marketing Mix Modeling", d: "En formación. Estima con años de datos cuánto aporta cada canal y cuándo invertir más deja de rendir." },
-];
-
 export const herramientas = [
+  { grupo: "Métodos", items: ["Causal Impact", "GeoLift (preanálisis)", "Atribución con regresión", "Potencia y MDE", "Significancia y robustez", "Inferencia causal", "Marketing Mix Modeling (en formación)"] },
   { grupo: "Lenguajes", items: ["Python", "R", "SQL"] },
   { grupo: "Librerías", items: ["pandas", "NumPy", "scikit-learn"] },
   { grupo: "Datos y BI", items: ["GA4", "BigQuery", "Power BI", "DAX", "Power Query", "Excel", "Power Automate"] },
