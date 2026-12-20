@@ -1,128 +1,93 @@
 /* ════ Móvil: teléfonos en vertical: 320–760 px de ancho ════
-   Todas las reglas de este archivo van dentro de esta media query. La base común está en global.css,
-   visuales.css e inicio.css; aquí solo se adapta a este rango de pantallas. */
+   La base común está en global.css, inicio.css y visuales.css; aquí solo se
+   adapta lo necesario para este rango (una columna, barra inferior y táctil). */
 @media (max-width: 760px) {
 
-  /* ── Márgenes seguros: con el móvil en horizontal la muesca no tapa el contenido ── */
+  /* Márgenes seguros (16 px + muesca) */
   .contenedor {
-    padding-left: max(1.25rem, env(safe-area-inset-left));
-    padding-right: max(1.25rem, env(safe-area-inset-right));
+    --pad-x: 1rem;
+    padding-left: max(1rem, env(safe-area-inset-left));
+    padding-right: max(1rem, env(safe-area-inset-right));
   }
 
-  /* ── Portada ── */
-  /* El cargo parte en dos líneas equilibradas, sin dejar «t2ó» suelto */
-  .p-id .hero-rol { text-wrap: balance; }
+  /* Sin cabecera superior en móvil: toda la navegación vive en la barra inferior
+     (Inicio, Perfil, Proyectos y CV), así el contenido empieza arriba del todo. */
+  .cabecera { display: none !important; }
 
-  /* Móviles altos (390×844, 412×915, 430×932…): la ficha sigue ocupando justo la pantalla,
-     pero aprovecha el alto con más aire y jerarquía en lugar de dejar dos franjas vacías */
-  @media (min-height: 720px) and (orientation: portrait) {
-    .portada .p-hero { gap: 1.4rem; }
-    .p-id { margin-bottom: .85rem; }
-    .p-id img { width: 50px; height: 50px; }
-    .p-hero h1 { font-size: 2.2rem; margin-bottom: .85rem; }
-    .p-hero .hero-resumen { font-size: 1.04rem; line-height: 1.6; margin-bottom: 1.1rem; }
-    .p-cifras { gap: .5rem; margin-bottom: 1.1rem; }
-    .p-cifras li { padding: .6rem .3rem; }
-    .p-cifras strong { font-size: 1.1rem; }
-    .p-acciones { gap: .6rem; }
-    .p-acciones .boton { min-height: 48px; font-size: .95rem; }
-    .p-hero .grafico { padding: .95rem .9rem .8rem; }
-    .p-hero .grafico figcaption { margin-top: .7rem; }
-  }
-  @media (min-height: 820px) and (orientation: portrait) {
-    .portada .p-hero { gap: 1.75rem; }
-    .p-hero h1 { font-size: 2.35rem; }
-    .p-id img { width: 54px; height: 54px; }
-    .p-cifras li { padding: .7rem .3rem; }
-  }
-
-  /* Móviles grandes y plegables en vertical (561–760 px): la ficha conserva su proporción de móvil,
-     centrada, en vez de estirarse; así el gráfico no agranda sus textos a 25 px */
-  @media (min-width: 561px) and (orientation: portrait) {
-    .portada .p-hero { max-width: calc(32rem + 2.5rem); margin-left: auto; margin-right: auto; }
-    .p-hero .g-texto { font-size: 15px; }
-    /* Artículos: medida de lectura de unos 75 caracteres */
-    .contenedor.articulo { max-width: calc(40rem + 2.5rem); }
-  }
-
-  /* ── Barra inferior ── */
-  /* Los cuatro destinos centrados en un ancho cómodo para el pulgar, no repartidos por toda la pantalla */
-  .tabbar {
-    padding-left: max(.25rem, calc(50% - 15rem), env(safe-area-inset-left));
-    padding-right: max(.25rem, calc(50% - 15rem), env(safe-area-inset-right));
-  }
+  /* Barra inferior: destinos centrados, táctiles y con CV como cuarto acceso */
+  body { padding-bottom: calc(4.5rem + env(safe-area-inset-bottom)); }
   .tabbar a { min-height: 44px; }
+  .indice, .progreso { top: 0 !important; }
 
-  /* ── Zonas táctiles de 44 px ── */
-  .bloque-cabecera a { min-height: 44px; display: inline-flex; align-items: center; }
-  .p-ahora-enlaces { flex-wrap: wrap; gap: 0 1.1rem; padding-top: .3rem; padding-bottom: .2rem; }
-  .p-ahora-enlaces a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; }
-  .pie-fila a { padding: .75rem .25rem; min-width: 44px; text-align: center; }
-  .tarjeta-repo { min-width: 44px; justify-content: center; text-align: center; }
-  .indice a { min-height: 44px; }
+  /* Tipografía general */
+  body { font-size: .9375rem; line-height: 1.55; }
+  .boton { padding: .6rem 1.1rem; font-size: .9rem; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
 
-  /* Índice de Sobre mí: columnas a la medida de cada palabra para que «Herramientas» no se corte */
-  .indice .contenedor { grid-template-columns: repeat(4, max-content); justify-content: space-between; gap: .15rem; }
-  .indice a { padding-left: .4rem; padding-right: .4rem; }
-  @media (max-width: 400px) { .indice a { padding-left: .2rem; padding-right: .2rem; } }
-  @media (max-width: 359px) { .indice a { font-size: .72rem; padding-left: .1rem; padding-right: .1rem; } }
-  .filtro { min-height: 44px; }
+  /* Cabeceras de páginas interiores */
+  .banda-dentro { padding-top: calc(1.75rem + env(safe-area-inset-top)); padding-bottom: 1.35rem; }
+  .banda h1 { font-size: 1.9rem; }
+  .banda p { font-size: .95rem; line-height: 1.55; }
+  .pagina-cuerpo { padding-top: 1.5rem; padding-bottom: 2.25rem; }
 
-  /* ── Proyectos: gráficos, tablas y fórmulas ── */
-  /* Paneles dentro de la tarjeta del visual: menos relleno anidado, más ancho útil para los datos */
-  .vp-panel { padding: .8rem .8rem; }
+  /* Portada y páginas: una columna, sin carruseles que oculten información */
+  .rejilla-tarjetas { grid-template-columns: 1fr !important; gap: .85rem; }
+  .carrusel { display: grid !important; overflow: visible !important; margin: 0 !important; padding: 0 !important; gap: .85rem !important; scroll-snap-type: none !important; -webkit-mask-image: none !important; mask-image: none !important; }
+  .carrusel > .tarjeta { flex: none !important; }
+  .tarjeta { padding: 1.1rem 1.05rem 1rem; gap: .5rem; }
+  .tarjeta h3 { font-size: 1.02rem; }
+  .tarjeta p { font-size: .9rem; }
+  .tarjeta .etiquetas { display: flex; }
+  .tarjeta-destacada { padding: 1.3rem 1.1rem 1.1rem !important; }
+  .tarjeta-destacada h3 { font-size: 1.3rem; }
 
-  /* Barras (importancia y comparativa): etiqueta encima y barra a todo el ancho;
-     en columnas la barra quedaba en 20–40 px y no se leía la diferencia */
-  @media (max-width: 480px) {
-    .vp-barras, .vp-comp { gap: .55rem; }
-    .vp-barras li, .vp-comp li { grid-template-columns: minmax(0, 1fr) 3.2rem; row-gap: .2rem; column-gap: .6rem; }
-    .vp-barras li > span, .vp-comp li > span { grid-column: 1 / -1; }
-    .vp-comp li { font-size: .86rem; }
-  }
+  /* Sobre mí / Perfil */
+  .seccion { padding: 1.75rem 0; }
+  .seccion h2 { font-size: 1.15rem; margin-bottom: 1rem; }
+  .sobre-intro .prosa { padding: 1.15rem 1.1rem; font-size: .98rem; line-height: 1.65; }
+  .sobre-movil { padding: .9rem 1rem; margin-bottom: 1.15rem; }
+  .sobre-movil-enlaces { gap: .15rem 1.15rem; }
+  .sobre-movil-enlaces a, .sobre-movil-enlaces .enlace-boton { padding: .5rem 0; }
+  .indice .contenedor { display: grid; grid-template-columns: repeat(4, max-content); justify-content: space-between; gap: .15rem; padding-top: .5rem; padding-bottom: .5rem; overflow: visible; }
+  .indice a { padding: .4rem .35rem; font-size: .78rem; white-space: nowrap; min-height: 40px; display: grid; place-items: center; }
+  @media (max-width: 400px) { .indice a { padding-left: .15rem; padding-right: .15rem; font-size: .74rem; } }
+  .cronologia li { grid-template-columns: 1fr; gap: .25rem; padding: .95rem 1rem; }
+  .cron-fecha { font-size: .74rem; line-height: 1.5; }
+  .cronologia h3, .certs h3 { font-size: .96rem; line-height: 1.35; }
+  .cron-lugar { font-size: .88rem; }
+  .cron-cuerpo p:not(.cron-lugar) { font-size: .9rem; line-height: 1.55; color: var(--tenue); }
+  .cron-con-logo { grid-template-columns: 40px 1fr; gap: .75rem; }
+  .cron-logo { width: 40px; height: 40px; }
+  .certs { grid-template-columns: 1fr !important; }
+  .certs li { padding: 1rem 1.05rem; }
+  .certs-otras li { display: grid; }
+  .certs-otras { padding: 0 1rem; }
+  .herramientas { padding: .25rem 1rem; }
+  .herramientas > div { grid-template-columns: 1fr; gap: .35rem; }
+  .herramientas dt { padding-top: 0; }
+  .herramienta { padding: .42rem .65rem; font-size: .84rem; }
+  .certs-enlaces a { display: inline-block; padding: .4rem 0; }
 
-  /* Fórmulas en bloque: caben sin desplazamiento lateral en los anchos habituales */
+  /* Artículos y proyectos */
+  .articulo .pagina-cabecera { padding: 1.2rem 1.05rem 1.1rem; margin-top: .75rem; margin-bottom: 1.5rem; }
+  .articulo .pagina-cabecera h1 { font-size: 1.6rem; line-height: 1.2; }
+  .articulo .pagina-cabecera > p { font-size: .98rem; }
+  .prosa { font-size: 1rem; line-height: 1.7; padding-bottom: 1.5rem; }
+  .prosa h2 { font-size: 1.12rem; }
+  .proy-cuerpo { padding: 1.2rem 1.05rem 1rem; }
+  .prosa-proyecto { font-size: .98rem; line-height: 1.68; }
+  .articulo-proyecto .vp { margin-bottom: 1.25rem; }
+  .articulo-fin .fin-acciones .boton { flex: 1 1 100%; }
+  .fin-siguiente { padding: .9rem 1rem; }
+  .boton-icono { min-width: 44px; min-height: 44px; justify-content: center; }
+
+  /* Fórmulas: que quepan sin desplazamiento lateral en los anchos habituales */
   @media (max-width: 400px) {
     .prosa-proyecto .katex-display { padding: .6rem .6rem; }
     .prosa-proyecto .katex-display > .katex { font-size: .9em; }
   }
-  @media (max-width: 350px) {
-    .prosa-proyecto .katex-display > .katex { font-size: .8em; }
-    .vp-mates .katex { font-size: .88em; }
-  }
 
-  /* ── Ritmo vertical: menos hueco muerto al final del contenido ── */
-  .proy-cuerpo { padding-bottom: .2rem; }
-  .pagina-cuerpo { padding-bottom: 2rem; }
-
-  /* ════ Móvil en horizontal (667×375, 740×360…) ════
-     En una columna la ficha no cabe en 300 px útiles: la portada pasa a dos columnas (texto | gráfico),
-     como una tablet en miniatura, y la barra inferior se vuelve más baja */
-  @media (orientation: landscape) and (max-height: 500px) {
-    body { padding-bottom: calc(3.6rem + env(safe-area-inset-bottom)); }
-    .tabbar { padding-top: .2rem; padding-bottom: calc(.2rem + env(safe-area-inset-bottom)); }
-    .tabbar a { flex-direction: row; justify-content: center; gap: .35rem; padding: 0; }
-    .tabbar a .icono { width: 40px; height: 26px; padding: 2px 9px; }
-
-    /* A dos columnas la ficha sí cabe: se mantiene la primera pantalla limpia, sin la franja
-       del portfolio asomando; si un tamaño no la deja caber, la portada crece sola (min-height) */
-    .portada { padding-bottom: calc(3.4rem + env(safe-area-inset-bottom)); }
-    .portada .p-hero {
-      grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: 1.5rem; align-items: center;
-      padding-top: calc(1rem + env(safe-area-inset-top)); padding-bottom: 1.5rem;
-    }
-    .p-ubicacion { display: none; }
-    .p-id { margin-bottom: .5rem; }
-    .p-id img { width: 38px; height: 38px; }
-    .p-hero h1 { font-size: 1.7rem; margin-bottom: .5rem; }
-    .p-hero .hero-resumen { font-size: .94rem; line-height: 1.5; margin-bottom: .75rem; }
-    .p-cifras { margin-bottom: .75rem; }
-    .p-cifras li { flex-direction: row; justify-content: center; gap: .3rem; padding: .35rem .3rem; }
-    .p-hero .grafico { padding: .7rem .75rem .6rem; }
-    .p-hero .leyenda { font-size: .72rem; gap: .15rem .7rem; }
-
-    /* Cabeceras de sección más bajas para que se vea contenido en la primera vista */
-    .banda-dentro { padding-top: calc(1rem + env(safe-area-inset-top)); padding-bottom: .9rem; }
-    .articulo-barra { margin-top: calc(.5rem + env(safe-area-inset-top)); }
-  }
+  /* Pie */
+  .pie-fila { flex-direction: column; align-items: flex-start; padding-top: 1.25rem; padding-bottom: 1.25rem; gap: .7rem; }
+  .pie-fila ul { flex-wrap: wrap; gap: .2rem 1.2rem; }
+  .pie-fila a, .pie-fila .enlace-boton { display: inline-block; padding: .55rem .25rem; min-height: 44px; }
 }

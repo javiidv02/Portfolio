@@ -1,6 +1,6 @@
 ---
 interface Props { tipo: "post" | "proyecto" | "perfil" | "trayectoria" }
-const nombres = { post: "Post", proyecto: "Proyecto", perfil: "Perfil", trayectoria: "Trayectoria" };
+const nombres = { post: "Artículo", proyecto: "Proyecto", perfil: "Perfil", trayectoria: "Trayectoria" };
 const { tipo } = Astro.props;
 ---
 <span class={`chip chip-${tipo}`}>{nombres[tipo]}</span>

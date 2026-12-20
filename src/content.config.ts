@@ -10,6 +10,8 @@ const proyectos = defineCollection({
     resumen: z.string(), // una o dos frases para la lista
     fecha: z.coerce.date(),
     etiquetas: z.array(z.string()).default([]),
+    tipo: z.enum(["TFG", "Académico", "Personal"]).default("Académico"), // origen del proyecto (nunca se presenta como encargo de cliente)
+    contexto: z.string().default(""), // una línea con el contexto real: título, institución, curso, equipo…
     repositorio: z.string().url().optional(), // enlace a GitHub con el detalle técnico
     documento: z.string().url().optional(), // enlace a la memoria o publicación (PDF, repositorio institucional...)
     documentoTexto: z.string().default("Leer el documento completo"),

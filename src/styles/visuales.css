@@ -232,3 +232,73 @@
 .tarjeta-visual .vp-opt { fill: var(--vc, #1D7A62); }
 .tarjeta-visual .vp-region { fill: color-mix(in srgb, var(--vc, #1D7A62) 16%, transparent); stroke: var(--vc, #1D7A62); }
 .tarjeta[data-visual] .tarjeta-leer, .tarjeta[data-visual] .tarjeta-repo { color: color-mix(in srgb, var(--vc) 88%, var(--tinta)); }
+
+/* ════════════════════════════════════════════════════════════════════════
+   v10 · Corporate Analytics: gráficos y paneles en una sola familia azul
+   (el naranja apagado y el rojo semántico quedan solo para perturbaciones
+   y errores en los gráficos)
+   ════════════════════════════════════════════════════════════════════════ */
+
+/* Tarjetas de proyecto: miniatura con el azul corporativo */
+.tarjeta[data-visual="tfg"], .tarjeta[data-visual="cancer"], .tarjeta[data-visual="rag"] { --vc: #1F3D6B; }
+.tarjeta[data-visual] .tarjeta-visual { background: #F4F6FA; }
+.tarjeta-visual .vp-opt { fill: var(--acento); }
+.tarjeta-visual .vp-region { fill: color-mix(in srgb, var(--acento) 12%, transparent); stroke: var(--acento); }
+.tarjeta[data-visual] .tarjeta-leer, .tarjeta[data-visual] .tarjeta-repo { color: var(--acento); }
+
+/* Tarjetas de visualización y paneles */
+.vp { border-radius: 12px; }
+.vp-cab, .vp-tecnico .vp-cab { background: #F6F7F9; }
+.vp-n { background: var(--acento); }
+.vp-datos strong { color: var(--acento); }
+.vp-ranking li { background: var(--acento-suave); color: var(--acento); }
+.vp-flujo li { background: #FAFBFC; }
+.vp-flujo li:last-child { background: var(--acento-suave); border-color: #B9C6D8; }
+.vp-flujo li:last-child .vp-tec code { background: #fff; }
+.vp-formula { background: #F8F9FB; }
+.vp-f-res { color: var(--acento); }
+.vp-metricas div span { background: linear-gradient(90deg, var(--acento) var(--w), #E6EAF0 var(--w)); }
+.vp-mates-tit { color: var(--acento); }
+.vp-panel { background: #fff; border-color: var(--linea); }
+
+/* TFG: región factible en azul claro, óptimo en azul corporativo y perturbación en naranja apagado */
+.vp-region { fill: color-mix(in srgb, #2F6BB0 10%, transparent); stroke: #1F3D6B; }
+.vp-lim { stroke: #8A96A8; }
+.vp-iso { stroke: #1F3D6B; }
+.vp-pert, .vp-pert-p, .vp-flecha { stroke: #B4531F; }
+.vp-nota-pert { fill: #8A3F16; }
+.vp-opt { fill: #1F3D6B; }
+.vp-opt-t { fill: #152033; }
+.vp-palo { stroke: #CBD3DE; }
+.vp-fila-mejor .vp-palo { stroke: #1F3D6B; }
+.vp-roc { stroke: #1F3D6B; }
+.vp-roc-area { fill: color-mix(in srgb, #1F3D6B 9%, transparent); }
+.vp-barras i { background: linear-gradient(90deg, var(--acento) var(--w), transparent var(--w)); }
+.vp-azar { stroke: #A9B3C2; }
+
+/* Matriz de confusión: acierto en azul corporativo y error en rojo semántico apagado */
+.cm-ok { background: color-mix(in srgb, #1F3D6B calc(8% + var(--a) * 30%), #fff); color: #10233D; }
+.cm-ok[style*="--a:0."] { color: #10233D; }
+.cm-mal { background: color-mix(in srgb, #B42318 calc(6% + var(--a) * 90%), #fff); color: #7A1E17; }
+.cm-i-ok { background: color-mix(in srgb, #1F3D6B 24%, #fff); }
+.cm-i-mal { background: color-mix(in srgb, #B42318 24%, #fff); }
+
+/* Comparativa de modelos */
+.vp-comp i { background: linear-gradient(90deg, #A9B3C2 var(--w), #EEF1F5 var(--w)); }
+.vp-comp-mejor, .vp-comp-mejor b { color: #1F3D6B !important; }
+.vp-comp-mejor i { background: linear-gradient(90deg, #1F3D6B var(--w), #EEF1F5 var(--w)); }
+
+/* Notas explicativas: caja neutra, sin prefijos ni tonos pastel */
+.sencillo, .prosa-proyecto blockquote { background: #F6F8FA; border-left: 3px solid #A9B6C7; color: #334155; border-radius: 0 6px 6px 0; font-size: .9rem; line-height: 1.6; }
+.sencillo b, .prosa-proyecto blockquote strong { color: var(--tinta); font-weight: 600; }
+.vp-mates .sencillo { margin: 0; }
+
+/* Ficha técnica y cuerpo del proyecto */
+.ficha-tecnica { border-radius: 12px; }
+.ficha-tecnica h2::before { background: var(--acento); }
+.ficha-tecnica dt { color: var(--tenue); font-weight: 500; }
+.proy-cuerpo { border-radius: 12px; }
+.prosa-proyecto h2::before { background: var(--acento); }
+.prosa-proyecto ul li::marker, .prosa-proyecto ol li::marker { color: var(--acento); }
+.prosa-proyecto .katex-display { background: #F8F9FB; }
+.vp-mates-tex .katex-display { background: none; border: 0; padding: .35rem 0 0; }

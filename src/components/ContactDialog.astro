@@ -1,0 +1,111 @@
+---
+import "../styles/contacto.css";
+
+interface Props {
+  email: string;
+}
+
+const { email } = Astro.props;
+---
+
+<dialog
+  id="contacto"
+  class="contacto-dialog"
+  aria-labelledby="contacto-titulo"
+  data-contacto-dialog
+  data-email={email}
+>
+  <div class="contacto-cabecera">
+    <div class="contacto-intro">
+      <h2 id="contacto-titulo">Contacto por correo</h2>
+      <p>Prepara tu mensaje y ábrelo en tu aplicación de correo o cópialo.</p>
+    </div>
+    <button type="button" class="contacto-cerrar" data-contacto-cerrar aria-label="Cerrar">
+      <svg
+        viewBox="0 0 24 24"
+        width="18"
+        height="18"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <path d="M6 6l12 12M18 6L6 18"></path>
+      </svg>
+    </button>
+  </div>
+
+  <p class="contacto-dir">{email}</p>
+
+  <form class="contacto-form" novalidate data-contacto-form>
+    <div class="contacto-campo contacto-campo-nombre">
+      <label for="contacto-nombre">Nombre</label>
+      <input
+        id="contacto-nombre"
+        name="nombre"
+        type="text"
+        autocomplete="name"
+        required
+        minlength="2"
+        aria-describedby="contacto-error-nombre"
+      />
+      <p class="contacto-error" id="contacto-error-nombre" data-error-para="nombre" hidden></p>
+    </div>
+
+    <div class="contacto-campo contacto-campo-correo">
+      <label for="contacto-correo">Correo electrónico</label>
+      <input
+        id="contacto-correo"
+        name="correo"
+        type="email"
+        autocomplete="email"
+        required
+        aria-describedby="contacto-error-correo"
+      />
+      <p class="contacto-error" id="contacto-error-correo" data-error-para="correo" hidden></p>
+    </div>
+
+    <div class="contacto-campo contacto-campo-asunto">
+      <label for="contacto-asunto">Asunto</label>
+      <input
+        id="contacto-asunto"
+        name="asunto"
+        type="text"
+        required
+        aria-describedby="contacto-error-asunto"
+      />
+      <p class="contacto-error" id="contacto-error-asunto" data-error-para="asunto" hidden></p>
+    </div>
+
+    <div class="contacto-campo contacto-campo-mensaje">
+      <label for="contacto-mensaje">Mensaje</label>
+      <textarea
+        id="contacto-mensaje"
+        name="mensaje"
+        rows="5"
+        required
+        minlength="10"
+        aria-describedby="contacto-error-mensaje"
+      ></textarea>
+      <p class="contacto-error" id="contacto-error-mensaje" data-error-para="mensaje" hidden></p>
+    </div>
+
+    <p class="contacto-estado" role="status" aria-live="polite" data-contacto-estado></p>
+
+    <div class="contacto-botones">
+      <button type="submit" class="contacto-btn contacto-btn-primario">Abrir en mi aplicación de correo</button>
+      <button type="button" class="contacto-btn" data-contacto-copiar-correo>Copiar correo</button>
+      <button type="button" class="contacto-btn" data-contacto-copiar-mensaje>Copiar mensaje</button>
+    </div>
+
+    <p class="contacto-nota">Se abrirá tu aplicación de correo con el mensaje preparado. Si no tienes una configurada, copia la dirección o el mensaje y envíalo desde tu webmail.</p>
+  </form>
+</dialog>
+
+<script>
+  import { initContacto } from "../scripts/contacto";
+
+  initContacto();
+</script>

@@ -3,6 +3,8 @@ titulo: "Un asistente que investiga por ti"
 resumen: "Le das un tema; busca noticias y webs, prepara un informe y te deja hacerle preguntas sobre él."
 fecha: 2024-06-14
 etiquetas: ["Python", "IA generativa", "RAG", "Web scraping"]
+tipo: "Académico"
+contexto: "Proyecto de curso (Python e IA generativa) · 2024"
 ficha:
   - { k: "Tipo", v: "Retrieval-Augmented Generation (RAG) con ingesta automática" }
   - { k: "LLM", v: "Llama 3 70B y 8B vía Groq" }
@@ -28,7 +30,7 @@ El asistente funciona en tres pasos:
 
 ## Detalle técnico
 
-> **En sencillo.** El informe se parte en trozos y cada trozo se convierte en una lista de números que resume su significado. Ante una pregunta, el sistema busca los trozos con el significado más parecido y el modelo responde usando solo esos trozos.
+> El informe se parte en trozos y cada trozo se convierte en una lista de números que resume su significado. Ante una pregunta, el sistema busca los trozos con el significado más parecido y el modelo responde usando solo esos trozos.
 
 - **Ingesta.** El módulo `eventregistry` busca hasta 10 artículos recientes sobre el tema. Si la API no devuelve nada, un navegador Chromium headless controlado con Selenium recorre los resultados de Google y extrae el texto de cada página.
 - **Síntesis.** Dos «asistentes» sobre Groq. Uno con `llama3-70b-8192` selecciona y resume las noticias en un JSON (título, URL y resumen). Otro con `llama3-8b-8192` corrige la redacción, porque tiene más cuota de tokens por minuto. El informe se maqueta con python-docx y se exporta a PDF.
@@ -39,7 +41,7 @@ El asistente funciona en tres pasos:
 
 ## Qué descubrí
 
-Funciona muy bien para "chatear" con un documento concreto. Cuando se cargan muchos a la vez, la búsqueda a veces trae el documento equivocado, porque medir lo "parecido" que es un texto a una pregunta no es lo mismo que entender de qué trata. Fue mi primera experiencia práctica con este tipo de sistemas y lo que me enganchó a la IA aplicada.
+Funciona muy bien para «chatear» con un documento concreto. Cuando se cargan muchos a la vez, la búsqueda a veces trae el documento equivocado, porque medir lo «parecido» que es un texto a una pregunta no es lo mismo que entender de qué trata. Fue mi primera experiencia práctica con este tipo de sistemas y lo que me enganchó a la IA aplicada.
 
 ## Qué aporta a Marketing Science
 

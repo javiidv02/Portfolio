@@ -1,8 +1,10 @@
 ---
 titulo: "TFG: ¿Cuánto hay que reajustar un plan si cambian los datos?"
-resumen: "Mi Trabajo de Fin de Grado: medir cuánto hay que corregir un plan de producción para que siga siendo viable cuando sus límites cambian un poco."
+resumen: "Medir cuánto hay que corregir un plan de producción para que siga siendo viable cuando sus límites cambian un poco."
 fecha: 2025-07-01
 etiquetas: ["Optimización", "Programación lineal", "MATLAB"]
+tipo: "TFG"
+contexto: "Trabajo de Fin de Grado · Universidad Miguel Hernández de Elche · 2025"
 documento: "https://dspace.umh.es/server/api/core/bitstreams/7e7241f1-c61c-4d48-8f1c-339094b4c777/content"
 documentoTexto: "Leer el TFG (PDF)"
 ficha:
@@ -30,7 +32,7 @@ Pero esas condiciones casi nunca son exactas. ¿Qué pasa si mañana llega un po
 
 ## Detalle técnico
 
-> **En sencillo.** El número que se calcula mide cuánto hay que reajustar un plan cuando cambian sus límites. Cuanto más pequeño, menos hay que tocar y más estable es el problema.
+> El número que se calcula mide cuánto hay que reajustar un plan cuando cambian sus límites. Cuanto más pequeño, menos hay que tocar y más estable es el problema.
 
 - **Marco.** Problema lineal $\pi(c, b)$: minimizar $c^\top x$ sujeto a $Ax \le b$. Se estudia cómo cambia el conjunto factible $F(b)$ cuando se perturba el lado derecho $b$. En el caso aplicado, como en el TFG, solo se perturban las restricciones de material y de demanda; las cotas $0 \le x_1 \le 40$ y $0 \le x_2 \le 60$ se mantienen fijas. La medida es el módulo de Lipschitz de $F$ en $(\bar b, \bar x)$, asociado a la propiedad de Aubin:
 

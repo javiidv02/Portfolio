@@ -1,90 +1,10 @@
 /* ════ Monitor Full HD: monitores 1680–2199 px (1920×1080, 2K al 125 %) ════
-   Todas las reglas de este archivo van dentro de esta media query. La base común está en global.css,
-   visuales.css e inicio.css; aquí solo se adapta a este rango de pantallas. */
+   Se conserva el contenedor de 72rem y se escala la tipografía de forma suave
+   respetando el tamaño de letra elegido en el navegador. */
 @media (min-width: 1680px) and (max-width: 2199px) {
-  /* ── Escala: rampa suave de ≈16,6 px (1680) a ≈18,2 px (2199); 17,3 px a 1920.
-     El % respeta el tamaño de letra elegido en el navegador; el vw da la continuidad entre fronteras ── */
   html { font-size: clamp(103.75%, calc(71.4% + .308vw), 113.75%); }
-
-  /* ── Contenedor: más ancho que en portátil para no dejar una columna perdida en el monitor ── */
-  :root { --ancho: 78rem; }
-  .contenedor { padding-left: 2rem; padding-right: 2rem; }
-  .cabecera-fila { padding-top: 1.1rem; }
-
-  /* ── Portada: hero más alto y con más presencia; gráfico más grande ── */
-  .p-hero { grid-template-columns: 1fr 1.08fr; gap: 4.5rem; padding-top: 6.75rem; padding-bottom: 3.75rem; }
-  .p-hero h1 { font-size: 3.75rem; margin-bottom: 1.15rem; }
-  .p-id { margin-bottom: 1.1rem; }
-  .p-id img { width: 58px; height: 58px; }
-  .p-hero .hero-resumen { font-size: 1.22rem; line-height: 1.62; max-width: 37rem; margin-bottom: 1.4rem; }
-  .p-cifras { margin-bottom: 1.6rem; }
-  .p-cifras li { padding: .4rem .95rem; }
-  .boton { padding: .75rem 1.4rem; font-size: 1rem; }
-  .p-hero .grafico { padding: 1.6rem 1.6rem 1.25rem; border-radius: 14px; }
-  .grafico figcaption { margin-top: 1rem; }
-  /* Leyenda en rejilla 2 × 2: sin un elemento suelto en la segunda línea */
-  .p-hero .leyenda { display: grid; grid-template-columns: repeat(2, max-content); gap: .5rem 2rem; font-size: .88rem; }
-  /* Primera vista compuesta: el hero llena la ventana salvo el arranque del bloque Portfolio
-     (título y subtítulo), con el contenido centrado en vertical. Tope de 44rem para no inflarlo en ventanas altas */
-  .portada { min-height: min(calc(100vh - 9.75rem), 44rem); display: flex; flex-direction: column; justify-content: center; }
-  .portada .p-hero { width: 100%; }
-
-  /* Bloques de la portada */
-  .bloque { padding-top: 3.75rem; }
-  .bloque-cabecera { margin-bottom: 1.6rem; }
-  .bloque-cabecera h2 { font-size: 1.5rem; }
-  .bloque-sub { font-size: 1rem; }
-  .rejilla-tarjetas { gap: 1.5rem; }
-  .p-bento { gap: 1.75rem; margin: 3.75rem 0 4.5rem; }
-  .caja { padding: 1.75rem 1.9rem 1rem; }
-
-  /* Tarjetas: miniatura con más altura para que el gráfico respire */
-  .tarjeta { padding: 1.35rem 1.5rem 1.15rem; }
-  .tarjeta-visual { height: 8.25rem; margin: -1.35rem -1.5rem .3rem; }
-  .tarjeta h3 { font-size: 1.18rem; }
-
-  /* ── Cabeceras de páginas interiores ── */
-  .banda-dentro { padding-top: 5.75rem; padding-bottom: 3rem; }
-  .banda h1 { font-size: 3.1rem; margin-bottom: .9rem; }
-  .banda p { font-size: 1.15rem; max-width: 46rem; }
-  .pagina-cuerpo { padding-top: 2.75rem; padding-bottom: 4.5rem; }
-
-  /* ── Novedades: línea temporal algo más ancha ── */
-  .pagina-cuerpo > .filtros, .pagina-cuerpo > .contador, .timeline-ancha { max-width: 52rem; }
-  .filtro { padding: .5rem 1.05rem; }
-
-  /* ── Sobre mí: introducción más amplia y lateral proporcionado ── */
-  .sobre-intro { grid-template-columns: minmax(0, 50rem) 19rem; gap: 4rem; }
-  .sobre-intro .prosa { max-width: none; padding: 1.9rem 2.25rem; font-size: 1.15rem; }
-  .sobre-lateral { padding: 1.9rem 1.6rem; top: 5.5rem; }
-  .sobre-lateral img { width: 112px; height: 112px; }
-  .sobre-rol { text-wrap: balance; }
-  .tl-tarjeta h3 { font-size: 1.08rem; }
-  .seccion { padding: 2.5rem 0; }
-  .seccion h2 { font-size: 1.35rem; }
-  .cronologia li { grid-template-columns: 14rem 1fr; padding: 1.35rem 1.6rem; }
-  .certs { gap: 1.25rem; }
-  .certs li { padding: 1.4rem 1.5rem; }
-  .herramientas > div { grid-template-columns: 14rem 1fr; }
-
-  /* ── Proyectos: cabecera a todo el ancho, texto en columna de lectura y ficha técnica fija a la derecha ── */
-  .contenedor.articulo {
-    max-width: var(--ancho);
-    display: grid; grid-template-columns: minmax(0, 1fr) 23rem; column-gap: 3rem; align-items: start;
-  }
-  .contenedor.articulo > * { grid-column: 1; min-width: 0; max-width: none; }
-  .contenedor.articulo > .articulo-barra, .contenedor.articulo > .pagina-cabecera { grid-column: 1 / -1; }
-  .articulo .pagina-cabecera { padding: 2rem 2.25rem 1.8rem; margin-bottom: 2.25rem; }
-  .articulo .pagina-cabecera h1 { font-size: 2.85rem; max-width: 40ch; text-wrap: balance; }
-  .articulo .pagina-cabecera > p { font-size: 1.18rem; max-width: 52rem; }
-  .contenedor.articulo > .ficha-tecnica {
-    grid-column: 2; grid-row: 3 / span 8; position: sticky; top: 5.25rem;
-    padding: 1.25rem 1.4rem .6rem; margin-bottom: 2rem;
-  }
-  .ficha-tecnica dl { grid-template-columns: 1fr; }
-  .ficha-tecnica dl div { grid-template-columns: 6.5rem 1fr; }
-  .proy-cuerpo { padding: 2.25rem 3rem 1rem; }
-  .prosa-proyecto { font-size: 1.08rem; }
-  .prosa-proyecto h2 { font-size: 1.25rem; }
-  .articulo-fin { margin-bottom: 4.5rem; }
+  .p-hero { gap: 3.5rem; padding-top: 3.5rem; padding-bottom: 3.5rem; }
+  .home-seccion { padding: 4.5rem 0; }
+  .banda-dentro { padding-top: 3rem; padding-bottom: 2.5rem; }
+  .pagina-cuerpo { padding-top: 2.5rem; padding-bottom: 4rem; }
 }

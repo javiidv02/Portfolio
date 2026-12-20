@@ -16,7 +16,7 @@ const { siguiente, volver } = Astro.props;
   )}
   <div class="fin-acciones">
     <a class="boton boton-secundario" href={volver.href}>{volver.texto}</a>
-    <button type="button" class="boton boton-secundario boton-con-icono" data-compartir><Icono nombre="compartir" />Compartir</button>
-    <a class="boton boton-secundario" href={perfil.enlaces.linkedin} target="_blank" rel="noopener">Contactar en LinkedIn</a>
+    <a class="boton boton-secundario" href={perfil.enlaces.linkedin} target="_blank" rel="noopener">LinkedIn</a>
+    <button type="button" class="boton boton-secundario boton-con-icono" data-compartir><Icono nombre="compartir" /><span>Compartir</span></button>
   </div>
 </footer>

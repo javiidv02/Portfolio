@@ -1,12 +1,25 @@
 ---
 import Chip from "./Chip.astro";
 import VisualProyecto from "./VisualProyecto.astro";
-import Like from "./Like.astro";
 import { formatoFecha, minutosLectura } from "../data/util";
 interface Props {
   tipo: "post" | "proyecto";
   destacada?: boolean;
-  entrada: { id: string; body?: string; data: { titulo: string; resumen: string; fecha: Date; etiquetas: string[]; repositorio?: string; documento?: string; visual?: string } };
+  entrada: {
+    id: string;
+    body?: string;
+    data: {
+      titulo: string;
+      resumen: string;
+      fecha: Date;
+      etiquetas: string[];
+      repositorio?: string;
+      documento?: string;
+      visual?: string;
+      tipo?: string;
+      contexto?: string;
+    };
+  };
 }
 const { tipo, entrada, destacada = false } = Astro.props;
 const d = entrada.data;
@@ -15,23 +28,23 @@ const href = `/${tipo === "post" ? "posts" : "portfolio"}/${entrada.id}`;
 <article class={`tarjeta tarjeta-${tipo} ${destacada ? "tarjeta-destacada" : ""} ${d.visual ? "con-visual" : ""}`} data-visual={d.visual}>
   {d.visual && <div class="tarjeta-visual" aria-hidden="true"><VisualProyecto visual={d.visual} mini /></div>}
   <div class="tarjeta-meta">
-    <Chip tipo={tipo} />
+    {tipo === "proyecto" && d.tipo ? <span class="tarjeta-tipo">{d.tipo}</span> : <Chip tipo={tipo} />}
     <time datetime={d.fecha.toISOString()}>{formatoFecha(d.fecha)}</time>
     {tipo === "post" && <span>{minutosLectura(entrada.body)} min de lectura</span>}
   </div>
+  {tipo === "proyecto" && d.contexto && <p class="tarjeta-contexto">{d.contexto}</p>}
   <h3><a href={href}>{d.titulo}</a></h3>
-  <p>{d.resumen}</p>
+  <p class="tarjeta-resumen">{d.resumen}</p>
   {d.etiquetas.length > 0 && <ul class="etiquetas">{d.etiquetas.map((e) => <li>{e}</li>)}</ul>}
   <div class="tarjeta-pie">
-    <span class="tarjeta-leer" aria-hidden="true">{tipo === "post" ? "Leer post" : "Ver proyecto"}</span>
+    <span class="tarjeta-leer" aria-hidden="true">{tipo === "post" ? "Leer artículo" : "Ver proyecto"}</span>
     <span class="tarjeta-pie-dcha">
-    {tipo === "proyecto" && <Like id={entrada.id} compacto />}
-    {tipo === "proyecto" && d.repositorio && (
-      <a class="tarjeta-repo" href={d.repositorio} target="_blank" rel="noopener">GitHub</a>
-    )}
-    {tipo === "proyecto" && !d.repositorio && d.documento && (
-      <a class="tarjeta-repo" href={d.documento} target="_blank" rel="noopener">PDF</a>
-    )}
+      {tipo === "proyecto" && d.repositorio && (
+        <a class="tarjeta-repo" href={d.repositorio} target="_blank" rel="noopener">GitHub</a>
+      )}
+      {tipo === "proyecto" && !d.repositorio && d.documento && (
+        <a class="tarjeta-repo" href={d.documento} target="_blank" rel="noopener">PDF</a>
+      )}
     </span>
   </div>
 </article>

@@ -2,129 +2,179 @@
 import Base from "../layouts/Base.astro";
 import GraficoImpacto from "../components/GraficoImpacto.astro";
 import Tarjeta from "../components/Tarjeta.astro";
-import Feed from "../components/Feed.astro";
-import Icono from "../components/Icono.astro";
 import { getCollection } from "astro:content";
-import { perfil, formacion, herramientas, certificaciones, ahora } from "../data/perfil";
-import Chip from "../components/Chip.astro";
-import { formatoMes } from "../data/util";
+import { perfil, capacidades, experiencia, formacion, certificaciones, ahora } from "../data/perfil";
 import { publicados } from "../data/util";
-import { obtenerFeed } from "../data/feed";
 
-const posts = publicados(await getCollection("posts"));
 const proyectos = publicados(await getCollection("proyectos"));
-const feedCompleto = await obtenerFeed();
-const feed = feedCompleto.slice(0, 6);
-const stack = ["Causal Impact", "GeoLift", "Atribución", "Python", "R", "SQL", "BigQuery"];
-const master = formacion[0];
-const meses = Math.floor((Date.now() - new Date(perfil.experienciaDesde).getTime()) / (1000 * 60 * 60 * 24 * 30.44));
-const anios = Math.floor(meses / 12);
-const experiencia = anios >= 1
-  ? { valor: `${anios}${meses % 12 >= 1 ? "+" : ""}`, texto: anios === 1 ? "año exp." : "años exp." }
-  : { valor: `${meses}`, texto: "meses exp." };
-const cifras = [
-  experiencia,
-  { valor: proyectos.length, texto: proyectos.length === 1 ? "proyecto" : "proyectos" },
-  { valor: certificaciones.length, texto: "certificados" },
-];
+const posts = publicados(await getCollection("posts"));
+const certsDestacadas = certificaciones.filter((c) => c.credencial || c.documento);
+const certsOtras = certificaciones.filter((c) => !c.credencial && !c.documento);
 ---
 <Base>
   <section class="hero tono-inicio portada">
     <div class="contenedor p-hero">
       <div class="p-hero-texto">
         <div class="p-id">
-          {perfil.foto && <img src={perfil.foto} alt="" width="52" height="52" />}
+          {perfil.foto && <img src={perfil.foto} alt={`Retrato de ${perfil.nombre}`} width="56" height="56" />}
           <div>
             <p class="hero-rol">{perfil.rol} en t2ó</p>
             <p class="p-ubicacion">{perfil.ubicacion}</p>
           </div>
         </div>
         <h1>{perfil.nombre.split(" ").slice(0,-1).join(" ")} <span class="h1-acento">{perfil.nombre.split(" ").at(-1)}</span></h1>
+        <p class="hero-disciplinas">{perfil.disciplinas}</p>
         <p class="hero-resumen"><span class="solo-escritorio">{perfil.resumen}</span><span class="solo-movil">{perfil.resumenCorto}</span></p>
-        <ul class="p-cifras" aria-label="En cifras">
-          {cifras.map((c) => <li><strong>{c.valor}</strong><span>{c.texto}</span></li>)}
-        </ul>
         <div class="p-acciones">
-          <a class="boton" href="/portfolio">Ver portfolio</a>
-          <a class="boton boton-secundario" href={perfil.enlaces.cv} download="CV Javier Maciá.pdf">Descargar CV</a>
+          <a class="boton" href="/portfolio">Ver proyectos</a>
+          <a class="boton boton-secundario" href="/sobre-mi">Conocer mi trayectoria</a>
         </div>
       </div>
       <GraficoImpacto />
     </div>
   </section>
 
-  <div class="contenedor">
-    <section class="bloque" aria-labelledby="t-port">
+  <section class="home-seccion home-caps" aria-labelledby="t-caps">
+    <div class="contenedor">
       <div class="bloque-cabecera">
-        <div>
-          <h2 id="t-port">Portfolio</h2>
-          <p class="bloque-sub">Planteamiento, método y resultados de cada proyecto, con su ficha técnica.</p>
+        <div class="home-cab">
+          <span class="home-num" aria-hidden="true"></span>
+          <div>
+            <h2 id="t-caps">Capacidades</h2>
+            <p class="bloque-sub">Áreas en las que trabajo y en las que sigo formándome, con el nivel de uso o formación en cada una.</p>
+          </div>
+        </div>
+      </div>
+      <div class="caps-grid">
+        {capacidades.map((c) => (
+          <article class="cap-card">
+            <span class="cap-nivel">{c.nivel}</span>
+            <h3>{c.titulo}</h3>
+            <p>{c.texto}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="home-seccion home-proyectos" aria-labelledby="t-port">
+    <div class="contenedor">
+      <div class="bloque-cabecera">
+        <div class="home-cab">
+          <span class="home-num" aria-hidden="true"></span>
+          <div>
+            <h2 id="t-port">Proyectos</h2>
+            <p class="bloque-sub">Trabajos académicos y personales en los que aplico estadística, modelización y automatización. Cada ficha explica el problema, la metodología y los límites.</p>
+          </div>
         </div>
         {proyectos.length > 0 && <a href="/portfolio">Ver todos</a>}
       </div>
       {proyectos.length ? (
         <div class="rejilla-tarjetas carrusel">{proyectos.slice(0, 3).map((p) => <Tarjeta tipo="proyecto" entrada={p} />)}</div>
       ) : (
-        <div class="vacio"><span class="vacio-icono" aria-hidden="true"></span><p>Los primeros proyectos están en preparación y aparecerán aquí muy pronto.</p></div>
+        <p class="nota-vacia">Los proyectos se publicarán aquí cuando estén disponibles.</p>
       )}
-    </section>
+    </div>
+  </section>
 
-    {posts.length > 0 && (
-      <section class="bloque" aria-labelledby="t-posts">
-        <div class="bloque-cabecera">
+  <section class="home-seccion home-tray" aria-labelledby="t-tray">
+    <div class="contenedor">
+      <div class="bloque-cabecera">
+        <div class="home-cab">
+          <span class="home-num" aria-hidden="true"></span>
           <div>
-            <h2 id="t-posts">Últimos posts</h2>
-            <p class="bloque-sub">Ideas sobre medición, causalidad y datos.</p>
+            <h2 id="t-tray">Trayectoria y formación</h2>
+            <p class="bloque-sub">Experiencia profesional, formación y certificaciones.</p>
           </div>
-          <a href="/posts">Ver todos</a>
+        </div>
+        <a href="/sobre-mi">Ver trayectoria completa</a>
+      </div>
+      <div class="tray-grid">
+        <article class="tray-card tray-exp">
+          <h3>Experiencia</h3>
+          <ol class="tray-lista">
+            {experiencia.map((e) => (
+              <li>
+                <div><strong>{e.puesto}</strong><span>{e.empresa}</span></div>
+                <time>{e.fechas}</time>
+              </li>
+            ))}
+          </ol>
+        </article>
+        <article class="tray-card tray-form">
+          <h3>Formación</h3>
+          <ol class="tray-lista">
+            {formacion.map((f) => (
+              <li>
+                <div><strong>{f.titulo}</strong><span>{f.centro}</span></div>
+                <time>{f.fechas}</time>
+              </li>
+            ))}
+          </ol>
+        </article>
+        <article class="tray-card tray-certs">
+          <h3>Certificaciones</h3>
+          <ol class="tray-lista">
+            {certsDestacadas.map((c) => (
+              <li>
+                <div><strong>{c.nombre}</strong><span>{c.emisor}{c.fechas && ` · ${c.fechas}`}</span></div>
+                {(c.credencial || c.documento) && (
+                  <p class="tray-enlaces">
+                    {c.credencial && <a href={c.credencial} target="_blank" rel="noopener">Verificar credencial</a>}
+                    {c.documento && <a href={c.documento} target="_blank" rel="noopener">Ver certificado (PDF)</a>}
+                  </p>
+                )}
+              </li>
+            ))}
+          </ol>
+          {certsOtras.length > 0 && (
+            <p class="tray-nota"><strong>Otras certificaciones:</strong> {certsOtras.map((c) => `${c.nombre} (${c.emisor})`).join(" · ")}</p>
+          )}
+        </article>
+      </div>
+    </div>
+  </section>
+
+  {posts.length > 0 && (
+    <section class="home-seccion home-ideas" aria-labelledby="t-ideas">
+      <div class="contenedor">
+        <div class="bloque-cabecera">
+          <div class="home-cab">
+            <span class="home-num" aria-hidden="true"></span>
+            <div>
+              <h2 id="t-ideas">Ideas</h2>
+              <p class="bloque-sub">Análisis y reflexiones sobre medición, causalidad y datos.</p>
+            </div>
+          </div>
+          <a href="/posts">Ver todas</a>
         </div>
         {posts.length === 1 ? <Tarjeta tipo="post" entrada={posts[0]} destacada /> :
           <div class="rejilla-tarjetas carrusel">{posts.slice(0, 3).map((p) => <Tarjeta tipo="post" entrada={p} />)}</div>}
-      </section>
-    )}
+      </div>
+    </section>
+  )}
 
-    <div class="p-bento">
-      <section class="caja p-novedades" aria-labelledby="t-act">
-        <div class="bloque-cabecera">
-          <h2 id="t-act">Últimas novedades</h2>
-          <a href="/actualizaciones">Ver todas</a>
+  <section class="home-seccion home-contacto" id="contacto-seccion" aria-labelledby="t-actualmente">
+    <div class="contenedor">
+      <div class="contacto-cabecera">
+        <div class="home-cab">
+          <span class="home-num" aria-hidden="true"></span>
+          <h2 id="t-actualmente">Actualmente</h2>
         </div>
-        <ol class="p-lista">
-          {feed.map((i) => (
-            <li class={`p-item tl-${i.tipo}`}>
-              <span class="p-punto" aria-hidden="true"></span>
-              <div class="p-item-texto">
-                {i.href ? <a href={i.href}>{i.titulo}</a> : <span>{i.titulo}</span>}
-                <div class="p-item-meta"><Chip tipo={i.tipo} /><time datetime={i.fecha.toISOString()}>{formatoMes(i.fecha)}</time></div>
-              </div>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <aside class="caja p-ahora" aria-labelledby="t-ahora">
-        <div class="bloque-cabecera">
-          <h2 id="t-ahora">Ahora mismo</h2>
-          <span class="p-estado"><span aria-hidden="true"></span>Actualizado en {formatoMes(new Date(perfil.actualizado))}</span>
-        </div>
-        <ul class="p-ahora-lista">
-          {ahora.map((a, k) => (
-            <li class={`p-ahora-item p-ahora-${k}`}>
-              <span class="p-ahora-icono" aria-hidden="true">
-                {k === 0 && <svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/></svg>}
-                {k === 1 && <svg viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5M22 9v6"/></svg>}
-                {k === 2 && <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>}
-              </span>
-              <div><strong>{a.titulo}</strong><p>{a.texto}</p></div>
-            </li>
+        <ul class="contacto-enlaces">
+          {perfil.enlaces.email && <li><button type="button" class="enlace-contacto" data-contacto>Email</button></li>}
+          <li><a class="enlace-contacto" href={perfil.enlaces.linkedin} target="_blank" rel="noopener">LinkedIn</a></li>
+          <li><a class="enlace-contacto" href={perfil.enlaces.github} target="_blank" rel="noopener">GitHub</a></li>
+          <li><a class="enlace-contacto" href={perfil.enlaces.cv} download="CV Javier Maciá.pdf">Descargar CV</a></li>
+        </ul>
+      </div>
+      <div class="contacto-ahora">
+        <ul>
+          {ahora.map((a) => (
+            <li><strong>{a.titulo}</strong><span>{a.texto}</span></li>
           ))}
         </ul>
-        <div class="p-ahora-enlaces">
-          <a href="/sobre-mi">Trayectoria completa</a>
-          <a href={perfil.enlaces.linkedin} target="_blank" rel="noopener">LinkedIn</a>
-          {perfil.enlaces.email && <a href={`mailto:${perfil.enlaces.email}`} data-contacto>Email</a>}
-        </div>
-      </aside>
+      </div>
     </div>
-  </div>
+  </section>
 </Base>

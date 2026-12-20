@@ -11,6 +11,7 @@ import "../styles/pantallas/fullhd.css";
 import "../styles/pantallas/qhd.css";
 import { ClientRouter } from "astro:transitions";
 import Icono from "../components/Icono.astro";
+import ContactDialog from "../components/ContactDialog.astro";
 import { perfil } from "../data/perfil";
 import { getCollection } from "astro:content";
 import { publicados } from "../data/util";
@@ -19,19 +20,39 @@ interface Props {
   titulo?: string;
   descripcion?: string;
   tono?: "inicio" | "portfolio" | "posts" | "novedades" | "perfil";
+  compartir?: boolean;
+  noindex?: boolean;
 }
-const { titulo, descripcion = perfil.resumen, tono = "inicio" } = Astro.props;
-const tituloCompleto = titulo ? `${titulo} | ${perfil.nombre}` : `${perfil.nombre} | ${perfil.rol}`;
+const { titulo, descripcion = perfil.resumen, tono = "inicio", compartir = false, noindex = false } = Astro.props;
+const tituloCompleto = titulo ? `${titulo} | ${perfil.nombre}` : `${perfil.nombre} | ${perfil.disciplinas}`;
 const ruta = Astro.url.pathname.replace(/\/$/, "") || "/";
-// "Posts" solo aparece en el menú cuando hay al menos un post publicado
+// «Ideas» solo aparece en el menú cuando hay al menos un artículo publicado
 const hayPosts = publicados(await getCollection("posts")).length > 0;
 const nav = [
-  { href: "/portfolio", texto: "Portfolio", corto: "Portfolio", icono: "portfolio" },
-  ...(hayPosts ? [{ href: "/posts", texto: "Posts", corto: "Posts", icono: "posts" }] : []),
-  { href: "/actualizaciones", texto: "Novedades", corto: "Novedades", icono: "novedades" },
-  { href: "/sobre-mi", texto: "Sobre mí", corto: "Sobre mí", icono: "perfil" },
+  { href: "/sobre-mi", texto: "Perfil", corto: "Perfil", icono: "perfil" },
+  { href: "/portfolio", texto: "Proyectos", corto: "Proyectos", icono: "portfolio" },
+  ...(hayPosts ? [{ href: "/posts", texto: "Ideas", corto: "Ideas", icono: "posts" }] : []),
 ] as { href: string; texto: string; corto: string; icono: "portfolio" | "posts" | "novedades" | "perfil" }[];
 const activo = (href: string) => (href === "/" ? ruta === "/" : ruta === href || ruta.startsWith(href + "/"));
+const sitio = (Astro.site?.toString() || "https://mi-portfolio-neon-chi.vercel.app").replace(/\/$/, "");
+// En páginas noindex (404) el canonical apunta a la portada y no a una ruta inexistente
+const canonical = noindex ? sitio + "/" : new URL(Astro.url.pathname, sitio + "/").toString();
+const ogImagen = new URL(perfil.banner || perfil.foto || "/img/foto-perfil.jpg", sitio + "/").toString();
+// Datos estructurados: solo campos verificables del repositorio
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: perfil.nombre,
+  alternateName: perfil.marca,
+  jobTitle: perfil.rol,
+  description: perfil.resumen,
+  url: canonical,
+  image: new URL(perfil.foto, sitio + "/").toString(),
+  sameAs: [perfil.enlaces.linkedin, perfil.enlaces.github],
+  knowsAbout: ["Marketing Science", "Medición de marketing", "Inferencia causal", "Marketing Mix Modeling", "Ciencia de datos"],
+  worksFor: { "@type": "Organization", name: "t2ó" },
+  alumniOf: { "@type": "CollegeOrUniversity", name: "Universidad Miguel Hernández de Elche" },
+};
 ---
 <!doctype html>
 <html lang="es">
@@ -41,21 +62,26 @@ const activo = (href: string) => (href === "/" ? ruta === "/" : ruta === href ||
     <meta name="theme-color" content="#FFFFFF" />
     <title>{tituloCompleto}</title>
     <meta name="description" content={descripcion} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={canonical} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_ES" />
+    <meta property="og:site_name" content={`${perfil.marca} · ${perfil.disciplinas}`} />
     <meta property="og:title" content={tituloCompleto} />
     <meta property="og:description" content={descripcion} />
-    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImagen} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={tituloCompleto} />
+    <meta name="twitter:description" content={descripcion} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Serif:ital,wght@0,400;0,500;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap"
-      rel="stylesheet"
-    />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, "\\u003c")} />
     <ClientRouter fallback="swap" />
   </head>
   <body class={`tono-${tono}`}>
     <a class="saltar" href="#contenido">Ir al contenido</a>
     <div class="carga" aria-hidden="true" transition:persist></div>
+
     <header class="cabecera">
       <div class="contenedor cabecera-fila">
         <nav class="nav-superior" aria-label="Principal">
@@ -66,6 +92,14 @@ const activo = (href: string) => (href === "/" ? ruta === "/" : ruta === href ||
             ))}
           </ul>
         </nav>
+        <div class="cabecera-acciones">
+          {compartir && (
+            <button type="button" class="cabecera-compartir" data-compartir aria-label="Compartir esta página">
+              <Icono nombre="compartir" /><span>Compartir</span>
+            </button>
+          )}
+          <a class="cabecera-cv" href={perfil.enlaces.cv} download="CV Javier Maciá.pdf">CV</a>
+        </div>
       </div>
     </header>
 
@@ -75,12 +109,23 @@ const activo = (href: string) => (href === "/" ? ruta === "/" : ruta === href ||
 
     <footer class="pie">
       <div class="contenedor pie-fila">
-        <p>{perfil.nombre}. {perfil.rol} en {perfil.ubicacion}.</p>
-        <ul>
-          <li><a href={perfil.enlaces.linkedin} rel="noopener" target="_blank">LinkedIn</a></li>
-          <li><a href={perfil.enlaces.github} rel="noopener" target="_blank">GitHub</a></li>
-          {perfil.enlaces.email && <li><a href={`mailto:${perfil.enlaces.email}`} data-contacto>Email</a></li>}
-        </ul>
+        <div class="pie-marca">
+          <p class="pie-nombre">{perfil.nombre}</p>
+          <p class="pie-desc">{perfil.disciplinas}</p>
+        </div>
+        {/* En la portada los enlaces de contacto ya están en la sección Contacto: aquí solo un acceso para volver arriba */}
+        {ruta === "/" ? (
+          <ul>
+            <li><a href="#contenido">Volver arriba ↑</a></li>
+          </ul>
+        ) : (
+          <ul>
+            <li><a href={perfil.enlaces.linkedin} rel="noopener" target="_blank">LinkedIn</a></li>
+            <li><a href={perfil.enlaces.github} rel="noopener" target="_blank">GitHub</a></li>
+            {perfil.enlaces.email && <li><button type="button" class="enlace-boton" data-contacto>Email</button></li>}
+            <li><a href="/#contacto-seccion">Contacto</a></li>
+          </ul>
+        )}
       </div>
     </footer>
 
@@ -89,52 +134,18 @@ const activo = (href: string) => (href === "/" ? ruta === "/" : ruta === href ||
       {nav.map((n) => (
         <a href={n.href} aria-current={activo(n.href) ? "page" : undefined}><Icono nombre={n.icono} /><span>{n.corto}</span></a>
       ))}
+      <a href={perfil.enlaces.cv} download="CV Javier Maciá.pdf"><Icono nombre="cv" /><span>CV</span></a>
     </nav>
 
     <div class="aviso" role="status" aria-live="polite"></div>
 
-    {perfil.enlaces.email && (
-      <div id="contacto" class="contacto" popover aria-labelledby="contacto-titulo">
-        <p class="contacto-titulo" id="contacto-titulo">Escríbeme</p>
-        <div class="contacto-email">
-          <span>{perfil.enlaces.email}</span>
-          <button type="button" class="contacto-copiar" data-copiar={perfil.enlaces.email}>Copiar</button>
-        </div>
-        <div class="contacto-acciones">
-          <a class="boton" href={`https://mail.google.com/mail/?view=cm&fs=1&to=${perfil.enlaces.email}`} target="_blank" rel="noopener">Abrir en Gmail</a>
-          <a class="boton boton-secundario" href={`mailto:${perfil.enlaces.email}`}>Abrir mi app de correo</a>
-        </div>
-        <button type="button" class="contacto-cerrar" popovertarget="contacto" popovertargetaction="hide" aria-label="Cerrar">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
-        </button>
-      </div>
-    )}
+    {perfil.enlaces.email && <ContactDialog email={perfil.enlaces.email} />}
 
     <script>
       // Barra de carga fina mientras se cambia de página
       const barra = () => document.querySelector<HTMLElement>(".carga");
       document.addEventListener("astro:before-preparation", () => barra()?.classList.add("activa"));
       document.addEventListener("astro:after-swap", () => barra()?.classList.remove("activa"));
-
-      // Contacto: los enlaces de email abren una tarjeta con el correo, copiar, Gmail y la app de correo.
-      // Así funciona aunque el ordenador no tenga una app de correo configurada (en Windows, mailto no hace nada).
-      document.addEventListener("click", (e) => {
-        const t = e.target as HTMLElement;
-        const disparador = t.closest<HTMLElement>("[data-contacto]");
-        const tarjeta = document.getElementById("contacto") as (HTMLElement & { showPopover?: () => void }) | null;
-        if (disparador && tarjeta?.showPopover) {
-          e.preventDefault();
-          tarjeta.showPopover();
-          tarjeta.querySelector<HTMLElement>(".contacto-copiar")?.focus();
-          return;
-        }
-        const copiar = t.closest<HTMLButtonElement>("[data-copiar]");
-        if (copiar) {
-          const texto = copiar.dataset.copiar!;
-          const hecho = () => { copiar.textContent = "Copiado"; copiar.classList.add("hecho"); setTimeout(() => { copiar.textContent = "Copiar"; copiar.classList.remove("hecho"); }, 2000); };
-          navigator.clipboard?.writeText(texto).then(hecho, () => { getSelection()?.selectAllChildren(copiar.previousElementSibling!); });
-        }
-      });
 
       // Aviso breve (por ejemplo, "Enlace copiado")
       (window as any).avisar = (texto: string) => {
@@ -143,57 +154,30 @@ const activo = (href: string) => (href === "/" ? ruta === "/" : ruta === href ||
         a.textContent = texto;
         a.classList.add("visible");
         clearTimeout((a as any)._t);
-        (a as any)._t = setTimeout(() => a.classList.remove("visible"), 2200);
+        (a as any)._t = setTimeout(() => a.classList.remove("visible"), 2400);
       };
 
-      // Likes de proyectos: uno por navegador. Si la base de datos no está conectada, los botones siguen ocultos.
-      document.addEventListener("astro:page-load", async () => {
-        const botones = [...document.querySelectorAll<HTMLButtonElement>("[data-like]")];
-        if (!botones.length) return;
-        const ids = [...new Set(botones.map((b) => b.dataset.like!))];
-        const pintar = (id: string, total: number, mio: boolean) => {
-          botones.filter((b) => b.dataset.like === id).forEach((b) => {
-            b.querySelector(".like-n")!.textContent = String(total);
-            b.setAttribute("aria-pressed", String(mio));
-            b.setAttribute("aria-label", mio ? `Te gusta este proyecto (${total})` : `Me gusta este proyecto (${total})`);
-          });
-        };
+      // Copiar texto con respaldo para entornos sin API de portapapeles
+      const copiarTexto = async (texto: string) => {
+        try { await navigator.clipboard.writeText(texto); return true; } catch {}
         try {
-          const r = await fetch(`/api/likes?ids=${ids.join(",")}`);
-          if (!r.ok) return;
-          const { conteos, mios } = await r.json();
-          ids.forEach((id) => pintar(id, conteos[id] ?? 0, mios.includes(id)));
-          botones.forEach((b) => {
-            b.hidden = false;
-            b.onclick = async (e) => {
-              e.preventDefault(); e.stopPropagation();
-              const id = b.dataset.like!;
-              const mio = b.getAttribute("aria-pressed") === "true";
-              const n = Number(b.querySelector(".like-n")!.textContent);
-              pintar(id, Math.max(0, n + (mio ? -1 : 1)), !mio);
-              b.classList.remove("latido"); void b.offsetWidth; if (!mio) b.classList.add("latido");
-              try {
-                const resp = await fetch("/api/likes", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, accion: mio ? "quitar" : "dar" }) });
-                const d = await resp.json();
-                if (resp.ok) { pintar(id, d.total, d.mio); if (!mio && !d.mio) (window as any).avisar("Ya se registró un like desde esta conexión"); }
-                else pintar(id, n, mio);
-              } catch { pintar(id, n, mio); }
-            };
-          });
-        } catch {}
-      });
+          const ta = document.createElement("textarea");
+          ta.value = texto; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+          document.body.appendChild(ta); ta.select();
+          const ok = document.execCommand("copy"); ta.remove(); return ok;
+        } catch { return false; }
+      };
 
-      // Botones de compartir
+      // Botones de compartir (cabecera del artículo y pie del artículo)
       document.addEventListener("astro:page-load", () => {
         document.querySelectorAll<HTMLButtonElement>("[data-compartir]").forEach((b) => {
           b.onclick = async () => {
             const datos = { title: document.title, url: location.href };
             if (navigator.share) {
-              try { await navigator.share(datos); } catch {}
-            } else {
-              await navigator.clipboard.writeText(location.href);
-              (window as any).avisar("Enlace copiado");
+              try { await navigator.share(datos); return; } catch {}
             }
+            const ok = await copiarTexto(location.href);
+            (window as any).avisar(ok ? "Enlace copiado" : "No se pudo copiar el enlace");
           };
         });
       });

@@ -6,12 +6,12 @@ import { publicados } from "../data/util";
 import { getCollection } from "astro:content";
 const proyectos = publicados(await getCollection("proyectos"));
 ---
-<Base titulo="Página no encontrada">
+<Base titulo="Página no encontrada" noindex>
   <CabeceraPagina tono="inicio" titulo="Esta página no existe" texto="Puede que el enlace haya cambiado o que la página ya no esté disponible." />
   <div class="contenedor pagina-cuerpo">
     <div class="acciones">
       <a class="boton" href="/">Volver al inicio</a>
-      <a class="boton boton-secundario" href="/portfolio">Ver portfolio</a>
+      <a class="boton boton-secundario" href="/sobre-mi">Ver mi trayectoria</a>
     </div>
     <h2 class="titulo-404">Quizá buscabas uno de estos proyectos</h2>
     <div class="rejilla-tarjetas">{proyectos.map((p) => <Tarjeta tipo="proyecto" entrada={p} />)}</div>

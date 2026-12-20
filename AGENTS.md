@@ -1,0 +1,92 @@
+# AGENTS.md · Portfolio de Javier Maciá
+
+Web personal de **Javier Maciá** (Marketing Science · Medición · Ciencia de Datos), construida con **Astro 7** (salida estática), CSS propio y contenido en Markdown. Idioma: español, salvo nombres propios de metodologías, herramientas y certificaciones oficiales que se usan habitualmente en inglés (Causal Impact, GeoLift, Marketing Mix Modeling, GA4…); se prefieren formas españolas como «Ciencia de Datos», «Inferencia Causal» o «geo-experimentos». Público objetivo: reclutadores, empresas, profesionales de Marketing Science/Data Analytics y colaboradores.
+
+## Reglas innegociables: trabajo 100 % local
+- **Prohibido**: `git push`, desplegar en Vercel, publicar en producción, conectar APIs externas, formularios SaaS, analítica/píxeles, dependencias que requieran servicios externos en tiempo de ejecución o descargar recursos durante la navegación.
+- **Prohibido**: leer o modificar `.env*`, credenciales o secretos; `git reset --hard`, `git clean -fd`, `rm -rf` u operaciones destructivas; sobrescribir cambios locales del usuario sin revisarlos.
+- Se permiten enlaces externos iniciados voluntariamente por el visitante (LinkedIn, GitHub, Credly, edX, documentos públicos, documentación oficial de herramientas).
+- No inventar experiencia, clientes, métricas, resultados, titulaciones, certificaciones ni enlaces. Lo dudoso va a la lista de pendientes del autor.
+- Todo texto visible en español profesional, claro y conciso; sin clichés («apasionado por los datos», «transformando el futuro», etc.).
+
+## Stack y estructura
+- **Astro 7.5.2** estático (`output: "static"`), contenido en Markdown con `remark-math` + `rehype-katex`, `site: https://mi-portfolio-neon-chi.vercel.app`. Sin integraciones ni dependencias externas en cliente.
+- **Sin funciones serverless**: se eliminó `api/likes.js` (Upstash Redis) y las valoraciones; no hay llamadas a `/api/*`.
+- **Fuentes locales**: sin Google Fonts. Pila `"IBM Plex Sans", "Segoe UI", system-ui…`, `"IBM Plex Mono", "Cascadia Mono", Consolas…` e `"IBM Plex Serif", Georgia…`: si IBM Plex está instalada se usa; si no, alternativa del sistema.
+
+```text
+src/
+  layouts/Base.astro            Layout único: <head>, SEO/JSON-LD, cabecera sticky de escritorio (navegación segmentada centrada + CV/Compartir, sin repetir el nombre), footer, tabbar móvil (Inicio, Perfil, Proyectos, CV), scripts globales
+  components/
+    ContactDialog.astro         Diálogo nativo <dialog> «Escríbeme» (importa styles/contacto.css y scripts/contacto.ts)
+    CabeceraPagina.astro        Banda de título de páginas interiores
+    Tarjeta.astro               Tarjeta de proyecto o artículo (tipo, contexto, etiquetas, pie)
+    FinArticulo.astro           Pie de artículo: volver, Escríbeme, LinkedIn, Compartir y «siguiente»
+    GraficoImpacto.astro        Gráfico SVG de portada (datos simulados, marcado como ilustrativo)
+    Formula.astro, Chip.astro, Icono.astro, VisualProyecto.astro, visuales/*.astro
+  data/perfil.ts                Datos centralizados: perfil, sobreMi, capacidades, ahora, experiencia, formación,
+                                certificaciones y herramientas (con URL oficial por método/herramienta)
+  data/util.ts                  formatoFecha, formatoMes, publicados, minutosLectura
+  content.config.ts             Esquemas de proyectos (tipo, contexto, ficha, visual, borrador…) y posts
+  content/proyectos/*.md        3 proyectos publicados + plantilla (borrador)
+  content/posts/*.md            1 artículo en borrador (la sección «Ideas» se muestra solo si hay publicados)
+  pages/
+    index.astro                 Portada: hero, capacidades, proyectos, trayectoria, ideas (condicional), contacto
+    sobre-mi.astro              «Perfil»: introducción, experiencia, formación, certificaciones, herramientas
+    portfolio/index.astro, portfolio/[id].astro   Proyectos y ficha (lectura + lateral sticky con ficha, documento y siguiente)
+    posts/index.astro, posts/[id].astro           «Ideas» (preparadas; /posts redirige a / si no hay publicados)
+    robots.txt.ts, sitemap.xml.ts, 404.astro      SEO técnico y página 404
+  styles/
+    global.css                  Tokens (Corporate Analytics), componentes globales y bloque v10
+    inicio.css                  Portada (hero y secciones numeradas)
+    visuales.css                Gráficos de proyectos, ficha técnica y cuerpo del proyecto
+    contacto.css                Estilos del diálogo de contacto
+    pantallas/{movil,tablet,portatil,fullhd,qhd}.css   Ajustes por rango de pantalla
+  scripts/contacto.ts           Lógica del diálogo de contacto (validación, mailto, copia, foco)
+public/
+  img/ (foto, banner, logos) · documentos/ (CV y PDFs) · favicon.svg
+.opencode/agents/*.md           Agentes especialistas V2 del proyecto
+opencode.jsonc                  Configuración V2: orchestrator, permisos y políticas duras
+```
+
+## Comandos locales
+```powershell
+npm install                          # dependencias
+npm run dev -- --host 127.0.0.1      # servidor local en http://localhost:4321
+npm run build                        # build estática en dist/
+npm run preview                      # previsualizar la build
+```
+Abrir en Chrome: `Start-Process "C:\Program Files\Google\Chrome\Application\chrome.exe" "http://localhost:4321/"`
+
+## Identidad de marca y diseño (Corporate Analytics)
+- **Cabecera**: sin logotipo ni nombre repetido en la parte superior; navegación segmentada centrada (Inicio · Perfil · Proyectos · Ideas si hay publicados) y a la derecha CV (y Compartir en artículos). En móvil no hay cabecera superior: la navegación vive en la barra inferior (Inicio, Perfil, Proyectos, CV). El nombre aparece solo al principio (hero), en el Perfil y en el pie.
+- **Posicionamiento**: medición del impacto de las decisiones de marketing con estadística, experimentación e inferencia causal; resultados traducidos en decisiones con límites e incertidumbre. Identidad independiente del empleador (t2ó solo como experiencia verificada).
+- **Concepto visual**: claro, editorial, corporativo y técnicamente sofisticado. Sin neón, glassmorphism, sombras exageradas, animaciones pesadas, partículas ni apariencia de plantilla SaaS.
+- **Paleta (60-30-10, una sola familia cromática de acento)**:
+  - Fondo `#F6F7F9` · Superficies `#FFFFFF` · Tinta `#152033` · Secundario `#5A6577` · Bordes `#E1E5EB` · Rejilla `#D9DEE6`
+  - Azul corporativo `#1F3D6B` (acento principal; hover `#172F55`) · Azul de interacción `#2F6BB0` (enlaces y foco) · Suave `#EAF0F7`
+  - Bordes de controles `#76889F` (3,6:1 sobre blanco; 3,4:1 sobre fondo, mínimo 3:1 WCAG 2.2 AA)
+  - Semánticos de uso mínimo: éxito `#1D7A62`, aviso `#8A5A10`, error `#B42318`
+  - **Acentos cromáticos estratégicos (solo detalles pequeños, nunca superficies grandes ni botones)**: ámbar `#B7791F` (texto `#855610`, fondo `#FBF3E3`), naranja `#C05621` (`#9A3D15` / `#FBEFE7`), fucsia `#B83280` (`#97235F` / `#FBEAF3`), rojo `#C53030` (`#B42318` / `#FBEAEA`). Se aplican a: números de sección de la portada, borde superior e insignia de nivel de las tarjetas de capacidades, puntos de los títulos de trayectoria y de la tarjeta «Actualmente», insignia y borde superior de cada proyecto (TFG ámbar, RAG fucsia, Cáncer rojo), numeración de secciones y barra de lectura de la página de proyecto, barras de las secciones del Perfil (Experiencia ámbar, Formación naranja, Certificaciones fucsia, Herramientas rojo) y trama de puntos con degradado radial desde la esquina inferior derecha en las cabeceras interiores (fucsia en Perfil, naranja en Proyectos; neutra en el resto). Textos siempre en la variante `-t` para cumplir WCAG AA.
+- **Tipografía**: IBM Plex Sans (texto y titulares), IBM Plex Mono (metadatos, fechas, etiquetas), IBM Plex Serif (solo prosa editorial) con alternativa local del sistema; sin peticiones externas.
+- **Espaciado**: múltiplos de 4/8 px; contenedor único `--ancho: 72rem`; radios 8–12 px; pies de tarjeta con `margin-top: auto`; rejillas `minmax(0, 1fr)`; sin scroll horizontal.
+- **Breakpoints**: móvil ≤760 px (1 columna, cabecera compacta + tabbar inferior) · tablet 761–1199 px (2 columnas) · escritorio ≥1200 px (12 columnas de referencia, proyecto con lateral de 20rem) · Full HD 1680–2199 px y 2K/4K ≥2200 px (escala tipográfica, mismo contenedor).
+- **Accesibilidad**: WCAG 2.2 AA (texto ≥4,5:1; componentes ≥3:1), foco visible, semántica y jerarquía de encabezados, `prefers-reduced-motion`.
+
+## Contacto por correo (diálogo nativo)
+- Un único `<dialog id="contacto">` nativo y accesible en `src/components/ContactDialog.astro` (integrado en `Base.astro`).
+- Sin botones CTA «Escríbeme» ni titulares «¿Hablamos?»: el contacto se ofrece como enlaces discretos. Los disparadores son los enlaces «Email» (`data-contacto`) de la sección Contacto de la portada, del pie y del «Perfil» (lateral y móvil). El resto de vías son enlaces normales: LinkedIn, GitHub y Descargar CV.
+- `src/scripts/contacto.ts`: delegación en `document` (idempotente, sobrevive a ClientRouter), apertura con `showModal()`, cierre con botón/Escape/clic en fondo y retorno de foco; validación accesible de nombre, correo, asunto y mensaje; `mailto:` con `encodeURIComponent`; «Copiar correo» y «Copiar mensaje» con `navigator.clipboard` + respaldo `textarea`/`execCommand`.
+- La sección «Actualmente» (cuarta de la portada, ancla `#contacto-seccion`) es una banda azul corporativo con los enlaces Email, LinkedIn, GitHub y Descargar CV en la cabecera y, debajo, una tarjeta blanca a todo el ancho con Trabajo, Estudio y Exploro (3 columnas en escritorio, sin título interno). Sin textos persuasivos.
+- El listener de `submit` va en **fase de captura** y corta la propagación para que `ClientRouter` (Astro) no intercepte el envío del formulario.
+- Nunca se simula un envío: los estados son honestos («Correo preparado…», «Correo copiado…», «Mensaje copiado…»).
+
+## Orquestación de agentes (OpenCode V2)
+- `opencode.jsonc`: `"$schema": "https://opencode.ai/config.json"`, clave plural `agents`, `experimental.subagent_depth: 1`, `policies` duras (`git push`, `git reset --hard`, `git clean`, `rm -rf`, `vercel`, lectura/edición de `.env*`) con `tool.use`, y `agents.orchestrator` (modelo DeepSeek del entorno, `steps: 40`, permisos `subagent`: denegar `*` y permitir solo los IDs registrados).
+- Especialistas en `.opencode/agents/<nombre>.md` (`mode: subagent`, `description`, `steps` explícitos, permisos limitados y `subagent` denegado): `repo-auditor`, `brand-strategist`, `layout-architect`, `design-system-builder`, `ui-section-builder`, `content-editor`, `contact-engineer`, `qa-auditor`.
+- **Propiedad exclusiva de archivos (single-writer)** y fases con puerta de verificación: auditoría → marca y arquitectura → configuración/validación → implementación → QA.
+- **Verificación**: el CLI `opencode` instalado en esta máquina es V1 (1.19.6) y no puede validar un proyecto V2 (`opencode debug config` falla por incompatibilidad de su base de datos/global V2); la configuración del proyecto se validó con un analizador JSONC y contraste con la documentación V2 vigente.
+
+## Privacidad y edición local
+- No hay cookies, analítica ni envío de datos a terceros. El formulario de contacto solo construye un `mailto:` local o copia texto al portapapeles.
+- Antes de editar: `git status --short --branch`; preservar cambios locales ajenos. No hacer commits ni cambios remotos sin autorización.

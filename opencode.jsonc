@@ -1,0 +1,50 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+
+  // Portfolio de Javier Maciá · configuración V2 de agentes del proyecto.
+  // Todo el trabajo es LOCAL: nunca se hace git push ni se despliega.
+  // Los especialistas viven en .opencode/agents/<nombre>.md (mode: subagent, steps y permisos propios).
+  "experimental": {
+    // Solo el orquestador delega: los subagentes no pueden lanzar más subagentes.
+    "subagent_depth": 1
+  },
+
+  // Políticas duras (solo bloqueo): acciones destructivas, despliegues o secretos.
+  // Se aplican por encima de cualquier permiso de agente.
+  "policies": [
+    { "action": "tool.use", "resource": "shell:git push *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git push", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git reset --hard *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git clean *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:rm -rf *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:rm -fr *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:vercel *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:npx vercel *", "effect": "deny" },
+    { "action": "tool.use", "resource": "read:.env*", "effect": "deny" },
+    { "action": "tool.use", "resource": "read:*.env*", "effect": "deny" },
+    { "action": "tool.use", "resource": "edit:.env*", "effect": "deny" },
+    { "action": "tool.use", "resource": "edit:*.env*", "effect": "deny" }
+  ],
+
+  "agents": {
+    // Agente principal: planifica, delega por fases (una cada vez) y valida cada informe.
+    // Solo puede lanzar los subagentes registrados abajo; el resto queda denegado.
+    "orchestrator": {
+      "description": "Coordinador del rediseño del portfolio: planifica, reparte por fases, valida entregas y mantiene la propiedad exclusiva de archivos.",
+      "mode": "primary",
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "steps": 40,
+      "permissions": [
+        { "action": "subagent", "resource": "*", "effect": "deny" },
+        { "action": "subagent", "resource": "repo-auditor", "effect": "allow" },
+        { "action": "subagent", "resource": "brand-strategist", "effect": "allow" },
+        { "action": "subagent", "resource": "layout-architect", "effect": "allow" },
+        { "action": "subagent", "resource": "design-system-builder", "effect": "allow" },
+        { "action": "subagent", "resource": "ui-section-builder", "effect": "allow" },
+        { "action": "subagent", "resource": "content-editor", "effect": "allow" },
+        { "action": "subagent", "resource": "contact-engineer", "effect": "allow" },
+        { "action": "subagent", "resource": "qa-auditor", "effect": "allow" }
+      ]
+    }
+  }
+}

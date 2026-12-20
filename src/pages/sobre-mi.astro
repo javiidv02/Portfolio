@@ -5,8 +5,8 @@ import { perfil, sobreMi, experiencia, formacion, certificaciones, herramientas 
 const certsDestacadas = certificaciones.filter((c) => c.credencial || c.documento);
 const certsOtras = certificaciones.filter((c) => !c.credencial && !c.documento);
 ---
-<Base tono="perfil" titulo="Sobre mí" descripcion="Trayectoria, formación y certificaciones de Javier Maciá Davó.">
-  <CabeceraPagina tono="perfil" titulo="Sobre mí" texto="Trayectoria, formación y certificaciones." />
+<Base tono="perfil" titulo="Perfil" descripcion="Trayectoria profesional, formación, certificaciones y herramientas de Javier Maciá Davó.">
+  <CabeceraPagina tono="perfil" titulo="Perfil" texto="Trayectoria profesional, formación, certificaciones y herramientas." />
   <nav class="indice" aria-label="Secciones de la página">
     <div class="contenedor">
       <a href="#experiencia">Experiencia</a>
@@ -15,19 +15,23 @@ const certsOtras = certificaciones.filter((c) => !c.credencial && !c.documento);
       <a href="#herramientas">Herramientas</a>
     </div>
   </nav>
-  <div class="contenedor pagina-cuerpo">
+  <div class="contenedor pagina-cuerpo pagina-perfil">
 
   <div class="sobre-movil" aria-label="Contacto">
     <div class="sobre-movil-id">
-      {perfil.foto && <img src={perfil.foto} alt="" width="56" height="56" />}
+      {perfil.foto && <img src={perfil.foto} alt={`Retrato de ${perfil.nombre}`} width="56" height="56" />}
       <div><p class="sobre-nombre">{perfil.nombre}</p><p class="sobre-rol">{perfil.rol} en t2ó · {perfil.ubicacion}</p></div>
     </div>
-    <div class="sobre-movil-botones">
-      <a class="boton" href={perfil.enlaces.cv} download="CV Javier Maciá.pdf">Descargar CV</a>
-      <a class="boton boton-secundario" href={perfil.enlaces.linkedin} target="_blank" rel="noopener">LinkedIn</a>
+    <div class="sobre-movil-enlaces">
+      {perfil.enlaces.email && <button type="button" class="enlace-boton" data-contacto>Email</button>}
+      <a href={perfil.enlaces.linkedin} target="_blank" rel="noopener">LinkedIn</a>
+      <a href={perfil.enlaces.github} target="_blank" rel="noopener">GitHub</a>
+      <a href={perfil.enlaces.cv} download="CV Javier Maciá.pdf">Descargar CV</a>
     </div>
   </div>
 
+  <section class="bloque-sobre" id="sobre-mi" aria-labelledby="t-sobre-mi">
+  <h2 id="t-sobre-mi">Sobre mí</h2>
   <div class="sobre-intro">
     <div class="prosa">
       {sobreMi.map((p) => <p>{p}</p>)}
@@ -37,14 +41,19 @@ const certsOtras = certificaciones.filter((c) => !c.credencial && !c.documento);
       <p class="sobre-nombre">{perfil.nombre}</p>
       <p class="sobre-rol">{perfil.rol} en t2ó</p>
       <p class="sobre-lugar">{perfil.ubicacion}</p>
+      <dl class="sobre-datos">
+        <div><dt>Formación</dt><dd>Máster en Ciencia de Datos (UOC, en curso).</dd></div>
+        <div><dt>Idiomas</dt><dd>Español (nativo), valenciano (C1) e inglés (B2).</dd></div>
+      </dl>
       <div class="sobre-enlaces">
-        <a class="boton" href={perfil.enlaces.linkedin} target="_blank" rel="noopener">LinkedIn</a>
-        <a class="boton boton-secundario" href={perfil.enlaces.cv} download="CV Javier Maciá.pdf">Descargar CV</a>
-        {perfil.enlaces.email && <a class="boton boton-secundario" href={`mailto:${perfil.enlaces.email}`} data-contacto>Escríbeme</a>}
-        <a class="boton boton-secundario" href={perfil.enlaces.github} target="_blank" rel="noopener">GitHub</a>
+        {perfil.enlaces.email && <button type="button" class="enlace-boton" data-contacto>Email</button>}
+        <a href={perfil.enlaces.linkedin} target="_blank" rel="noopener">LinkedIn</a>
+        <a href={perfil.enlaces.github} target="_blank" rel="noopener">GitHub</a>
+        <a href={perfil.enlaces.cv} download="CV Javier Maciá.pdf">Descargar CV</a>
       </div>
     </aside>
   </div>
+  </section>
 
   <section class="seccion" id="experiencia" aria-labelledby="t-exp">
     <h2 id="t-exp">Experiencia</h2>
@@ -108,12 +117,21 @@ const certsOtras = certificaciones.filter((c) => !c.credencial && !c.documento);
 
   <section class="seccion" id="herramientas" aria-labelledby="t-herr">
     <h2 id="t-herr">Herramientas y métodos</h2>
+    <p class="seccion-nota">Cada método o herramienta enlaza a documentación de referencia por si quieres profundizar.</p>
     <dl class="herramientas">
       {herramientas.map((h) => (
         <div>
           <dt>{h.grupo}</dt>
           <dd>
-            <ul class="etiquetas">{h.items.map((i) => <li>{i}</li>)}</ul>
+            <ul class="herramientas-lista">
+              {h.items.map((i) => (
+                <li>
+                  {i.url
+                    ? <a class="herramienta" href={i.url} target="_blank" rel="noopener">{i.nombre}</a>
+                    : <span class="herramienta sin-enlace">{i.nombre}</span>}
+                </li>
+              ))}
+            </ul>
           </dd>
         </div>
       ))}

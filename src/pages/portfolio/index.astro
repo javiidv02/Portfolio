@@ -6,13 +6,13 @@ import { getCollection } from "astro:content";
 import { publicados } from "../../data/util";
 const proyectos = publicados(await getCollection("proyectos"));
 ---
-<Base tono="portfolio" titulo="Portfolio" descripcion="Proyectos académicos y de formación con datos: planteamiento, método, resultados y ficha técnica.">
-  <CabeceraPagina tono="portfolio" titulo="Portfolio" texto="Proyectos con su planteamiento, método y resultados, y una ficha técnica de cada uno. Cuando está disponible, enlazo al código o al documento completo." />
+<Base tono="portfolio" titulo="Proyectos" descripcion="Proyectos académicos y personales de Javier Maciá: planteamiento, método, resultados, límites y ficha técnica.">
+  <CabeceraPagina tono="portfolio" titulo="Proyectos" texto="Trabajos académicos y personales con su planteamiento, método, resultados y ficha técnica. Cuando está disponible, enlazo al código o al documento completo." />
   <div class="contenedor pagina-cuerpo">
     {proyectos.length ? (
       <div class="rejilla-tarjetas">{proyectos.map((p) => <Tarjeta tipo="proyecto" entrada={p} />)}</div>
     ) : (
-      <div class="vacio"><span class="vacio-icono" aria-hidden="true"></span><p>Los primeros proyectos están en preparación y aparecerán aquí muy pronto.</p></div>
+      <p class="nota-vacia">Los proyectos se publicarán aquí cuando estén disponibles.</p>
     )}
   </div>
 </Base>

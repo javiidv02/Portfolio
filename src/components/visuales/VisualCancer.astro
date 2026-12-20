@@ -40,13 +40,18 @@ const x = (v: number) => M.l + ((v - min) / (max - min)) * (W - M.l - M.r);
 const fmt = (v: number) => v.toFixed(1).replace(".", ",") + "\u00a0%";
 ---
 {mini ? (
-  <svg class="vp-mini" viewBox={`${x(min) - 20} ${M.t - 6} ${x(100) - x(min) + 40} ${datos.length * filaH + 12}`} aria-hidden="true" preserveAspectRatio="xMidYMid meet">
-    {datos.map((d, k) => (
-      <g>
-        <line class="vp-palo" x1={x(min)} x2={x(d.v)} y1={M.t + k * filaH + filaH / 2} y2={M.t + k * filaH + filaH / 2} />
-        <circle class={d.mejor ? "vp-opt" : "vp-punto"} cx={x(d.v)} cy={M.t + k * filaH + filaH / 2} r={d.mejor ? 11 : 8} />
-      </g>
-    ))}
+  // Miniatura para tarjetas: curva ROC (evaluación de un modelo de clasificación) frente al azar
+  <svg class="vp-mini" viewBox="0 0 360 140" aria-hidden="true" preserveAspectRatio="xMidYMid meet">
+    <g stroke="#E3E9F1" stroke-width="1">
+      <line x1="58" x2="330" y1="96" y2="96" />
+      <line x1="58" x2="330" y1="70" y2="70" />
+      <line x1="58" x2="330" y1="44" y2="44" />
+    </g>
+    <path d="M58 16 V122 H332" fill="none" stroke="#C3CFDD" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+    <line x1="58" y1="122" x2="324" y2="20" stroke="#9AA9BC" stroke-width="1.6" stroke-dasharray="5 5" stroke-linecap="round" />
+    <path d="M58 122 C72 76 92 44 138 34 C196 25 262 22 324 20 L324 122 Z" fill="#2F6BB0" fill-opacity=".10" />
+    <path d="M58 122 C72 76 92 44 138 34 C196 25 262 22 324 20" fill="none" stroke="#1F3D6B" stroke-width="2.4" stroke-linecap="round" />
+    <circle cx="138" cy="34" r="5" fill="#B42318" stroke="#FFFFFF" stroke-width="2" />
   </svg>
 ): (
   <figure class="vp vp-tecnico">
@@ -67,8 +72,8 @@ const fmt = (v: number) => v.toFixed(1).replace(".", ",") + "\u00a0%";
             <div class="cm-c cm-mal" style={`--a:${(r.fn / maxCm).toFixed(2)}`}><strong>{r.fn}</strong><span>FN</span></div>
             <div class="cm-c cm-ok" style={`--a:${(r.tp / maxCm).toFixed(2)}`}><strong>{r.tp}</strong><span>VP</span></div>
           </div>
-          <p class="cm-ley"><span><i class="cm-i-ok"></i>acierto</span><span><i class="cm-i-mal"></i>error</span><span>VN/VP: verdaderos negativos/positivos · FP/FN: falsos</span></p>
-          <p class="sencillo"><b>En sencillo.</b> De {r.tp + r.fn} tumores malignos detecta {r.tp} y se le escapan {r.fn}. De {r.tn + r.fp} benignos, da falsa alarma en {r.fp}.</p>
+          <p class="cm-ley"><span><i class="cm-i-ok"></i>acierto</span><span><i class="cm-i-mal"></i>error</span><span>VN/VP: verdaderos negativos/positivos · FP/FN: falsos positivos/negativos</span></p>
+          <p class="sencillo">De {r.tp + r.fn} tumores malignos detecta {r.tp} y se le escapan {r.fn}. De {r.tn + r.fp} benignos, da falsa alarma en {r.fp}.</p>
         </section>
         <section class="vp-panel" aria-label="Métricas">
           <h4>Métricas</h4>
@@ -89,7 +94,7 @@ const fmt = (v: number) => v.toFixed(1).replace(".", ",") + "\u00a0%";
             <text class="vp-eje-n" transform={`translate(12 ${(ry(0) + ry(1)) / 2}) rotate(-90)`} text-anchor="middle">Sensibilidad</text>
             <text class="vp-nota" x={rx(.62)} y={ry(.42)}>azar</text>
           </svg>
-          <p class="sencillo"><b>En sencillo.</b> Cuanto más se pega la curva a la esquina superior izquierda, mejor. La diagonal sería tirar una moneda.</p>
+          <p class="sencillo">Cuanto más se pega la curva a la esquina superior izquierda, mejor. La diagonal sería tirar una moneda.</p>
         </section>
         <section class="vp-panel" aria-label="Importancia de variables">
           <h4>Importancia de variables (Gini)</h4>
@@ -97,7 +102,7 @@ const fmt = (v: number) => v.toFixed(1).replace(".", ",") + "\u00a0%";
             {imp.map((v) => <li><span>{v.n}</span><i style={`--w:${(v.v / imp[0].v * 100).toFixed(1)}%`}></i><b>{v.v.toFixed(3).replace(".", ",")}</b></li>)}
           </ol>
           <p class="vp-mini-nota">«peor» = media de los tres valores más extremos de cada imagen.</p>
-          <p class="sencillo"><b>En sencillo.</b> Lo que más pesa para decidir es el tamaño del núcleo de la célula y lo irregular de su contorno.</p>
+          <p class="sencillo">Lo que más pesa para decidir es el tamaño del núcleo de la célula y lo irregular de su contorno.</p>
         </section>
       </div>
       <section class="vp-panel vp-panel-ancho" aria-label="Comparativa de modelos">
@@ -107,7 +112,7 @@ const fmt = (v: number) => v.toFixed(1).replace(".", ",") + "\u00a0%";
             <li class={d.mejor ? "vp-comp-mejor" : ""}><span>{d.m}</span><i style={`--w:${d.v}%`}></i><b>{fmt(d.v)}</b></li>
           ))}
         </ol>
-        <p class="sencillo"><b>En sencillo.</b> Casi todos los modelos rondan el 95 % de acierto. La SVM radial, mal ajustada, acierta un 63 %: casi lo mismo que decir «benigno» a todo.</p>
+        <p class="sencillo">Casi todos los modelos rondan el 95 % de acierto. La SVM radial, mal ajustada, acierta un 63 %: casi lo mismo que decir «benigno» a todo.</p>
       </section>
       <p class="vp-fuente">Matriz, métricas, ROC e importancias: reproducción en Python (scikit-learn, 500 árboles, max_features = 5) con el mismo conjunto Breast Cancer Wisconsin. Comparativa: resultados del trabajo original en R (validación cruzada de 3 particiones).</p>
     </div>

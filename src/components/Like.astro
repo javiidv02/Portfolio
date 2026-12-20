@@ -1,8 +1,0 @@
----
-import Icono from "./Icono.astro";
-interface Props { id: string; compacto?: boolean }
-const { id, compacto = false } = Astro.props;
----
-<button type="button" class:list={["like", { "like-compacto": compacto }]} data-like={id} aria-pressed="false" aria-label="Me gusta este proyecto" hidden>
-  <Icono nombre="corazon" /><span class="like-n">0</span>
-</button>

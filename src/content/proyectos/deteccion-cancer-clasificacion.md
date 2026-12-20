@@ -1,8 +1,10 @@
 ---
 titulo: "¿Benigno o maligno? Modelos para apoyar el diagnóstico de cáncer"
-resumen: "Comparamos cuatro técnicas de clasificación para distinguir tumores benignos de malignos a partir de medidas clínicas."
+resumen: "Comparamos cuatro técnicas de clasificación para distinguir tumores benignos de malignos a partir de medidas de los tumores."
 fecha: 2023-06-10
 etiquetas: ["R", "Machine learning", "Clasificación"]
+tipo: "Académico"
+contexto: "Trabajo académico en equipo · 2023"
 ficha:
   - { k: "Datos", v: "Breast Cancer Wisconsin (Diagnostic): 569 tumores, 30 variables" }
   - { k: "Problema", v: "Clasificación binaria benigno / maligno (357 / 212)" }
@@ -24,7 +26,7 @@ Probamos cuatro técnicas muy conocidas: vecinos más cercanos (kNN), máquinas 
 
 ## Detalle técnico
 
-> **En sencillo.** Un bosque aleatorio son cientos de árboles de decisión que votan; gana la clase con más votos. Cada modelo se puso a prueba con tumores que no había visto al entrenar, para saber cómo acertaría con pacientes nuevos.
+> Un bosque aleatorio combina cientos de árboles de decisión que votan; gana la clase con más votos. Cada modelo se puso a prueba con tumores que no había visto al entrenar, para saber cómo acertaría con pacientes nuevos.
 
 - **Datos.** Breast Cancer Wisconsin (Diagnostic): 569 tumores (357 benignos y 212 malignos) y 30 variables del núcleo celular. Son la media, el error estándar y el «peor» valor de radio, textura, perímetro, área, suavidad, compacidad, concavidad, puntos cóncavos, simetría y dimensión fractal. Se eliminaron el identificador y una columna vacía, y el diagnóstico se pasó a factor.
 - **Modelos e hiperparámetros.** kNN con $K \in \{3, 5, 7, 9, 11\}$. SVM con coste $C = 1000$ (margen blando muy estricto, que castiga con fuerza cualquier error de entrenamiento) y kernels lineal, polinomial de grado 3 y radial con $\gamma = 1$. Árbol de clasificación y bosque aleatorio con `mtry = 5`: el número de variables candidatas que se sortean en cada división del árbol. En el trabajo lo justificamos con el gráfico de importancia, pero en realidad coincide con el valor por defecto, $\lfloor \sqrt{30} \rfloor = 5$; hoy lo ajustaría por validación cruzada.
