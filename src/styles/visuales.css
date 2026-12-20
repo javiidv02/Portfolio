@@ -1,6 +1,6 @@
 /* Gráficos de proyectos */
 .vp { margin: 0 0 2.25rem; background: var(--superficie); border: 1px solid var(--linea); border-radius: 14px; overflow: hidden; max-width: 46rem; }
-.vp-cab { display: grid; gap: .15rem; padding: 1rem 1.25rem .9rem; border-bottom: 1px solid var(--linea); background: color-mix(in srgb, var(--tono) 5%, #fff); }
+.vp-cab { display: grid; gap: .15rem; padding: 1rem 1.25rem .9rem; border-bottom: 1px solid var(--linea); background: #F6F7FA; }
 .vp-cab strong { font-size: 1rem; color: var(--tinta); }
 .vp-cab span { font-size: .88rem; color: var(--tenue); }
 .vp-cuerpo { padding: 1rem 1.25rem 1.1rem; }
@@ -37,7 +37,7 @@
 .vp-flujo { list-style: none; margin: 0; padding: 1.1rem 1.25rem 1.25rem; display: grid; grid-template-columns: repeat(3, 1fr); gap: .75rem; }
 .vp-flujo li { position: relative; display: grid; gap: .25rem; align-content: start; padding: .85rem .9rem; border: 1px solid var(--linea); border-radius: 10px; background: var(--fondo); }
 .vp-flujo li:last-child { background: #E0F1EA; border-color: color-mix(in srgb, #1D7A62 30%, var(--linea)); }
-.vp-n { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font: 500 .8rem var(--mono); color: #fff; background: var(--tono); margin-bottom: .2rem; }
+.vp-n { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font: 500 .8rem var(--mono); color: #fff; background: var(--tono-2); margin-bottom: .2rem; }
 .vp-flujo strong { font-size: .95rem; color: var(--tinta); }
 .vp-flujo span:last-child { font-size: .85rem; line-height: 1.45; color: var(--tenue); }
 
@@ -73,10 +73,10 @@
 .articulo-proyecto .vp, .ficha-tecnica, .proy-cuerpo { max-width: 46rem; }
 .ficha-tecnica { margin: 0 0 1.75rem; background: var(--superficie); border: 1px solid var(--linea); border-radius: 14px; padding: 1rem 1.25rem .55rem; }
 .ficha-tecnica h2 { display: flex; align-items: center; gap: .5rem; font: 600 .9rem var(--sans); color: var(--tinta); margin: 0 0 .35rem; }
-.ficha-tecnica h2::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--tono); }
+.ficha-tecnica h2::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--tono-2); }
 .ficha-tecnica dl { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0 1.75rem; }
 .ficha-tecnica dl div { display: grid; grid-template-columns: 6.25rem 1fr; gap: .75rem; padding: .6rem 0; border-top: 1px solid var(--linea); }
-.ficha-tecnica dt { font-size: .8rem; color: color-mix(in srgb, var(--tono) 75%, var(--tinta)); font-weight: 500; padding-top: .08rem; }
+.ficha-tecnica dt { font-size: .8rem; color: color-mix(in srgb, var(--tono-2) 80%, var(--tinta)); font-weight: 500; padding-top: .08rem; }
 .ficha-tecnica dd { margin: 0; font-size: .88rem; line-height: 1.5; color: var(--tinta); }
 
 .vp-tecnico .vp-cab { background: #F4F6F8; }
@@ -85,9 +85,9 @@
 .prosa-proyecto { font-family: var(--sans); font-size: 1rem; line-height: 1.7; }
 .prosa-proyecto h2 { counter-increment: sec; display: flex; align-items: baseline; gap: .7rem; font-size: 1.15rem; margin: 2rem 0 .7rem; padding-top: 1.4rem; border-top: 1px solid var(--linea); }
 .prosa-proyecto h2:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
-.prosa-proyecto h2::before { content: counter(sec, decimal-leading-zero); font: 500 .8rem var(--mono); color: #fff; background: var(--tono); border-radius: 6px; padding: .15rem .45rem; }
+.prosa-proyecto h2::before { content: counter(sec, decimal-leading-zero); font: 500 .8rem var(--mono); color: #fff; background: var(--tono-2); border-radius: 6px; padding: .15rem .45rem; }
 .prosa-proyecto code { font-size: .85em; background: #F1F3F6; border: 1px solid var(--linea); border-radius: 5px; padding: .05rem .35rem; }
-.prosa-proyecto ul li::marker { color: var(--tono); }
+.prosa-proyecto ul li::marker, .prosa-proyecto ol li::marker { color: var(--tono-2); }
 
 /* Paneles técnicos */
 .vp-rejilla { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
@@ -156,7 +156,7 @@
 .vp-mates { border-top: 1px solid var(--linea); }
 .vp-mates-fila { display: grid; gap: .5rem; padding: .9rem 1.25rem 1rem; }
 .vp-mates-fila + .vp-mates-fila { border-top: 1px solid var(--linea); }
-.vp-mates-tit { display: block; font-size: .78rem; font-weight: 600; color: color-mix(in srgb, var(--tono) 80%, var(--tinta)); }
+.vp-mates-tit { display: block; font-size: .78rem; font-weight: 600; color: color-mix(in srgb, var(--tono-2) 85%, var(--tinta)); }
 .vp-mates-tex .formula-bloque { display: block; }
 .vp-mates-tex .katex-display { margin: .35rem 0 0; text-align: left; }
 .vp-mates-tex .katex-display > .katex { text-align: left; }
@@ -212,3 +212,20 @@
 .vp-mates-tex { min-width: 0; }
 .vp-mates-tex .katex-display { overflow-x: auto; overflow-y: hidden; }
 @media (max-width: 760px) { .vp-mates .katex { font-size: .94em; } }
+
+/* ════ Gama ampliada ════ */
+/* Traducciones «En sencillo»: paleta cálida propia, distinta de la cabecera y de la estructura */
+.sencillo, .prosa-proyecto blockquote { background: #FBF6EC; border-left-color: #E0B45C; color: #3A3324; }
+.sencillo b, .prosa-proyecto blockquote strong { color: #8C5B0E; }
+/* Cáncer: ROC en azul e importancias con el acento de la página */
+.vp-roc { stroke: #2F6BB0; }
+.vp-roc-area { fill: color-mix(in srgb, #2F6BB0 12%, transparent); }
+.vp-barras i { background: linear-gradient(90deg, var(--tono-2) var(--w), transparent var(--w)); }
+/* Tarjetas: cada proyecto con su propio color en la miniatura y el enlace */
+.tarjeta[data-visual="tfg"] { --vc: #1D7A62; }
+.tarjeta[data-visual="cancer"] { --vc: #2F6BB0; }
+.tarjeta[data-visual="rag"] { --vc: #5B4BB7; }
+.tarjeta[data-visual] .tarjeta-visual { background: color-mix(in srgb, var(--vc) 7%, #fff); }
+.tarjeta-visual .vp-opt { fill: var(--vc, #1D7A62); }
+.tarjeta-visual .vp-region { fill: color-mix(in srgb, var(--vc, #1D7A62) 16%, transparent); stroke: var(--vc, #1D7A62); }
+.tarjeta[data-visual] .tarjeta-leer, .tarjeta[data-visual] .tarjeta-repo { color: color-mix(in srgb, var(--vc) 88%, var(--tinta)); }

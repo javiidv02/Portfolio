@@ -66,11 +66,12 @@ h1, h2, h3 { font-weight: 600; letter-spacing: -0.015em; }
    inicio: azul, confianza y datos · portfolio: verde, construir y crecer
    posts: violeta, ideas y reflexión · novedades: ámbar, actividad y novedad
    perfil: cian, claridad y trayectoria profesional */
-.tono-inicio { --tono: #2F6BB0; }
-.tono-portfolio { --tono: #1D7A62; }
-.tono-posts { --tono: #6B4FBF; }
-.tono-novedades { --tono: #C27C0E; }
-.tono-perfil { --tono: #0E7490; }
+/* --tono: color de la cabecera de cada sección · --tono-2: acento del cuerpo, que la acompaña sin repetirla */
+.tono-inicio { --tono: #2F6BB0; --tono-2: #B7791F; }
+.tono-portfolio { --tono: #1D7A62; --tono-2: #4C55B8; }
+.tono-posts { --tono: #6B4FBF; --tono-2: #0F8A7E; }
+.tono-novedades { --tono: #C27C0E; --tono-2: #2F6BB0; }
+.tono-perfil { --tono: #0E7490; --tono-2: #B4436C; }
 .hero, .banda { background-image: radial-gradient(ellipse 70% 120% at 100% 100%, color-mix(in srgb, var(--tono) 14%, transparent), transparent 70%), radial-gradient(var(--rejilla) 1px, transparent 1px) !important; background-size: 100% 100%, 22px 22px !important; }
 .hero-rol { color: var(--tono) !important; }
 /* Puntos azules que se funden con los grises desde la esquina inferior derecha */
@@ -524,7 +525,7 @@ html, body { overflow-x: clip; }
 .hero .h1-acento { color: color-mix(in srgb, var(--tono) 80%, var(--tinta)); }
 
 /* Estado activo con el color de la sección */
-body { --tono: #2F6BB0; }
+body { --tono: #2F6BB0; --tono-2: #B7791F; }
 .cabecera nav a[aria-current="page"] { color: color-mix(in srgb, var(--tono) 85%, var(--tinta)); background: color-mix(in srgb, var(--tono) 12%, white); }
 .tabbar a[aria-current="page"] { color: color-mix(in srgb, var(--tono) 85%, var(--tinta)) !important; }
 .tabbar a[aria-current="page"] .icono { background: color-mix(in srgb, var(--tono) 14%, white) !important; }
@@ -559,9 +560,9 @@ body { --tono: #2F6BB0; }
 .articulo .pagina-cabecera { max-width: 46rem; }
 .articulo .prosa, .articulo .repo { max-width: 42rem; }
 .articulo-fin { max-width: 42rem; margin: 1rem 0 4rem; padding-top: 1.75rem; border-top: 1px solid var(--linea); display: grid; gap: 1.25rem; }
-.fin-siguiente { display: grid; gap: .2rem; padding: 1.1rem 1.25rem; background: var(--superficie); border: 1px solid var(--linea); border-left: 3px solid var(--tono); border-radius: 10px; text-decoration: none; color: var(--tinta); }
+.fin-siguiente { display: grid; gap: .2rem; padding: 1.1rem 1.25rem; background: var(--superficie); border: 1px solid var(--linea); border-left: 3px solid var(--tono-2); border-radius: 10px; text-decoration: none; color: var(--tinta); }
 .fin-siguiente span { font: 400 .8rem var(--mono); color: var(--tenue); }
-.fin-siguiente strong { font-size: 1.02rem; color: color-mix(in srgb, var(--tono) 80%, var(--tinta)); }
+.fin-siguiente strong { font-size: 1.02rem; color: color-mix(in srgb, var(--tono-2) 85%, var(--tinta)); }
 .fin-siguiente:hover { box-shadow: 0 8px 22px -14px rgba(21,32,51,.35); }
 .fin-acciones { display: flex; flex-wrap: wrap; gap: .6rem; }
 .boton-con-icono { display: inline-flex; align-items: center; gap: .45rem; cursor: pointer; font-family: var(--sans); }
@@ -783,8 +784,8 @@ main { background: var(--fondo); }
 .contenedor.articulo { max-width: calc(46rem + 3rem); }
 .articulo .pagina-cabecera, .articulo .prosa, .articulo .repo, .articulo-fin,
 .articulo-proyecto .vp, .articulo-proyecto .ficha-tecnica, .articulo-proyecto .proy-cuerpo { max-width: none; }
-.articulo .repo { background: color-mix(in srgb, var(--tono) 7%, #fff); border: 1px solid color-mix(in srgb, var(--tono) 18%, var(--linea)); }
-.articulo .repo .boton { background: color-mix(in srgb, var(--tono) 88%, var(--tinta)); }
+.articulo .repo { background: color-mix(in srgb, var(--tono-2) 6%, #fff); border: 1px solid color-mix(in srgb, var(--tono-2) 18%, var(--linea)); }
+.articulo .repo .boton { background: color-mix(in srgb, var(--tono-2) 85%, var(--tinta)); }
 @media (max-width: 760px) { .contenedor.articulo { max-width: none; } }
 
 /* Sobre mí: fila de contacto en móvil (el lateral se oculta) */
@@ -818,3 +819,17 @@ main { background: var(--fondo); }
 @media (max-width: 760px) {
   .tabbar { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); justify-content: center; }
 }
+
+/* ════ Gama ampliada: cada bloque con su color, la cabecera con el de la sección ════ */
+.bloque-cabecera h2::before { background: var(--marca, var(--acento-2)); box-shadow: 4px 4px 0 var(--marca-f, var(--c-proyecto-f)); }
+[aria-labelledby="t-port"] { --marca: var(--c-proyecto); --marca-f: var(--c-proyecto-f); }
+[aria-labelledby="t-posts"] { --marca: var(--c-post); --marca-f: var(--c-post-f); }
+[aria-labelledby="t-act"] { --marca: #C27C0E; --marca-f: #F6EDDA; }
+[aria-labelledby="t-ahora"] { --marca: var(--c-trayectoria); --marca-f: var(--c-trayectoria-f); }
+/* Sobre mí: cada apartado con su marca de color */
+.seccion > h2 { display: flex; align-items: center; gap: .6rem; }
+.seccion > h2::before { content: ""; width: 10px; height: 10px; border-radius: 3px; background: var(--marca, var(--tono-2)); box-shadow: 4px 4px 0 var(--marca-f, #EEF1F5); }
+#experiencia { --marca: #2F6BB0; --marca-f: #E7EEF7; }
+#formacion { --marca: #6B4FBF; --marca-f: #EEEAFA; }
+#certificaciones { --marca: #C27C0E; --marca-f: #F6EDDA; }
+#herramientas { --marca: #1D7A62; --marca-f: #E0F1EA; }

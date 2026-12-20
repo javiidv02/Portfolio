@@ -12,7 +12,7 @@ const { tipo, entrada, destacada = false } = Astro.props;
 const d = entrada.data;
 const href = `/${tipo === "post" ? "posts" : "portfolio"}/${entrada.id}`;
 ---
-<article class={`tarjeta tarjeta-${tipo} ${destacada ? "tarjeta-destacada" : ""} ${d.visual ? "con-visual" : ""}`}>
+<article class={`tarjeta tarjeta-${tipo} ${destacada ? "tarjeta-destacada" : ""} ${d.visual ? "con-visual" : ""}`} data-visual={d.visual}>
   {d.visual && <div class="tarjeta-visual" aria-hidden="true"><VisualProyecto visual={d.visual} mini /></div>}
   <div class="tarjeta-meta">
     <Chip tipo={tipo} />
