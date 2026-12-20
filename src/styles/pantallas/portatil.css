@@ -2,4 +2,59 @@
    Todas las reglas de este archivo van dentro de esta media query. La base común está en global.css,
    visuales.css e inicio.css; aquí solo se adapta a este rango de pantallas. */
 @media (min-width: 1200px) and (max-width: 1679px) {
+  /* ── Escala: raíz al 100 % y contenedor que crece poco a poco de 72rem (1200 px) a 76rem (1679 px),
+     para llegar a la frontera con Full HD con casi el mismo ancho real (≈1216 px frente a 72rem × 17 px) ── */
+  html { font-size: 100%; }
+  :root { --ancho: clamp(72rem, calc(72rem + (100vw - 1200px) * .134), 76rem); }
+
+  /* ── Portada: el aire vertical del hero sigue a la altura de la ventana.
+     Bajo (650 px) queda compacto y deja ver el título del portfolio; alto (900 px) respira más ── */
+  .portada .p-hero {
+    padding-top: clamp(4.25rem, calc(11.3vh - .35rem), 6.5rem);
+    padding-bottom: clamp(2.25rem, calc(11.2vh - 2.3rem), 4.5rem);
+    column-gap: 3.5rem;
+  }
+  /* Leyenda del gráfico en rejilla 2 × 2: al ensanchar el contenedor no deja un elemento suelto */
+  .p-hero .leyenda { display: grid; grid-template-columns: repeat(2, max-content); gap: .4rem 1.5rem; }
+  .portada + .contenedor > .bloque:first-child { padding-top: clamp(2.5rem, 6vh, 3.25rem); }
+
+  /* Portada: novedades y "ahora mismo" con la misma cabecera (tamaño, altura y separación) */
+  .p-bento .bloque-cabecera { align-items: center; min-height: 2.35rem; margin-bottom: .9rem; }
+  .p-bento .bloque-cabecera a { margin-top: 0; }
+  .p-ahora h2 { font-size: 1.35rem; margin-bottom: 0; }
+  .p-novedades .bloque-cabecera { margin-bottom: .9rem; }
+
+  /* ── Tarjetas de proyecto: subrejilla para que títulos, resúmenes, etiquetas y pie
+     queden a la misma altura en las tres columnas ── */
+  .rejilla-tarjetas { row-gap: 1.1rem; }
+  .rejilla-tarjetas > .tarjeta.con-visual:has(> .etiquetas) {
+    display: grid; grid-row: span 6; grid-template-rows: subgrid; row-gap: .55rem; align-content: start;
+  }
+  .rejilla-tarjetas > .tarjeta.con-visual:has(> .etiquetas) .etiquetas { margin-top: 0; align-self: start; }
+  .rejilla-tarjetas > .tarjeta.con-visual:has(> .etiquetas) .tarjeta-pie { margin-top: 0; align-self: end; }
+
+  /* ── Páginas de proyecto ── */
+  /* Cuerpo del proyecto: medida de lectura de unos 75 caracteres y sin hueco al final */
+  .proy-cuerpo { padding: 2.1rem 3rem 1.4rem; }
+  .prosa-proyecto { font-size: 1.0625rem; line-height: 1.72; }
+  .proy-cuerpo .prosa { padding-bottom: 0; }
+  .proy-cuerpo .prosa > :last-child { margin-bottom: 0; }
+
+  /* Ficha técnica: etiqueta encima del valor; con dos columnas de 21rem el valor no se parte en 3–4 líneas */
+  .ficha-tecnica { padding: 1.1rem 1.4rem .7rem; }
+  .ficha-tecnica dl { column-gap: 2rem; }
+  .ficha-tecnica dl div { grid-template-columns: 1fr; align-content: start; gap: .1rem; padding: .65rem 0 .7rem; }
+  .ficha-tecnica dt { font-size: .76rem; padding-top: 0; letter-spacing: .01em; }
+
+  /* ── Sobre mí ── */
+  /* Índice: el texto del primer enlace alineado con el borde del contenido */
+  .indice .contenedor { padding-left: calc(1.5rem - .85rem); }
+  /* Índice fijo: misma altura que la franja de la cápsula de navegación, para que esta no sobresalga
+     por debajo al hacer scroll y ambos queden centrados en la misma línea */
+  .indice .contenedor { padding-top: 1.3rem; padding-bottom: 1.3rem; }
+  /* Introducción y lateral: menos hueco muerto entre columnas */
+  .sobre-intro { grid-template-columns: minmax(0, 43rem) 18rem; }
+  .sobre-lateral .sobre-rol { text-wrap: balance; }
+  /* Descripciones de la cronología: medida de lectura cómoda */
+  .cron-cuerpo p:not(.cron-lugar):not(.cron-detalle) { max-width: 44rem; }
 }

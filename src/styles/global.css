@@ -833,3 +833,28 @@ main { background: var(--fondo); }
 #formacion { --marca: #6B4FBF; --marca-f: #EEEAFA; }
 #certificaciones { --marca: #C27C0E; --marca-f: #F6EDDA; }
 #herramientas { --marca: #1D7A62; --marca-f: #E0F1EA; }
+
+/* ════ Tarjeta de contacto (popover nativo): email visible, copiar, Gmail y app de correo ════ */
+.contacto {
+  width: min(92vw, 27rem); margin: auto; padding: 1.4rem 1.5rem 1.5rem; border: 1px solid var(--linea); border-radius: 14px;
+  background: var(--superficie); color: var(--tinta); box-shadow: 0 24px 60px -24px rgba(21,32,51,.35), 0 2px 6px rgba(21,32,51,.06);
+}
+.contacto::backdrop { background: rgba(21,32,51,.28); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); }
+.contacto-titulo { margin: 0 0 .9rem; font-size: 1.15rem; font-weight: 600; letter-spacing: -.01em; }
+.contacto-email { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .55rem .55rem .55rem .9rem; border: 1px solid var(--linea); border-radius: 10px; background: var(--fondo); }
+.contacto-email span { font: 400 .92rem var(--mono); overflow-wrap: anywhere; user-select: all; }
+.contacto-copiar { flex: none; font: 500 .85rem var(--sans); color: var(--acento); background: var(--superficie); border: 1px solid #C9D3E1; border-radius: 8px; padding: .4rem .8rem; cursor: pointer; min-width: 5.5rem; }
+.contacto-copiar:hover { background: var(--acento-suave); }
+.contacto-copiar.hecho { color: var(--c-proyecto); border-color: color-mix(in srgb, var(--c-proyecto) 35%, white); background: var(--c-proyecto-f); }
+.contacto-acciones { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin-top: 1rem; }
+.contacto-acciones .boton { text-align: center; padding-left: .6rem; padding-right: .6rem; }
+.contacto-cerrar { position: absolute; top: .8rem; right: .8rem; width: 36px; height: 36px; display: grid; place-items: center; border: 0; border-radius: 8px; background: none; color: var(--tenue); cursor: pointer; }
+.contacto-cerrar:hover { background: var(--fondo); color: var(--tinta); }
+@media (max-width: 420px) {
+  .contacto { padding: 1.25rem 1.1rem 1.15rem; }
+  .contacto-email { flex-direction: column; align-items: stretch; gap: .55rem; padding: .75rem; text-align: center; }
+  .contacto-email span { font-size: .88rem; white-space: nowrap; overflow-wrap: normal; }
+  .contacto-copiar { min-height: 44px; }
+  .contacto-acciones { grid-template-columns: 1fr; }
+  .contacto-acciones .boton { min-height: 44px; display: grid; place-items: center; }
+}

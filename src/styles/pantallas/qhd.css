@@ -2,4 +2,102 @@
    Todas las reglas de este archivo van dentro de esta media query. La base común está en global.css,
    visuales.css e inicio.css; aquí solo se adapta a este rango de pantallas. */
 @media (min-width: 2200px) {
+
+  /* ── Escala ──
+     Tamaño raíz en una rampa suave (con 16 px de base del navegador): 2200 → 18,2 px, justo donde acaba
+     el rango Full HD; 2560 → 19 px; 3440 → 21 px; 3840 → 22 px.
+     Todo en rem + vw, así respeta el tamaño de letra elegido por el usuario. */
+  html { font-size: clamp(113.75%, calc(.8188rem + .2317vw), 137.5%); }
+
+  /* Contenedor: 88rem ≈ 1670 px a 2560 (65 % del ancho) y ≈ 1850 px a 3440 (54 %).
+     No se estira a todo el ancho en ultrapanorámicos. */
+  :root { --ancho: 88rem; }
+  .contenedor { padding-left: 2rem; padding-right: 2rem; }
+
+  /* Navegación en cápsula: algo más de aire */
+  .cabecera-fila { padding-top: 1.1rem; }
+  .cabecera nav a { padding: .45rem .95rem; }
+
+  /* ── Portada ── */
+  .p-hero { grid-template-columns: 1fr 1.08fr; gap: 5rem; padding-top: 6.5rem; padding-bottom: 4.5rem; }
+  .p-hero h1 { font-size: 3.9rem; letter-spacing: -.02em; margin-bottom: 1.25rem; }
+  .p-hero .hero-resumen { font-size: 1.25rem; max-width: 34rem; margin-bottom: 1.5rem; }
+  .p-id img { width: 60px; height: 60px; }
+  .p-cifras { margin-bottom: 1.75rem; }
+  .p-hero .grafico { padding: 1.6rem 1.75rem 1.3rem; }
+  .p-hero .leyenda { font-size: .85rem; gap: .5rem 1.4rem; }
+  .bloque { padding-top: 3.5rem; }
+  .bloque-cabecera { margin-bottom: 1.6rem; }
+  .bloque-cabecera h2 { font-size: 1.45rem; }
+  .p-bento { grid-template-columns: 1.4fr 1fr; gap: 2rem; margin: 3.5rem 0 4.5rem; }
+  .caja { padding: 1.75rem 1.9rem 1rem; }
+
+  /* Tarjetas: miniatura más alta, en proporción a la tarjeta, que ahora es más ancha */
+  .rejilla-tarjetas { gap: 1.5rem; }
+  .tarjeta { padding: 1.4rem 1.6rem 1.2rem; gap: .65rem; }
+  .tarjeta-visual { height: 9.5rem; margin: -1.4rem -1.6rem .3rem; padding: 1rem 1.4rem; }
+  .tarjeta h3 { font-size: 1.18rem; }
+
+  /* ── Cabeceras de páginas interiores ── */
+  .banda-dentro { padding-top: 5.5rem; padding-bottom: 3rem; }
+  .banda h1 { font-size: 3.1rem; }
+  .banda p { font-size: 1.18rem; max-width: 46rem; }
+  .pagina-cuerpo { padding-top: 2.75rem; padding-bottom: 4.5rem; }
+
+  /* ── Novedades: filtros en una columna fija a la izquierda, línea temporal a la derecha ── */
+  .pagina-cuerpo:has(> .timeline-ancha) {
+    display: grid; grid-template-columns: 15rem minmax(0, 58rem); column-gap: 4rem; align-items: start;
+  }
+  .pagina-cuerpo:has(> .timeline-ancha) > .filtros {
+    grid-column: 1; grid-row: 1; flex-direction: column; align-items: stretch; gap: .45rem;
+    margin: 0; position: sticky; top: 5.5rem;
+  }
+  .pagina-cuerpo:has(> .timeline-ancha) > .filtros .filtro { justify-content: space-between; padding: .55rem 1rem; }
+  .pagina-cuerpo:has(> .timeline-ancha) > .contador { grid-column: 1; grid-row: 2; margin: 1rem 0 0 .25rem; }
+  .pagina-cuerpo:has(> .timeline-ancha) > .timeline-ancha { grid-column: 2; grid-row: 1 / span 3; max-width: none; }
+  .tl-tarjeta { padding: 1rem 1.3rem; }
+  .tl-tarjeta h3 { font-size: 1.08rem; }
+
+  /* ── Sobre mí: introducción con lateral y apartados en rejilla ── */
+  .sobre-intro { grid-template-columns: minmax(0, 1fr) 24rem; gap: 3rem; }
+  .sobre-intro .prosa { font-size: 1.2rem; max-width: none; }
+  .sobre-intro .prosa p { max-width: 40em; }
+  .sobre-intro .prosa { padding: 1.9rem 2.2rem; }
+  .sobre-lateral { padding: 1.9rem 1.75rem; top: 5.5rem; }
+  .sobre-lateral img { width: 112px; height: 112px; }
+  .pagina-cuerpo:has(> .sobre-intro) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 3rem; }
+  .pagina-cuerpo:has(> .sobre-intro) > * { grid-column: 1 / -1; }
+  /* Formación y Certificaciones lado a lado, en el orden del documento */
+  .pagina-cuerpo:has(> .sobre-intro) > #formacion { grid-column: 1; }
+  .pagina-cuerpo:has(> .sobre-intro) > #certificaciones { grid-column: 2; }
+  #formacion .cronologia li { grid-template-columns: 9rem 1fr; }
+  /* Experiencia: medida de lectura contenida en las descripciones */
+  .cronologia li { grid-template-columns: 16rem 1fr; padding: 1.35rem 1.6rem; }
+  .cron-cuerpo p:not(.cron-lugar):not(.cron-detalle) { max-width: 34em; font-size: 1.05rem; }
+  .herramientas > div { grid-template-columns: 12rem 1fr; }
+
+  /* ── Proyectos: cuerpo (≈75–80 caracteres por línea) + ficha técnica fija en un lateral ── */
+  .contenedor.articulo { max-width: calc(46rem + 4rem); }
+  .contenedor.articulo-proyecto {
+    max-width: var(--ancho); /* alineado con la cápsula de navegación */
+    display: grid; grid-template-columns: minmax(0, 48rem) 30rem; column-gap: 4rem; justify-content: space-between; align-items: start;
+  }
+  .articulo-proyecto > * { grid-column: 1; max-width: none; }
+  .articulo-proyecto .vp { max-width: none; width: 100%; }
+  .articulo-proyecto > .articulo-barra, .articulo-proyecto > .pagina-cabecera { grid-column: 1 / -1; }
+  .articulo-proyecto > .ficha-tecnica {
+    grid-column: 2; grid-row: 3 / span 6; position: sticky; top: 2rem; margin: 0;
+    padding: 1.2rem 1.4rem .7rem;
+  }
+  .articulo-proyecto .ficha-tecnica dl { grid-template-columns: 1fr; }
+  .articulo-proyecto .ficha-tecnica dl div { grid-template-columns: 8rem 1fr; }
+  .articulo-proyecto .ficha-tecnica dd { font-size: .92rem; }
+  .articulo .pagina-cabecera { padding: 2rem 2.25rem 1.8rem; }
+  .articulo .pagina-cabecera h1 { font-size: 2.7rem; }
+  .articulo .pagina-cabecera > p { max-width: 50rem; font-size: 1.15rem; }
+  .proy-cuerpo { padding: 2.5rem 3.75rem 1.25rem; }
+  .prosa-proyecto { font-size: 1.1rem; }
+  .vp-cab { padding: 1.15rem 1.5rem 1rem; }
+  .vp-cuerpo { padding: 1.2rem 1.5rem 1.3rem; }
+  .vp-mates-fila { padding: 1rem 1.5rem 1.1rem; }
 }

@@ -75,13 +75,16 @@
 .ficha-tecnica h2 { display: flex; align-items: center; gap: .5rem; font: 600 .9rem var(--sans); color: var(--tinta); margin: 0 0 .35rem; }
 .ficha-tecnica h2::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--tono-2); }
 .ficha-tecnica dl { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0 1.75rem; }
-.ficha-tecnica dl div { display: grid; grid-template-columns: 6.25rem 1fr; gap: .75rem; padding: .6rem 0; border-top: 1px solid var(--linea); }
+.ficha-tecnica dl div { display: grid; grid-template-columns: 6.25rem 1fr; gap: .75rem; align-content: start; padding: .6rem 0; border-top: 1px solid var(--linea); }
 .ficha-tecnica dt { font-size: .8rem; color: color-mix(in srgb, var(--tono-2) 80%, var(--tinta)); font-weight: 500; padding-top: .08rem; }
 .ficha-tecnica dd { margin: 0; font-size: .88rem; line-height: 1.5; color: var(--tinta); }
 
 .vp-tecnico .vp-cab { background: #F4F6F8; }
 .vp-tecnico .vp-cab strong { font-family: var(--sans); font-weight: 600; font-size: 1rem; }
-.proy-cuerpo { background: var(--superficie); border: 1px solid var(--linea); border-radius: 14px; padding: 1.75rem 2rem .75rem; margin-bottom: 2rem; counter-reset: sec; }
+.proy-cuerpo { background: var(--superficie); border: 1px solid var(--linea); border-radius: 14px; padding: 1.75rem 2rem; margin-bottom: 2rem; counter-reset: sec; }
+/* Sin hueco al final de la tarjeta del proyecto: el relleno de abajo es igual que el de arriba */
+.proy-cuerpo .prosa { padding-bottom: 0; }
+.proy-cuerpo .prosa > :last-child { margin-bottom: 0; }
 .prosa-proyecto { font-family: var(--sans); font-size: 1rem; line-height: 1.7; }
 .prosa-proyecto h2 { counter-increment: sec; display: flex; align-items: baseline; gap: .7rem; font-size: 1.15rem; margin: 2rem 0 .7rem; padding-top: 1.4rem; border-top: 1px solid var(--linea); }
 .prosa-proyecto h2:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
@@ -132,7 +135,7 @@
   .ficha-tecnica { padding: .9rem 1rem .4rem; }
   .ficha-tecnica dl { grid-template-columns: 1fr; }
   .ficha-tecnica dl div { grid-template-columns: 5.6rem 1fr; }
-  .proy-cuerpo { padding: 1.2rem 1.05rem .4rem; }
+  .proy-cuerpo { padding: 1.2rem 1.05rem; }
   .vp-rejilla { grid-template-columns: 1fr; }
   .vp-barras li { grid-template-columns: 8.5rem 1fr 2.6rem; }
   .vp-flujo { grid-template-columns: 1fr; }

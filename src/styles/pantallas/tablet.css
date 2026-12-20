@@ -2,4 +2,89 @@
    Todas las reglas de este archivo van dentro de esta media query. La base común está en global.css,
    visuales.css e inicio.css; aquí solo se adapta a este rango de pantallas. */
 @media (min-width: 761px) and (max-width: 1199px) {
+
+  /* ── Escala y contenedor: 16 px de raíz; margen lateral que crece con la pantalla ── */
+  html { font-size: 100%; }
+  .contenedor { padding-left: clamp(1.5rem, 2.6vw, 2rem); padding-right: clamp(1.5rem, 2.6vw, 2rem); }
+  .contenedor.articulo { max-width: calc(46rem + 2 * clamp(1.5rem, 2.6vw, 2rem)); }
+
+  /* ── Gráfico de la portada: rótulos legibles (unos 11–12 px reales) ── */
+  .grafico .g-normal .g-texto { font-size: 15px; }
+
+  /* ── Portada: «Ahora mismo» sin título partido ── */
+  .p-ahora .bloque-cabecera { flex-wrap: wrap; row-gap: .35rem; }
+
+  /* ── Proyectos: prosa a 17 px para una medida de 70–78 caracteres por línea ── */
+  .prosa-proyecto { font-size: 1.0625rem; }
+  .proy-cuerpo { padding-left: 2.25rem; padding-right: 2.25rem; }
+
+  /* ── Sobre mí: el índice propio hace de navegación y la cápsula no lo tapa ── */
+  body:has(.indice) .cabecera { position: absolute; left: 0; right: 0; top: 0; }
+
+  /* ════ Vertical (761–960): una columna con composición de tablet, no un móvil estirado ════ */
+  @media (max-width: 960px) {
+    /* Hero: resumen más ancho y gráfico apaisado, que no crece en alto */
+    .p-hero { gap: 1.75rem; padding-bottom: 2.5rem; }
+    .p-hero .hero-resumen { max-width: 40rem; }
+    .grafico .g-normal { display: none; }
+    .grafico .g-compacto { display: block; }
+    .grafico .g-compacto .g-texto { font-size: 10.5px; }
+
+    /* Tarjetas: la que queda sola ocupa las dos columnas, con la miniatura a la izquierda */
+    .rejilla-tarjetas > .tarjeta:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+      display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 1fr); column-gap: 1.4rem; row-gap: .55rem;
+      align-content: start;
+    }
+    .rejilla-tarjetas > .tarjeta:last-child:nth-child(odd) > * { grid-column: 2; }
+    .rejilla-tarjetas > .tarjeta:last-child:nth-child(odd) > .tarjeta-visual {
+      grid-column: 1; grid-row: 1 / span 6; height: auto; min-height: 100%;
+      margin: -1.2rem 0 -1rem -1.25rem; border-bottom: 0; border-right: 1px solid var(--linea);
+    }
+    .rejilla-tarjetas > .tarjeta:last-child:nth-child(odd) > .tarjeta-pie { margin-top: .2rem; }
+
+    /* Ahora mismo: tres columnas en vez de una lista larga */
+    .p-ahora-lista { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 1.25rem; }
+    .p-ahora-item { grid-template-columns: 1fr; align-content: start; gap: .55rem; padding: .2rem 0 .9rem; border-top: 0; }
+    .p-ahora-item + .p-ahora-item { border-left: 1px solid var(--linea); padding-left: 1.25rem; }
+    .p-ahora-item:first-child { padding-top: .2rem; }
+
+    /* Sobre mí: ficha de contacto en una fila (identidad a la izquierda, botones a la derecha) */
+    .sobre-movil { grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding: 1rem 1.25rem; }
+    .sobre-movil-botones { grid-template-columns: auto auto; }
+    .sobre-movil-botones .boton { padding-left: 1.25rem; padding-right: 1.25rem; }
+    .sobre-intro .prosa { max-width: none; }
+  }
+
+  /* ════ Táctil: zonas de toque de 44 px ════ */
+  @media (any-pointer: coarse) {
+    .cabecera nav a { min-height: 44px; display: inline-flex; align-items: center; }
+    .boton, .boton-icono, .like { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+    .bloque-cabecera a { min-height: 44px; display: inline-flex; align-items: center; }
+    .filtro { min-height: 44px; }
+    .indice a { min-height: 44px; display: inline-flex; align-items: center; }
+    .volver { padding: .65rem 0; }
+    .tarjeta-repo { display: inline-block; padding: .7rem .5rem; margin: -.7rem -.5rem; }
+    .pie-fila a, .ficha-enlaces a, .p-ahora-enlaces a { display: inline-block; padding: .65rem .35rem; }
+    .p-ahora-enlaces { padding-top: .3rem; padding-bottom: .2rem; }
+    .certs-enlaces a, .cron-cuerpo .certs-enlaces a { display: inline-block; padding: .65rem 0; }
+    .certs-enlaces { margin-top: .3rem; row-gap: 0; }
+    .pie-fila { padding-top: .8rem; padding-bottom: .8rem; }
+  }
+
+  /* ════ Poca altura (móviles en horizontal): la cápsula se va con el scroll y no tapa contenido ════ */
+  @media (max-height: 560px) {
+    .cabecera { position: absolute; left: 0; right: 0; top: 0; }
+    .cabecera-fila { padding-top: .6rem; }
+    .p-hero { padding-top: 4.25rem; padding-bottom: 2rem; gap: 2rem; }
+    .banda-dentro { padding-top: 4.25rem; padding-bottom: 1.75rem; }
+    .articulo-barra { margin-top: 4rem; }
+    /* Hero en dos columnas también en 761–960: texto y gráfico lado a lado, menos scroll */
+    .p-hero { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: center; }
+    .p-hero h1 { font-size: 2.3rem; }
+    .p-hero .hero-resumen { font-size: 1.02rem; line-height: 1.55; }
+    .p-hero .grafico { padding: .8rem .85rem .7rem; }
+    .p-hero .leyenda { font-size: .75rem; gap: .2rem .8rem; }
+    .grafico .g-compacto .g-texto { font-size: 18px; }
+  }
 }

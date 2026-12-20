@@ -79,7 +79,7 @@ const activo = (href: string) => (href === "/" ? ruta === "/" : ruta === href ||
         <ul>
           <li><a href={perfil.enlaces.linkedin} rel="noopener" target="_blank">LinkedIn</a></li>
           <li><a href={perfil.enlaces.github} rel="noopener" target="_blank">GitHub</a></li>
-          {perfil.enlaces.email && <li><a href={`mailto:${perfil.enlaces.email}`}>Email</a></li>}
+          {perfil.enlaces.email && <li><a href={`mailto:${perfil.enlaces.email}`} data-contacto>Email</a></li>}
         </ul>
       </div>
     </footer>
@@ -93,11 +93,48 @@ const activo = (href: string) => (href === "/" ? ruta === "/" : ruta === href ||
 
     <div class="aviso" role="status" aria-live="polite"></div>
 
+    {perfil.enlaces.email && (
+      <div id="contacto" class="contacto" popover aria-labelledby="contacto-titulo">
+        <p class="contacto-titulo" id="contacto-titulo">Escríbeme</p>
+        <div class="contacto-email">
+          <span>{perfil.enlaces.email}</span>
+          <button type="button" class="contacto-copiar" data-copiar={perfil.enlaces.email}>Copiar</button>
+        </div>
+        <div class="contacto-acciones">
+          <a class="boton" href={`https://mail.google.com/mail/?view=cm&fs=1&to=${perfil.enlaces.email}`} target="_blank" rel="noopener">Abrir en Gmail</a>
+          <a class="boton boton-secundario" href={`mailto:${perfil.enlaces.email}`}>Abrir mi app de correo</a>
+        </div>
+        <button type="button" class="contacto-cerrar" popovertarget="contacto" popovertargetaction="hide" aria-label="Cerrar">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
+      </div>
+    )}
+
     <script>
       // Barra de carga fina mientras se cambia de página
       const barra = () => document.querySelector<HTMLElement>(".carga");
       document.addEventListener("astro:before-preparation", () => barra()?.classList.add("activa"));
       document.addEventListener("astro:after-swap", () => barra()?.classList.remove("activa"));
+
+      // Contacto: los enlaces de email abren una tarjeta con el correo, copiar, Gmail y la app de correo.
+      // Así funciona aunque el ordenador no tenga una app de correo configurada (en Windows, mailto no hace nada).
+      document.addEventListener("click", (e) => {
+        const t = e.target as HTMLElement;
+        const disparador = t.closest<HTMLElement>("[data-contacto]");
+        const tarjeta = document.getElementById("contacto") as (HTMLElement & { showPopover?: () => void }) | null;
+        if (disparador && tarjeta?.showPopover) {
+          e.preventDefault();
+          tarjeta.showPopover();
+          tarjeta.querySelector<HTMLElement>(".contacto-copiar")?.focus();
+          return;
+        }
+        const copiar = t.closest<HTMLButtonElement>("[data-copiar]");
+        if (copiar) {
+          const texto = copiar.dataset.copiar!;
+          const hecho = () => { copiar.textContent = "Copiado"; copiar.classList.add("hecho"); setTimeout(() => { copiar.textContent = "Copiar"; copiar.classList.remove("hecho"); }, 2000); };
+          navigator.clipboard?.writeText(texto).then(hecho, () => { getSelection()?.selectAllChildren(copiar.previousElementSibling!); });
+        }
+      });
 
       // Aviso breve (por ejemplo, "Enlace copiado")
       (window as any).avisar = (texto: string) => {

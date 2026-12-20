@@ -40,7 +40,7 @@ const certsOtras = certificaciones.filter((c) => !c.credencial && !c.documento);
       <div class="sobre-enlaces">
         <a class="boton" href={perfil.enlaces.linkedin} target="_blank" rel="noopener">LinkedIn</a>
         <a class="boton boton-secundario" href={perfil.enlaces.cv} download="CV Javier Maciá.pdf">Descargar CV</a>
-        {perfil.enlaces.email && <a class="boton boton-secundario" href={`mailto:${perfil.enlaces.email}`}>Escríbeme</a>}
+        {perfil.enlaces.email && <a class="boton boton-secundario" href={`mailto:${perfil.enlaces.email}`} data-contacto>Escríbeme</a>}
         <a class="boton boton-secundario" href={perfil.enlaces.github} target="_blank" rel="noopener">GitHub</a>
       </div>
     </aside>

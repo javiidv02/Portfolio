@@ -24,7 +24,6 @@
 .p-item:has(a):hover .p-item-texto > a { color: var(--c); }
 .p-item-meta { display: flex; align-items: center; gap: .5rem; flex: none; font: 400 .78rem var(--mono); color: var(--tenue); }
 
-.p-ahora h2 { font-size: 1.2rem; }
 .p-ahora dl { margin: 0 0 1rem; display: grid; gap: .75rem; }
 .p-ahora dt { font-size: .75rem; font-weight: 600; color: var(--acento-2); letter-spacing: .02em; }
 .p-ahora dd { margin: .1rem 0 0; font-size: .93rem; line-height: 1.45; color: #2A3446; }
