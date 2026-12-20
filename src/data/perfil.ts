@@ -34,11 +34,11 @@ export const perfil = {
 // presupuestos, eficiencia y rentabilidad para el cliente.
 export const sobreMi = [
   "Soy estadístico de formación y trabajo como analista de medición de marketing en t2ó. Mido el impacto real de acciones, campañas e inversión: qué parte de los resultados se debe a la publicidad y qué parte habría ocurrido igualmente.",
-  "Para ello valido los datos con experimentación e inferencia causal: incrementalidad con Causal Impact, geo-experimentos con GeoLift (selección de mercados, potencia y efecto mínimo detectable) y modelos de atribución basados en regresión, sabiendo qué puede demostrar cada uno y qué no. En la práctica, separo el efecto de la publicidad de todo lo demás que influye en las ventas: la temporada, el precio, la competencia o el simple azar. En paralelo me formo en Marketing Mix Modeling.",
+  "Para ello valido los datos con experimentación e inferencia causal: incrementalidad con Causal Impact, geo-experimentos con GeoLift (selección de mercados, potencia y efecto mínimo detectable) y modelos de atribución basados en regresión, sabiendo qué puede demostrar cada uno y qué no. En la práctica, separo el efecto de la publicidad de todo lo demás que influye en las ventas: la temporada, el precio, la competencia o el simple azar. En paralelo profundizo en Marketing Mix Modeling.",
   "Con esa base es posible planificar y decidir mejor: optimizar presupuestos, mejorar la eficiencia de las acciones y justificar la rentabilidad de las inversiones de los clientes. En esta web muestro cómo trabajo, con sus límites, su incertidumbre y el detalle técnico de cada proyecto.",
 ];
 
-// Capacidades: cada tarjeta indica con honestidad el nivel (uso profesional, formación o proyectos)
+// Capacidades: cada tarjeta indica con honestidad el nivel (uso profesional, en desarrollo o proyectos)
 export const capacidades = [
   {
     titulo: "Medición de marketing",
@@ -48,19 +48,19 @@ export const capacidades = [
   },
   {
     titulo: "Inferencia causal y experimentación",
-    nivel: "Uso profesional y formación",
+    nivel: "Uso profesional y en curso",
     texto:
       "Separo el efecto de la publicidad de la temporada, el precio o el azar. Trabajo con supuestos y diagramas causales, y con geo-experimentos (potencia y efecto mínimo detectable).",
   },
   {
     titulo: "Marketing Mix Modeling",
-    nivel: "En formación",
+    nivel: "En desarrollo",
     texto:
-      "Modelos de respuesta, saturación publicitaria, adstock y optimización de presupuestos. Formación en curso orientada a interpretar resultados y fundamentar recomendaciones de inversión.",
+      "Modelos de respuesta, saturación publicitaria, adstock y optimización de presupuestos. Profundizo en ellos para interpretar resultados y fundamentar recomendaciones de inversión.",
   },
   {
     titulo: "Ciencia de datos e IA aplicada",
-    nivel: "Proyectos y formación",
+    nivel: "Proyectos y desarrollo",
     texto:
       "Modelización estadística, automatización y soluciones analíticas con Python, R y SQL. Proyectos de optimización, clasificación y prototipos RAG con modelos de lenguaje.",
   },
@@ -177,7 +177,7 @@ export const herramientas: { grupo: string; items: { nombre: string; url?: strin
       { nombre: "Potencia y efecto mínimo detectable", url: "https://www.statsmodels.org/stable/stats.html#power-and-sample-size-calculations" },
       { nombre: "Significancia y robustez", url: "https://www.nature.com/articles/d41586-019-00857-9" },
       { nombre: "Inferencia Causal", url: "https://miguelhernan.org/whatifbook" },
-      { nombre: "Marketing Mix Modeling (en formación)", url: "https://developers.google.com/meridian" },
+      { nombre: "Marketing Mix Modeling (en desarrollo)", url: "https://developers.google.com/meridian" },
     ],
   },
   {
