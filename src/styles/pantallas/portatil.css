@@ -1,0 +1,5 @@
+/* ════ Portátil: portátiles y monitores pequeños: 1200–1679 px ════
+   Todas las reglas de este archivo van dentro de esta media query. La base común está en global.css,
+   visuales.css e inicio.css; aquí solo se adapta a este rango de pantallas. */
+@media (min-width: 1200px) and (max-width: 1679px) {
+}

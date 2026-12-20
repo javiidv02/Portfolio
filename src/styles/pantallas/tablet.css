@@ -1,0 +1,5 @@
+/* ════ Tablet: tablets en vertical y horizontal, móviles en horizontal y portátiles pequeños: 761–1199 px ════
+   Todas las reglas de este archivo van dentro de esta media query. La base común está en global.css,
+   visuales.css e inicio.css; aquí solo se adapta a este rango de pantallas. */
+@media (min-width: 761px) and (max-width: 1199px) {
+}

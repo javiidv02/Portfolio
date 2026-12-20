@@ -1,6 +1,14 @@
 ---
 import "../styles/global.css";
 import "../styles/visuales.css";
+import "../styles/inicio.css";
+/* Ajustes por tamaño de pantalla: cada archivo solo contiene reglas dentro de su media query
+   y se carga después de la base para poder afinarla sin tocarla */
+import "../styles/pantallas/movil.css";
+import "../styles/pantallas/tablet.css";
+import "../styles/pantallas/portatil.css";
+import "../styles/pantallas/fullhd.css";
+import "../styles/pantallas/qhd.css";
 import { ClientRouter } from "astro:transitions";
 import Icono from "../components/Icono.astro";
 import { perfil } from "../data/perfil";
