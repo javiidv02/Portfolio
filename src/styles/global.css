@@ -813,3 +813,8 @@ main { background: var(--fondo); }
 /* 404 */
 .titulo-404 { font-size: 1.1rem; margin: 2.5rem 0 1rem; }
 @media (max-width: 760px) { .g-texto { font-size: 19px; } }
+
+/* Barra de navegación inferior: siempre centrada, tenga 4 o 5 secciones */
+@media (max-width: 760px) {
+  .tabbar { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); justify-content: center; }
+}
