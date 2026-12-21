@@ -31,6 +31,7 @@
 /* ── Cabecera ── */
 .contacto-dialog .contacto-cabecera {
   display: flex;
+  flex-wrap: nowrap;
   align-items: flex-start;
   justify-content: space-between;
   gap: 1rem;
@@ -38,6 +39,7 @@
 }
 
 .contacto-dialog .contacto-intro {
+  flex: 1 1 auto;
   min-width: 0;
 }
 
@@ -89,27 +91,22 @@
   height: 1.125rem;
 }
 
-/* ── Correo visible ── */
-.contacto-dialog .contacto-dir {
-  margin: 0 0 1.1rem;
-  padding: .55rem .75rem;
-  border: 1px solid var(--linea, #E1E5EB);
-  border-radius: 8px;
-  background: var(--fondo, #F6F7F9);
-  color: var(--tinta, #152033);
-  font-family: var(--mono, "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
-  font-size: .9rem;
-  line-height: 1.45;
-  overflow-wrap: anywhere;
-  user-select: all;
-}
-
 /* ── Formulario ── */
 .contacto-dialog .contacto-form {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: .9rem 1rem;
   margin: 0;
+}
+
+/* Campo trampa para bots: fuera de pantalla, oculto para lectores de pantalla y sin foco */
+.contacto-dialog .contacto-trampa {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
 }
 
 .contacto-dialog .contacto-campo {
@@ -202,7 +199,7 @@
 
 .contacto-dialog .contacto-botones {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: .6rem;
 }
 
@@ -222,10 +219,15 @@
   transition: background-color .15s ease, border-color .15s ease, color .15s ease;
 }
 
-.contacto-dialog .contacto-btn:hover {
+.contacto-dialog .contacto-btn:not(:disabled):hover {
   border-color: var(--acento, #1F3D6B);
   background: var(--acento-suave, #E7EEF7);
   color: var(--acento, #1F3D6B);
+}
+
+.contacto-dialog .contacto-btn:disabled {
+  opacity: .65;
+  cursor: progress;
 }
 
 .contacto-dialog .contacto-btn-primario {
@@ -236,7 +238,7 @@
   font-weight: 600;
 }
 
-.contacto-dialog .contacto-btn-primario:hover {
+.contacto-dialog .contacto-btn-primario:not(:disabled):hover {
   border-color: #162E52;
   background: #162E52;
   color: #FFFFFF;
@@ -285,12 +287,6 @@
     width: 2.75rem;
     height: 2.75rem;
     margin: -.45rem -.45rem 0 -.25rem;
-  }
-
-  .contacto-dialog .contacto-dir {
-    margin-bottom: .9rem;
-    padding: .5rem .65rem;
-    font-size: .84rem;
   }
 
   .contacto-dialog .contacto-form {

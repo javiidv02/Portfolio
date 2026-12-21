@@ -4,11 +4,11 @@
 @media (min-width: 761px) and (max-width: 1199px) {
 
   html { font-size: 100%; }
-  .contenedor { --pad-x: clamp(1.5rem, 2.6vw, 2rem); padding-left: var(--pad-x); padding-right: var(--pad-x); }
+  .contenedor { --pad-x: clamp(1.3rem, 2.8vw, 2rem); }
   .contenedor.articulo { max-width: calc(46rem + 2 * clamp(1.5rem, 2.6vw, 2rem)); }
   .contenedor.articulo-proyecto { max-width: calc(46rem + 2 * clamp(1.5rem, 2.6vw, 2rem)); }
 
-  /* Cabecera: en tablet estrecha se oculta el descriptor y el CV para dar aire */
+  /* Cabecera: en tablet estrecha se oculta el descriptor para dar aire */
   @media (max-width: 1040px) {
     .marca-texto small { display: none; }
   }

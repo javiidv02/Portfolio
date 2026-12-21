@@ -3,18 +3,14 @@
    adapta lo necesario para este rango (una columna, barra inferior y táctil). */
 @media (max-width: 760px) {
 
-  /* Márgenes seguros (16 px + muesca) */
-  .contenedor {
-    --pad-x: 1rem;
-    padding-left: max(1rem, env(safe-area-inset-left));
-    padding-right: max(1rem, env(safe-area-inset-right));
-  }
+  /* Márgenes fluidos: 16 px en móviles pequeños y hasta 28 px en otros mayores, con muesca segura */
+  .contenedor { --pad-x: clamp(1rem, 4.4vw, 1.75rem); }
 
   /* Sin cabecera superior en móvil: toda la navegación vive en la barra inferior
-     (Inicio, Perfil, Proyectos y CV), así el contenido empieza arriba del todo. */
+     (Inicio, Perfil y Proyectos), así el contenido empieza arriba del todo. */
   .cabecera { display: none !important; }
 
-  /* Barra inferior: destinos centrados, táctiles y con CV como cuarto acceso */
+  /* Barra inferior: destinos centrados y táctiles */
   body { padding-bottom: calc(4.5rem + env(safe-area-inset-bottom)); }
   .tabbar a { min-height: 44px; }
   .indice, .progreso { top: 0 !important; }
@@ -24,10 +20,10 @@
   .boton { padding: .6rem 1.1rem; font-size: .9rem; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
 
   /* Cabeceras de páginas interiores */
-  .banda-dentro { padding-top: calc(1.75rem + env(safe-area-inset-top)); padding-bottom: 1.35rem; }
+  .banda-dentro { padding-top: calc(clamp(1.35rem, 4.5vw, 2rem) + env(safe-area-inset-top)); padding-bottom: clamp(1.1rem, 3.5vw, 1.6rem); }
   .banda h1 { font-size: 1.9rem; }
   .banda p { font-size: .95rem; line-height: 1.55; }
-  .pagina-cuerpo { padding-top: 1.5rem; padding-bottom: 2.25rem; }
+  .pagina-cuerpo { padding-top: clamp(1rem, 4vw, 1.75rem); padding-bottom: clamp(1.75rem, 5vw, 2.75rem); }
 
   /* Portada y páginas: una columna, sin carruseles que oculten información */
   .rejilla-tarjetas { grid-template-columns: 1fr !important; gap: .85rem; }

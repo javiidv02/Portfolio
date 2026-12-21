@@ -862,8 +862,6 @@ main { background: var(--fondo); }
   .articulo-barra { margin-top: 1.75rem; }
 }
 .cabecera-acciones { display: flex; align-items: center; gap: .5rem; flex: none; }
-.cabecera-cv { font: 500 .88rem var(--sans); color: var(--acento); text-decoration: none; padding: .42rem .85rem; border: 1px solid var(--borde-campo); border-radius: 8px; background: var(--superficie); transition: background .15s, border-color .15s; }
-.cabecera-cv:hover { background: var(--acento-suave); border-color: var(--acento); }
 .cabecera-compartir { display: inline-flex; align-items: center; gap: .35rem; font: 500 .85rem var(--sans); color: var(--tenue); background: none; border: 1px solid transparent; border-radius: 8px; padding: .42rem .6rem; cursor: pointer; }
 .cabecera-compartir:hover { color: var(--acento); background: var(--acento-suave); }
 .cabecera-compartir .icono { width: 17px; height: 17px; }
@@ -1171,3 +1169,25 @@ a.herramienta:hover::after { color: var(--acento); }
 /* Menos flechas repetidas: solo queda la del «Siguiente proyecto» */
 a.herramienta::after { content: none; }
 a.herramienta { padding-right: .7rem; }
+
+/* ════════════════════════════════════════════════════════════════════════
+   v15 · Márgenes fluidos y ritmo adaptable
+   Un único margen lateral (--pad-x) que crece con la pantalla y respeta las
+   zonas seguras (notch en horizontal), y paddings verticales con clamp()
+   para que el aire crezca o se reduzca de forma continua en cualquier
+   tamaño sin saltos entre breakpoints.
+   ════════════════════════════════════════════════════════════════════════ */
+.contenedor {
+  --pad-x: clamp(1.25rem, 1.7vw + .2rem, 2rem);
+  --pad-l: max(var(--pad-x), env(safe-area-inset-left));
+  --pad-r: max(var(--pad-x), env(safe-area-inset-right));
+  padding-left: var(--pad-l);
+  padding-right: var(--pad-r);
+}
+.cabecera-acciones { right: var(--pad-r, 1.5rem); }
+.pagina-perfil::before { left: calc(var(--pad-l, 1.5rem) + .625rem); }
+.banda-dentro { padding-top: clamp(1.75rem, 3.6vw, 3.25rem); padding-bottom: clamp(1.5rem, 3vw, 2.5rem); }
+.banda h1 { font-size: clamp(1.9rem, 4.2vw, 2.8rem); }
+.pagina-cuerpo { padding-top: clamp(1.25rem, 2.6vw, 2.5rem); padding-bottom: clamp(2rem, 4vw, 4rem); }
+.seccion { padding: clamp(1.4rem, 3vw, 2rem) 0 clamp(1.3rem, 2.8vw, 1.85rem); }
+.pagina-perfil { padding-bottom: clamp(2rem, 4.5vw, 3rem); }

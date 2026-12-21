@@ -37,10 +37,8 @@ const certsOtras = certificaciones.filter((c) => !c.credencial && !c.documento);
   <section class="home-seccion home-caps" aria-labelledby="t-caps">
     <div class="contenedor">
       <div class="bloque-cabecera">
-        <div>
-          <h2 id="t-caps">Capacidades</h2>
-          <p class="bloque-sub">Áreas de trabajo y desarrollo, con el nivel de uso o desarrollo de cada una.</p>
-        </div>
+        <h2 id="t-caps"><span>Capacidades</span></h2>
+        <p class="bloque-sub">Áreas de trabajo y desarrollo, con el nivel de uso o desarrollo de cada una.</p>
       </div>
       <div class="caps-grid">
         {capacidades.map((c) => (
@@ -57,10 +55,8 @@ const certsOtras = certificaciones.filter((c) => !c.credencial && !c.documento);
   <section class="home-seccion home-proyectos" aria-labelledby="t-port">
     <div class="contenedor">
       <div class="bloque-cabecera">
-        <div>
-          <h2 id="t-port">Proyectos</h2>
-          <p class="bloque-sub">Trabajos académicos y personales en los que aplico estadística, modelización y automatización. Cada ficha explica el problema, la metodología y los límites.</p>
-        </div>
+        <h2 id="t-port"><span>Proyectos</span></h2>
+        <p class="bloque-sub">Trabajos académicos y personales en los que aplico estadística, modelización y automatización. Cada ficha explica el problema, la metodología y los límites.</p>
         {proyectos.length > 0 && <a href="/portfolio">Ver todos</a>}
       </div>
       {proyectos.length ? (
@@ -74,10 +70,8 @@ const certsOtras = certificaciones.filter((c) => !c.credencial && !c.documento);
   <section class="home-seccion home-tray" aria-labelledby="t-tray">
     <div class="contenedor">
       <div class="bloque-cabecera">
-        <div>
-          <h2 id="t-tray">Trayectoria y formación</h2>
-          <p class="bloque-sub">Experiencia profesional, formación y certificaciones.</p>
-        </div>
+        <h2 id="t-tray"><span>Trayectoria y formación</span></h2>
+        <p class="bloque-sub">Experiencia profesional, formación y certificaciones.</p>
         <a href="/sobre-mi">Ver trayectoria completa</a>
       </div>
       <div class="tray-grid">
@@ -150,7 +144,6 @@ const certsOtras = certificaciones.filter((c) => !c.credencial && !c.documento);
           {perfil.enlaces.email && <li><button type="button" class="enlace-contacto" data-contacto>Email</button></li>}
           <li><a class="enlace-contacto" href={perfil.enlaces.linkedin} target="_blank" rel="noopener">LinkedIn</a></li>
           <li><a class="enlace-contacto" href={perfil.enlaces.github} target="_blank" rel="noopener">GitHub</a></li>
-          <li><a class="enlace-contacto" href={perfil.enlaces.cv} download="CV Javier Maciá.pdf">Descargar CV</a></li>
         </ul>
       </div>
       <div class="contacto-ahora">

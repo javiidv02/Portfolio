@@ -11,7 +11,7 @@ export const perfil = {
   ubicacion: "Elche y Madrid",
   // Propuesta de valor: qué mido, cómo lo valido y para qué sirve
   resumen:
-    "Mido el impacto real de acciones, campañas e inversión. Valido los datos con experimentación e inferencia causal para crear una base sólida sobre la que planificar y decidir. Con ello se optimizan los presupuestos, se mejora la eficiencia de las acciones y se justifica la rentabilidad de las inversiones de los clientes.",
+    "Mido el impacto real de acciones, campañas e inversión. Valido los datos con experimentación e inferencia causal para crear una base sólida sobre la que planificar y decidir. Con ello se optimizan los presupuestos, se mejora la eficiencia de las acciones y se justifica la rentabilidad de las inversiones.",
   // Versión breve del resumen para móvil
   resumenCorto: "Mido el impacto real de acciones, campañas e inversión con experimentación e inferencia causal para optimizar presupuestos y justificar la rentabilidad.",
   // Fecha de la última revisión de la web
@@ -23,8 +23,7 @@ export const perfil = {
   enlaces: {
     linkedin: "https://www.linkedin.com/in/javier-maci%C3%A1-dav%C3%B3-228374235/",
     github: "https://github.com/javiidv02",
-    email: "javiermaciadv02@gmail.com", // el mismo que aparece en el CV
-    cv: "/documentos/cv-javier-macia.pdf",
+    email: "javiermaciadv02@gmail.com", // no se publica en la web; el envío real usa CONTACTO_PARA en el servidor
   },
 };
 
@@ -34,7 +33,7 @@ export const perfil = {
 export const sobreMi = [
   "Soy estadístico de formación y trabajo como analista de medición de marketing en t2ó. Mido el impacto real de acciones, campañas e inversión: qué parte de los resultados se debe a la publicidad y qué parte habría ocurrido igualmente.",
   "Para ello valido los datos con experimentación e inferencia causal: incrementalidad con Causal Impact, geo-experimentos con GeoLift (selección de mercados, potencia y efecto mínimo detectable) y modelos de atribución basados en regresión, sabiendo qué puede demostrar cada uno y qué no. En la práctica, separo el efecto de la publicidad de todo lo demás que influye en las ventas: la temporada, el precio, la competencia o el simple azar. En paralelo estoy desarrollando Marketing Mix Modeling.",
-  "Con esa base es posible planificar y decidir mejor: optimizar presupuestos, mejorar la eficiencia de las acciones y justificar la rentabilidad de las inversiones de los clientes. En esta web muestro cómo trabajo, con sus límites, su incertidumbre y el detalle técnico de cada proyecto.",
+  "Con esa base es posible planificar y decidir mejor: optimizar presupuestos, mejorar la eficiencia de las acciones y justificar la rentabilidad de las inversiones. En esta web muestro cómo trabajo, con sus límites, su incertidumbre y el detalle técnico de cada proyecto.",
 ];
 
 // Capacidades: cada tarjeta indica con honestidad el nivel (uso profesional, en desarrollo o proyectos)

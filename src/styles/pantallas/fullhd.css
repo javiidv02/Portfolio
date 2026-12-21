@@ -1,10 +1,8 @@
 /* ════ Monitor Full HD: monitores 1680–2199 px (1920×1080, 2K al 125 %) ════
    Se conserva el contenedor de 72rem y se escala la tipografía de forma suave
-   respetando el tamaño de letra elegido en el navegador. */
+   respetando el tamaño de letra elegido en el navegador; los márgenes y
+   paddings son fluidos (global.css, v15). */
 @media (min-width: 1680px) and (max-width: 2199px) {
   html { font-size: clamp(103.75%, calc(71.4% + .308vw), 113.75%); }
-  .p-hero { gap: 3.5rem; padding-top: 3.5rem; padding-bottom: 3.5rem; }
-  .home-seccion { padding: 4.5rem 0; }
-  .banda-dentro { padding-top: 3rem; padding-bottom: 2.5rem; }
-  .pagina-cuerpo { padding-top: 2.5rem; padding-bottom: 4rem; }
+  .p-hero { gap: 3.5rem; }
 }

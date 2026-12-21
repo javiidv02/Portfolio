@@ -1,9 +1,7 @@
 /* ════ Monitor 2K / 4K: 2200 px o más (2560×1440, 3440 ultrapanorámico, 3840) ════
-   Escala tipográfica suave con contenedor de 72rem: no se estira a todo el ancho. */
+   Escala tipográfica suave con contenedor de 72rem: no se estira a todo el ancho;
+   los márgenes y paddings fluidos vienen de global.css (v15). */
 @media (min-width: 2200px) {
   html { font-size: clamp(113.75%, calc(.8188rem + .2317vw), 137.5%); }
-  .p-hero { gap: 4rem; padding-top: 3.75rem; padding-bottom: 3.75rem; }
-  .home-seccion { padding: 5rem 0; }
-  .banda-dentro { padding-top: 3.25rem; padding-bottom: 2.75rem; }
-  .pagina-cuerpo { padding-top: 2.5rem; padding-bottom: 4rem; }
+  .p-hero { gap: 4rem; }
 }

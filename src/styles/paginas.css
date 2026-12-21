@@ -1,0 +1,212 @@
+/* ════════════════════════════════════════════════════════════════════════
+   v17 · Páginas interiores en la línea de la portada (Perfil y Proyectos)
+
+   Cabecera de página con imagen de fondo degradada (sin barras, palitos ni
+   recuadros superpuestos). Cuerpo esquemático y encuadrado: fondo blanco,
+   filetes finos, títulos con un palito rectangular y cajas claras
+   puntiagudas para la información; nada de rectángulos con degradado.
+   ════════════════════════════════════════════════════════════════════════ */
+
+/* ── Cabecera de página (CabeceraPagina): imagen con degradado ─────────── */
+.banda:not(.tono-inicio) {
+  --cab-img: url("/img/cabecera-perfil.jpg");
+  --cab-acento: #1F3D6B;
+  --cab-sub: #2A3446;
+  background-color: #FFFFFF !important;
+  background-image:
+    linear-gradient(90deg, rgba(255, 255, 255, .92) 0%, rgba(255, 255, 255, .78) 34%, rgba(255, 255, 255, .34) 62%, rgba(255, 255, 255, .06) 100%),
+    var(--cab-img) !important;
+  background-repeat: no-repeat !important;
+  background-size: 100% 100%, cover !important;
+  background-position: center, center 42% !important;
+  border-bottom: 1px solid var(--linea) !important;
+  box-shadow: none !important;
+}
+.banda.tono-portfolio { --cab-img: url("/img/cabecera-proyectos.jpg"); --cab-acento: #9A3D15; }
+.banda.tono-perfil, .banda.tono-posts, .banda.tono-novedades { --cab-img: url("/img/cabecera-perfil.jpg"); --cab-acento: #1F3D6B; }
+.banda:not(.tono-inicio)::before,
+.banda:not(.tono-inicio)::after { content: none !important; display: none !important; }
+
+.banda:not(.tono-inicio) .banda-dentro {
+  padding-top: clamp(2.6rem, 4.8vw, 4.25rem) !important;
+  padding-bottom: clamp(2.6rem, 4.8vw, 4.25rem) !important;
+}
+.banda:not(.tono-inicio) h1 {
+  margin: 0 0 .65rem;
+  font-size: clamp(2.25rem, 4.6vw, 3.05rem);
+  line-height: 1.05;
+  letter-spacing: -.025em;
+  color: var(--tinta);
+}
+.banda:not(.tono-inicio) .h1-acento { color: var(--cab-acento); }
+.banda:not(.tono-inicio) .banda-dentro > p {
+  margin: 0 !important;
+  padding: 0 !important;
+  max-width: 42rem;
+  background: none !important;
+  border: 0 !important;
+  color: var(--cab-sub) !important;
+  font-size: 1.05rem;
+  line-height: 1.55;
+}
+@media (max-width: 760px) {
+  .banda:not(.tono-inicio) {
+    background-image:
+      linear-gradient(90deg, rgba(255, 255, 255, .92) 0%, rgba(255, 255, 255, .72) 52%, rgba(255, 255, 255, .22) 100%),
+      var(--cab-img) !important;
+    background-position: center, 60% 42% !important;
+  }
+  .banda:not(.tono-inicio) .banda-dentro {
+    padding-top: calc(clamp(2rem, 8vw, 2.75rem) + env(safe-area-inset-top)) !important;
+    padding-bottom: clamp(2rem, 8vw, 2.75rem) !important;
+  }
+  .banda:not(.tono-inicio) h1 { font-size: 2rem; margin-bottom: .5rem; }
+  .banda:not(.tono-inicio) .banda-dentro > p { font-size: .95rem; }
+}
+
+/* ── Perfil (/sobre-mi/): cuerpo esquemático y encuadrado ──────────────── */
+body.tono-perfil main { background: #FFFFFF; }
+
+/* Se elimina el esquema de puntos y línea discontinuada */
+.pagina-perfil::before,
+.pagina-perfil .bloque-sobre::before,
+.pagina-perfil .bloque-sobre::after,
+.pagina-perfil .seccion::before,
+.pagina-perfil .seccion::after { content: none !important; display: none !important; }
+.contenedor.pagina-perfil { padding-left: var(--pad-l); padding-right: var(--pad-r); }
+
+/* Títulos de sección: palito rectangular y tipografía, sin barras ni degradados */
+.pagina-perfil .bloque-cabecera {
+  display: block;
+  margin: 0 0 1rem;
+  padding: 0;
+}
+.pagina-perfil .bloque-cabecera::before,
+.pagina-perfil .bloque-cabecera::after { content: none !important; display: none !important; }
+.pagina-perfil .bloque-cabecera h2 {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  margin: 0;
+  font-size: 1.28rem;
+  color: var(--tinta);
+}
+.pagina-perfil .bloque-cabecera h2::before {
+  content: "";
+  flex: none;
+  width: 4px;
+  height: 1.05em;
+  border-radius: 0;
+  background: var(--acento);
+  box-shadow: none;
+}
+.pagina-perfil .bloque-cabecera h2 > span { display: inline; transform: none; }
+.pagina-perfil .bloque-cabecera .bloque-sub {
+  margin: .35rem 0 0;
+  color: var(--tenue);
+  font-size: .93rem;
+}
+
+/* Bloques y secciones */
+.pagina-perfil .bloque-sobre { padding: 0 0 clamp(1.8rem, 3vw, 2.4rem); }
+.pagina-perfil .seccion {
+  padding: clamp(1.8rem, 3vw, 2.4rem) 0;
+  border-top: 1px solid var(--linea);
+}
+.pagina-perfil .seccion:last-child { padding-bottom: clamp(2.2rem, 4vw, 3.2rem); }
+
+/* Índice de secciones: pestañas rectangulares */
+body.tono-perfil .indice { background: rgba(255, 255, 255, .95); }
+body.tono-perfil .indice a {
+  border: 1px solid transparent;
+  border-radius: 0;
+  color: var(--tenue);
+}
+body.tono-perfil .indice a:hover { color: var(--tinta); background: var(--fondo); }
+body.tono-perfil .indice a[aria-current="true"] {
+  color: #FFFFFF;
+  background: #1F3D6B;
+  border-color: #1F3D6B;
+}
+
+/* Cajas claras y puntiagudas, como Capacidades y Trayectoria en la portada */
+.pagina-perfil .sobre-intro .prosa,
+.pagina-perfil .sobre-lateral,
+.pagina-perfil .sobre-movil,
+.pagina-perfil .cronologia,
+.pagina-perfil .certs li,
+.pagina-perfil .certs-otras,
+.pagina-perfil .herramientas {
+  background: #FCFDFE;
+  border: 1px solid var(--linea);
+  border-radius: 0;
+}
+.pagina-perfil .sobre-intro .prosa { padding: 1.35rem 1.5rem; }
+.pagina-perfil .sobre-intro .prosa p { font-size: 1.02rem; line-height: 1.68; }
+.pagina-perfil .certs li { padding: 1.15rem 1.25rem; }
+.pagina-perfil .certs-otras { padding: 0 1.3rem; }
+.pagina-perfil .herramientas { padding: .3rem 1.3rem; }
+.pagina-perfil .herramienta { border-radius: 0; }
+
+@media (max-width: 760px) {
+  .pagina-perfil .bloque-cabecera { margin-bottom: .9rem; }
+  .pagina-perfil .bloque-cabecera h2 { font-size: 1.15rem; }
+  .pagina-perfil .bloque-cabecera .bloque-sub { font-size: .9rem; }
+  .pagina-perfil .sobre-intro .prosa { padding: 1.1rem 1.1rem; }
+  .pagina-perfil .sobre-intro .prosa p { font-size: .98rem; line-height: 1.6; }
+  .pagina-perfil .certs li { padding: 1rem 1.05rem; }
+  .pagina-perfil .herramientas { padding: .25rem 1.05rem; }
+}
+
+/* ── Proyectos (/portfolio/): tarjetas esquemáticas y encuadradas ──────── */
+body.tono-portfolio main { background: #FFFFFF; }
+
+.pagina-proyectos {
+  padding-top: clamp(1.5rem, 2.6vw, 2.25rem);
+  padding-bottom: clamp(2.5rem, 4.5vw, 4rem);
+}
+.pagina-proyectos .rejilla-tarjetas { gap: 1.25rem; }
+.pagina-proyectos .tarjeta {
+  background: #FCFDFE;
+  border: 1px solid var(--linea);
+  border-radius: 0;
+}
+.pagina-proyectos .tarjeta[data-visual] .tarjeta-visual { background: #F1F3F7; }
+.pagina-proyectos .tarjeta .etiquetas li { background: var(--superficie); }
+.pagina-proyectos .tarjeta:hover {
+  border-color: #C3CEDC;
+  box-shadow: 0 10px 24px -18px rgba(21, 32, 51, .28);
+}
+
+/* ── Fichas de proyecto (/portfolio/[id]/): cajas claras y acentos cálidos ── */
+.articulo-proyecto .pagina-cabecera {
+  background: #FCFDFE;
+  border: 1px solid var(--linea);
+  border-radius: 0;
+  padding: 1.4rem 1.5rem 1.3rem;
+}
+.articulo-proyecto .pagina-cabecera .etiquetas li { background: var(--superficie); }
+.articulo-proyecto .vp,
+.articulo-proyecto .proy-cuerpo,
+.articulo-proyecto .ficha-tecnica,
+.articulo-proyecto .proy-lateral .repo,
+.articulo-proyecto .fin-siguiente {
+  background: #FCFDFE;
+  border: 1px solid var(--linea);
+  border-radius: 0;
+}
+.articulo-proyecto .ficha-tecnica h2::before {
+  width: 4px;
+  height: 1.05em;
+  border-radius: 0;
+  background: #9A3D15;
+}
+.articulo-proyecto .prosa-proyecto h2::before { background: #9A3D15; border-radius: 0; }
+.articulo-proyecto .proy-lateral .repo .boton { background: #9A3D15; border-color: #9A3D15; }
+.articulo-proyecto .proy-lateral .repo .boton:hover,
+.articulo-proyecto .proy-lateral .repo .boton:focus-visible { background: #7E3010; border-color: #7E3010; }
+.articulo-proyecto .fin-siguiente { border-left: 3px solid #9A3D15; }
+.articulo-proyecto .fin-siguiente strong { color: #7E4526; }
+@media (max-width: 760px) {
+  .articulo-proyecto .pagina-cabecera { padding: 1.1rem 1.05rem 1.05rem; }
+}

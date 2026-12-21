@@ -1,10 +1,8 @@
 /* ════ Portátil y monitores pequeños: 1200–1679 px ════
    La base común (global.css, inicio.css, visuales.css) ya define aquí la
-   rejilla de escritorio con contenedor de 72rem; solo se ajusta el aire. */
+   rejilla de escritorio con contenedor de 72rem y los márgenes fluidos. */
 @media (min-width: 1200px) and (max-width: 1679px) {
   html { font-size: 100%; }
-  .home-seccion { padding: 4rem 0; }
-  .banda-dentro { padding-top: 2.75rem; padding-bottom: 2.25rem; }
   /* Perfil: introducción y lateral (algo más ancha para el resumen rápido) */
   .sobre-intro { grid-template-columns: minmax(0, 42rem) 20rem; gap: 2.5rem; }
 }

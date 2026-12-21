@@ -13,12 +13,14 @@ Web personal de **Javier Maciá** (Marketing Science · Measurement · Data Anal
 | Textos de «Perfil» (Sobre mí) | `sobreMi` en `src/data/perfil.ts` |
 | Un proyecto | `src/content/proyectos/*.md` (cabecera: `tipo`, `contexto`, `ficha`, `documento`/`repositorio`, `visual`) |
 | Una idea o artículo | `src/content/posts/*.md` (`borrador: false` para publicarlo; la sección «Ideas» aparece sola) |
-| CV y diplomas en PDF | `public/documentos/` |
+| Diplomas y certificados en PDF | `public/documentos/` |
 | Colores, tipografía y componentes globales | `src/styles/global.css` |
 | Portada (hero y secciones) | `src/pages/index.astro` y `src/styles/inicio.css` |
 | Gráficos de proyectos | `src/components/visuales/*.astro` y `src/styles/visuales.css` |
 | Ajustes por pantalla | `src/styles/pantallas/{movil,tablet,portatil,fullhd,qhd}.css` |
 | Diálogo de contacto «Escríbeme» | `src/components/ContactDialog.astro`, `src/scripts/contacto.ts`, `src/styles/contacto.css` |
+| Envío del formulario de contacto (backend) | `api/contacto.js` |
+| Clasificador antispam (Naive Bayes) | `api/contacto-modelo.js`, `scripts/entrenar-modelo.py` |
 
 ## Añadir un proyecto o un artículo
 
@@ -38,13 +40,24 @@ Los proyectos son académicos o personales: no los presentes como encargos de cl
 
 ## Contacto por correo
 
-Los enlaces «Email» (sección Contacto de la portada, pie y «Perfil») abren un diálogo nativo con formulario validado que prepara un `mailto:` o permite copiar el correo y el mensaje. No hay backend ni servicios externos. El correo se configura en `perfil.enlaces.email`. El resto de vías (LinkedIn, GitHub, CV) son enlaces normales.
+Los enlaces «Email» (sección Contacto de la portada, pie y «Perfil») abren un diálogo nativo con formulario validado (nombre, correo, asunto y mensaje). Al enviarlo, la web hace un `POST` a `/api/contacto`, una función serverless de Vercel (`api/contacto.js`) que manda el correo con [Resend](https://resend.com) y responde al visitante sin salir de la página. Tu dirección no aparece en el HTML ni en el JavaScript: el destino vive en la variable de entorno `CONTACTO_PARA`. El resto de vías (LinkedIn, GitHub) son enlaces normales.
+
+Para que el envío funcione en Vercel hay que configurar estas variables de entorno en el panel del proyecto (Settings → Environment Variables), nunca en el repositorio:
+
+| Variable | Obligatoria | Valor |
+| --- | --- | --- |
+| `RESEND_API_KEY` | Sí | Clave de API de tu cuenta de Resend |
+| `CONTACTO_PARA` | Sí | Dirección que recibe los mensajes |
+| `CONTACTO_REMITENTE` | No | Remitente verificado, p. ej. `Portfolio <contacto@tudominio.com>`; por defecto `Portfolio <onboarding@resend.dev>`, que solo entrega a la dirección de la cuenta de Resend |
+
+Privacidad y seguridad: el mensaje no se guarda en ninguna base de datos ni se escribe en logs; el formulario incluye un campo trampa y un tiempo mínimo de espera contra bots, y la función aplica validación, límite de tamaño, comprobación de mismo origen, un filtro antispam propio (modelo Naive Bayes entrenado con `scripts/entrenar-modelo.py` más heurísticas de sinsentido, que rechaza el spam evidente y marca el dudoso) y límites de envío: 3 mensajes por correo electrónico y día (y 10 por IP cada 10 minutos como red de seguridad). El clasificador se ejecuta en la propia función: el mensaje no se envía a ningún servicio de IA externo. Si el envío falla, el visitante ve un aviso honesto y puede reintentarlo.
 
 ## Probar en local
 
 ```powershell
 npm install
-npm run dev -- --host 127.0.0.1
+npm run dev -- --host 127.0.0.1   # web + /api/contacto en http://localhost:4321
+npm test                          # pruebas de la función de contacto
 ```
 
-Se abre en `http://localhost:4321/`. Para comprobar la build: `npm run build`.
+Se abre en `http://localhost:4321/`: `npm run dev` sirve también `/api/contacto` con la misma función de Vercel. Para comprobar la build: `npm run build`. Para un envío real en local, define `RESEND_API_KEY` y `CONTACTO_PARA` en el entorno antes de arrancar (o usa `npx vercel dev --listen 4321`); sin ellas el formulario avisa de que el envío no está disponible. El despliegue en Vercel se hace al subir a `main` con las variables configuradas en el panel.

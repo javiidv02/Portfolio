@@ -9,6 +9,8 @@ import "../styles/pantallas/tablet.css";
 import "../styles/pantallas/portatil.css";
 import "../styles/pantallas/fullhd.css";
 import "../styles/pantallas/qhd.css";
+/* Línea de diseño de la portada aplicada a las páginas interiores (Perfil y Proyectos) */
+import "../styles/paginas.css";
 import { ClientRouter } from "astro:transitions";
 import Icono from "../components/Icono.astro";
 import ContactDialog from "../components/ContactDialog.astro";
@@ -102,7 +104,6 @@ const jsonLd = {
               <Icono nombre="compartir" /><span>Compartir</span>
             </button>
           )}
-          <a class="cabecera-cv" href={perfil.enlaces.cv} download="CV Javier Maciá.pdf">CV</a>
         </div>
       </div>
     </header>
@@ -138,12 +139,11 @@ const jsonLd = {
       {nav.map((n) => (
         <a href={n.href} aria-current={activo(n.href) ? "page" : undefined}><Icono nombre={n.icono} /><span>{n.corto}</span></a>
       ))}
-      <a href={perfil.enlaces.cv} download="CV Javier Maciá.pdf"><Icono nombre="cv" /><span>CV</span></a>
     </nav>
 
     <div class="aviso" role="status" aria-live="polite"></div>
 
-    {perfil.enlaces.email && <ContactDialog email={perfil.enlaces.email} />}
+    {perfil.enlaces.email && <ContactDialog />}
 
     <script>
       // Barra de carga fina mientras se cambia de página

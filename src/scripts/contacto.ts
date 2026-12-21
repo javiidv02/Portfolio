@@ -1,4 +1,5 @@
-// Lógica del diálogo de contacto. Los listeners se registran una sola vez en `document`,
+// Lógica del diálogo de contacto: validación en cliente, envío a /api/contacto
+// y estados accesibles. Los listeners se registran una sola vez en `document`,
 // por lo que siguen funcionando después de las navegaciones SPA de Astro (ClientRouter).
 
 const CAMPOS = ["nombre", "correo", "asunto", "mensaje"] as const;
@@ -13,10 +14,20 @@ interface DatosContacto {
   mensaje: string;
 }
 
+interface RespuestaContacto {
+  ok?: boolean;
+  error?: string;
+  campos?: Partial<Record<Campo, string>>;
+}
+
 const RE_CORREO = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const MAX = { nombre: 80, correo: 254, asunto: 120, mensaje: 3000 } as const;
+const LIMITE_TIEMPO_MS = 15000;
+const TEXTO_BOTON = "Enviar mensaje";
 
 // Disparador que abrió el diálogo, para devolverle el foco al cerrarse.
 let disparador: HTMLElement | null = null;
+let enviando = false;
 
 function esCampo(valor: string | null): valor is Campo {
   return valor === "nombre" || valor === "correo" || valor === "asunto" || valor === "mensaje";
@@ -50,15 +61,20 @@ function mensajeError(campo: Campo, valor: string): string {
   switch (campo) {
     case "nombre":
       if (valor.length === 0) return "Escribe tu nombre.";
-      return valor.length < 2 ? "El nombre debe tener al menos 2 caracteres." : "";
+      if (valor.length < 2) return "El nombre debe tener al menos 2 caracteres.";
+      if (valor.length > MAX.nombre) return "El nombre no puede superar los 80 caracteres.";
+      return "";
     case "correo":
       if (valor.length === 0) return "Escribe tu correo electrónico.";
-      return RE_CORREO.test(valor) ? "" : "Escribe un correo electrónico válido.";
+      return valor.length <= MAX.correo && RE_CORREO.test(valor) ? "" : "Escribe un correo electrónico válido.";
     case "asunto":
-      return valor.length === 0 ? "Escribe un asunto." : "";
+      if (valor.length === 0) return "Escribe un asunto.";
+      return valor.length > MAX.asunto ? "El asunto no puede superar los 120 caracteres." : "";
     case "mensaje":
       if (valor.length === 0) return "Escribe un mensaje.";
-      return valor.length < 10 ? "El mensaje debe tener al menos 10 caracteres." : "";
+      if (valor.length < 10) return "El mensaje debe tener al menos 10 caracteres.";
+      if (valor.length > MAX.mensaje) return "El mensaje no puede superar los 3000 caracteres.";
+      return "";
     default:
       return "";
   }
@@ -113,15 +129,6 @@ function enfocarNombre(dialogo: HTMLDialogElement): void {
   dialogo.querySelector<HTMLInputElement>("#contacto-nombre")?.focus();
 }
 
-function construirMailto(email: string, datos: DatosContacto): string {
-  const cuerpo = `${datos.mensaje}\n\n— ${datos.nombre}\n${datos.correo}`;
-  return `mailto:${email}?subject=${encodeURIComponent(datos.asunto)}&body=${encodeURIComponent(cuerpo)}`;
-}
-
-function construirTextoMensaje(email: string, datos: DatosContacto): string {
-  return `Para: ${email}\nAsunto: ${datos.asunto}\n\n${datos.mensaje}\n\n${datos.nombre} (${datos.correo})`;
-}
-
 function devolverFocoAlDisparador(): void {
   const volver = disparador;
   disparador = null;
@@ -147,81 +154,90 @@ function clicFueraDelDialogo(dialogo: HTMLDialogElement, evento: MouseEvent): bo
   );
 }
 
-function copiarConTextarea(texto: string, contenedor: HTMLElement): boolean {
-  const area = document.createElement("textarea");
-  const focoPrevio = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+async function enviarFormulario(
+  formulario: HTMLFormElement,
+  dialogo: HTMLDialogElement | null,
+  estado: HTMLElement | null,
+  datos: DatosContacto,
+): Promise<void> {
+  if (enviando) return;
+  enviando = true;
+
+  const boton = formulario.querySelector<HTMLButtonElement>("[data-contacto-enviar]");
+  const inicio = Number(formulario.dataset.inicio || 0);
+  const cuerpo = JSON.stringify({
+    ...datos,
+    website: formulario.querySelector<HTMLInputElement>('[name="website"]')?.value ?? "",
+    _espera: Math.max(0, Date.now() - inicio),
+  });
+
+  if (boton) {
+    boton.disabled = true;
+    boton.setAttribute("aria-busy", "true");
+    boton.textContent = "Enviando…";
+  }
+  formulario.setAttribute("aria-busy", "true");
+
+  const control = new AbortController();
+  const temporizador = window.setTimeout(() => control.abort(), LIMITE_TIEMPO_MS);
+
   try {
-    area.value = texto;
-    area.setAttribute("readonly", "");
-    area.setAttribute("aria-hidden", "true");
-    area.style.cssText = "position:fixed;top:0;left:-9999px;width:1px;height:1px;opacity:0;pointer-events:none;";
-    // Se añade dentro del diálogo para que el respaldo funcione con el diálogo modal abierto.
-    contenedor.appendChild(area);
-    area.focus({ preventScroll: true });
-    area.select();
-    area.setSelectionRange(0, area.value.length);
-    return typeof document.execCommand === "function" && document.execCommand("copy");
-  } catch {
-    return false;
-  } finally {
-    area.remove();
-    if (focoPrevio?.isConnected) focoPrevio.focus({ preventScroll: true });
-  }
-}
+    const respuesta = await fetch("/api/contacto", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: cuerpo,
+      credentials: "same-origin",
+      signal: control.signal,
+    });
 
-async function copiarTexto(texto: string, contenedor: HTMLElement): Promise<boolean> {
-  if (navigator.clipboard?.writeText) {
+    let resultado: RespuestaContacto | null = null;
     try {
-      await navigator.clipboard.writeText(texto);
-      return true;
+      resultado = (await respuesta.json()) as RespuestaContacto;
     } catch {
-      // Sin permiso o sin contexto seguro: se intenta el respaldo con textarea.
+      resultado = null;
     }
-  }
-  return copiarConTextarea(texto, contenedor);
-}
 
-async function copiarCorreoElectronico(boton: Element): Promise<void> {
-  const dialogo = boton.closest<HTMLDialogElement>("[data-contacto-dialog]");
-  if (!dialogo) return;
-  const estado = estadoEn(dialogo);
-  const email = (dialogo.dataset.email ?? "").trim();
+    if (respuesta.ok && resultado?.ok) {
+      formulario.reset();
+      formulario.dataset.inicio = String(Date.now());
+      anunciar(estado, "Mensaje enviado. Te responderé lo antes posible.", "ok");
+      return;
+    }
 
-  if (!email) {
-    anunciar(estado, "No hay un correo de contacto disponible para copiar.", "error");
-    return;
-  }
+    if (resultado?.campos) {
+      let primero: ControlCampo | null = null;
+      for (const campo of CAMPOS) {
+        const mensaje = resultado.campos[campo];
+        if (typeof mensaje === "string" && mensaje) {
+          mostrarError(formulario, campo, mensaje);
+          if (!primero) primero = controlDe(formulario, campo);
+        }
+      }
+      primero?.focus();
+    }
 
-  const copiado = await copiarTexto(email, dialogo);
-  if (copiado) {
-    anunciar(estado, "Correo copiado al portapapeles.", "ok");
-  } else {
-    anunciar(estado, "No se pudo copiar el correo. Selecciona la dirección y cópiala manualmente.", "error");
-  }
-}
-
-async function copiarMensajeContacto(boton: Element): Promise<void> {
-  const dialogo = boton.closest<HTMLDialogElement>("[data-contacto-dialog]");
-  if (!dialogo) return;
-  const formulario = dialogo.querySelector<HTMLFormElement>("[data-contacto-form]");
-  if (!formulario) return;
-  const estado = estadoEn(dialogo);
-  limpiarEstado(estado);
-
-  const datos = validarFormulario(formulario);
-  if (!datos) return;
-
-  const email = (dialogo.dataset.email ?? "").trim();
-  if (!email) {
-    anunciar(estado, "No hay un correo de contacto disponible. No se pudo preparar el mensaje.", "error");
-    return;
-  }
-
-  const copiado = await copiarTexto(construirTextoMensaje(email, datos), dialogo);
-  if (copiado) {
-    anunciar(estado, `Mensaje copiado al portapapeles. Pégalo en tu aplicación de correo y envíalo a ${email}.`, "ok");
-  } else {
-    anunciar(estado, "No se pudo copiar el mensaje. Inténtalo de nuevo o cópialo manualmente.", "error");
+    anunciar(
+      estado,
+      typeof resultado?.error === "string" && resultado.error
+        ? resultado.error
+        : "No se pudo enviar el mensaje. Inténtalo de nuevo dentro de unos minutos.",
+      "error",
+    );
+  } catch {
+    anunciar(
+      estado,
+      "No se pudo enviar el mensaje. Comprueba tu conexión e inténtalo de nuevo.",
+      "error",
+    );
+  } finally {
+    window.clearTimeout(temporizador);
+    enviando = false;
+    formulario.removeAttribute("aria-busy");
+    if (boton) {
+      boton.disabled = false;
+      boton.removeAttribute("aria-busy");
+      boton.textContent = TEXTO_BOTON;
+    }
   }
 }
 
@@ -235,19 +251,14 @@ function manejarEnvio(evento: Event): void {
 
   const dialogo = formulario.closest<HTMLDialogElement>("[data-contacto-dialog]");
   const estado = estadoEn(dialogo ?? formulario);
+  if (enviando) return;
   limpiarEstado(estado);
 
+  if (!formulario.dataset.inicio) formulario.dataset.inicio = String(Date.now());
   const datos = validarFormulario(formulario);
   if (!datos) return;
 
-  const email = (dialogo?.dataset.email ?? "").trim();
-  if (!dialogo || !email) {
-    anunciar(estado, "No hay un correo de contacto disponible. Copia el mensaje y envíalo manualmente.", "error");
-    return;
-  }
-
-  anunciar(estado, "Correo preparado para abrir en tu aplicación de correo o copiar manualmente.", "ok");
-  window.location.href = construirMailto(email, datos);
+  void enviarFormulario(formulario, dialogo, estado, datos);
 }
 
 function manejarEntrada(evento: Event): void {
@@ -260,7 +271,7 @@ function manejarEntrada(evento: Event): void {
   limpiarError(formulario, campo);
 }
 
-async function manejarClick(evento: MouseEvent): Promise<void> {
+function manejarClick(evento: MouseEvent): void {
   const objetivo = evento.target;
   if (!(objetivo instanceof Element)) return;
 
@@ -286,6 +297,9 @@ async function manejarClick(evento: MouseEvent): Promise<void> {
 
     if (!dialogo.open) {
       disparador = nuevoDisparador;
+      const formulario = dialogo.querySelector<HTMLFormElement>("[data-contacto-form]");
+      if (formulario) formulario.dataset.inicio = String(Date.now());
+      limpiarEstado(estadoEn(dialogo));
       try {
         dialogo.showModal();
       } catch {
@@ -294,18 +308,6 @@ async function manejarClick(evento: MouseEvent): Promise<void> {
       }
     }
     enfocarNombre(dialogo);
-    return;
-  }
-
-  const botonCopiarCorreo = objetivo.closest<HTMLElement>("[data-contacto-copiar-correo]");
-  if (botonCopiarCorreo) {
-    await copiarCorreoElectronico(botonCopiarCorreo);
-    return;
-  }
-
-  const botonCopiarMensaje = objetivo.closest<HTMLElement>("[data-contacto-copiar-mensaje]");
-  if (botonCopiarMensaje) {
-    await copiarMensajeContacto(botonCopiarMensaje);
   }
 }
 
@@ -320,9 +322,7 @@ export function initContacto(): void {
   if ((window as any).__contactoInit) return;
   (window as any).__contactoInit = true;
 
-  document.addEventListener("click", (evento) => {
-    void manejarClick(evento);
-  });
+  document.addEventListener("click", manejarClick);
   document.addEventListener("submit", manejarEnvio, true);
   document.addEventListener("input", manejarEntrada);
   // El evento `close` no burbujea: se escucha en fase de captura.
