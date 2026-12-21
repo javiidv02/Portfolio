@@ -80,6 +80,8 @@ export const experiencia = [
     fechas: "Nov 2025 – actualidad",
     descripcion:
       "Mido el efecto real de las campañas con Causal Impact, modelos de atribución con regresión y geo-experimentos con GeoLift (potencia y efecto mínimo detectable). Presento a clientes los resultados, sus límites y recomendaciones.",
+    documento: "",
+    documentoTexto: "",
   },
   {
     puesto: "Sales Support Analyst",
@@ -88,6 +90,8 @@ export const experiencia = [
     logo: "/img/logos/eps.png",
     fechas: "Dic 2024 – May 2025 (6 meses)",
     descripcion: "Automaticé y depuré datos para KPIs, informes y dashboards de seguimiento; elaboré modelos de previsión y análisis de colas para estudiar demanda, capacidad y tiempos de respuesta.",
+    documento: "/documentos/carta-recomendacion-euro-pool-system.pdf",
+    documentoTexto: "Ver carta de recomendación (PDF)",
   },
   {
     puesto: "Analista de datos",
@@ -96,6 +100,8 @@ export const experiencia = [
     logo: "/img/logos/umh.png",
     fechas: "Abr 2024 – Nov 2024 (8 meses)",
     descripcion: "Depuré y analicé estadísticamente datos de inserción laboral para un estudio nacional del mercado laboral.",
+    documento: "",
+    documentoTexto: "",
   },
   {
     puesto: "Analista de datos",
@@ -104,6 +110,8 @@ export const experiencia = [
     logo: "/img/logos/greene.png",
     fechas: "Jun 2023 – Feb 2024 (9 meses)",
     descripcion: "Construí dashboards en Power BI y desarrollé algoritmos en Python para visualizar indicadores y analizar relaciones entre variables.",
+    documento: "",
+    documentoTexto: "",
   },
 ];
 

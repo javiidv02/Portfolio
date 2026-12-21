@@ -70,6 +70,11 @@ const certsOtras = certificaciones.filter((c) => !c.credencial && !c.documento);
             <p class="cron-lugar">{e.empresa}</p>
             {e.detalle && <p class="cron-detalle">{e.detalle}</p>}
             {e.descripcion && <p>{e.descripcion}</p>}
+            {e.documento && (
+              <p class="cron-doc-fila">
+                <a class="cron-doc" href={e.documento} target="_blank" rel="noopener">{e.documentoTexto || "Ver documento (PDF)"}</a>
+              </p>
+            )}
             </div>
           </div>
         </li>
@@ -147,16 +152,88 @@ const certsOtras = certificaciones.filter((c) => !c.credencial && !c.documento);
   </section>
   </div>
   <script>
+    let controladorIndice: AbortController | null = null;
+
     document.addEventListener("astro:page-load", () => {
-      const enlaces = document.querySelectorAll<HTMLAnchorElement>(".indice a");
-      if (!enlaces.length) return;
-      const marcar = (id: string) =>
-        enlaces.forEach((a) => a.setAttribute("aria-current", String(a.hash === "#" + id)));
-      const obs = new IntersectionObserver(
-        (entradas) => entradas.forEach((e) => e.isIntersecting && marcar(e.target.id)),
-        { rootMargin: "-40% 0px -55% 0px" }
+      controladorIndice?.abort();
+      controladorIndice = null;
+
+      const enlaces = Array.from(document.querySelectorAll<HTMLAnchorElement>(".indice a"));
+      const secciones = Array.from(document.querySelectorAll<HTMLElement>("section.seccion[id]"));
+      if (!enlaces.length || !secciones.length) return;
+
+      const controlador = new AbortController();
+      controladorIndice = controlador;
+      const { signal } = controlador;
+      let pendiente = false;
+      let objetivoClic: string | null = null;
+      let temporizadorClic: number | undefined;
+
+      const marcar = (id: string | null) => {
+        enlaces.forEach((a) => {
+          if (a.hash === "#" + id) a.setAttribute("aria-current", "true");
+          else a.removeAttribute("aria-current");
+        });
+      };
+
+      const actualizar = () => {
+        pendiente = false;
+        const doc = document.documentElement;
+        // Al final de la página: si se acaba de pulsar un enlace cuya sección sigue
+        // visible (pantallas muy altas donde el ancla no llega a subir del todo), se
+        // respeta ese enlace; si no, la última sección es la activa.
+        if (window.innerHeight + window.scrollY >= doc.scrollHeight - 2) {
+          const fijada = objetivoClic ? secciones.find((s) => s.id === objetivoClic) : null;
+          if (fijada) {
+            const caja = fijada.getBoundingClientRect();
+            if (caja.top >= 0 && caja.bottom <= window.innerHeight + 1) {
+              marcar(fijada.id);
+              return;
+            }
+          }
+          marcar(secciones[secciones.length - 1].id);
+          return;
+        }
+        // Línea de lectura justo por debajo del desplazamiento que deja el ancla (scroll-margin-top):
+        // así una sección corta (Formación, Herramientas) sigue activa aunque no llegue al centro.
+        const margen = parseFloat(getComputedStyle(secciones[0]).scrollMarginTop) || 120;
+        const linea = margen + 24;
+        let activa: HTMLElement | null = null;
+        for (const seccion of secciones) {
+          if (seccion.getBoundingClientRect().top <= linea) activa = seccion;
+          else break;
+        }
+        marcar(activa ? activa.id : null);
+      };
+
+      const programar = () => {
+        if (pendiente) return;
+        pendiente = true;
+        requestAnimationFrame(actualizar);
+      };
+
+      window.addEventListener("scroll", programar, { passive: true, signal });
+      window.addEventListener("resize", programar, { signal });
+      window.addEventListener("hashchange", programar, { signal });
+      enlaces.forEach((a) =>
+        a.addEventListener(
+          "click",
+          () => {
+            const destino = document.getElementById(a.hash.slice(1));
+            if (!destino) return;
+            objetivoClic = destino.id;
+            marcar(destino.id);
+            window.clearTimeout(temporizadorClic);
+            temporizadorClic = window.setTimeout(() => {
+              objetivoClic = null;
+            }, 900);
+          },
+          { signal },
+        ),
       );
-      document.querySelectorAll("section.seccion[id]").forEach((s) => obs.observe(s));
+
+      actualizar();
+      requestAnimationFrame(programar);
     });
   </script>
 </Base>

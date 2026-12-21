@@ -1,29 +1,26 @@
 /* ════════════════════════════════════════════════════════════════════════
-   v17 · Páginas interiores en la línea de la portada (Perfil y Proyectos)
+   v18 · Páginas interiores en la línea de la portada (Perfil y Proyectos)
 
-   Cabecera de página con imagen de fondo degradada (sin barras, palitos ni
-   recuadros superpuestos). Cuerpo esquemático y encuadrado: fondo blanco,
-   filetes finos, títulos con un palito rectangular y cajas claras
-   puntiagudas para la información; nada de rectángulos con degradado.
+   Paleta corporativa única (azul #1F3D6B + azul de interacción #2F6BB0 +
+   neutros y gris claro #F6F7F9), simétrica en todas las páginas:
+   - Cabecera de página: misma imagen de fondo con degradado que el hero
+     (public/img/hero-fondo.jpg) con velo blanco degradado a la izquierda.
+   - Cuerpo esquemático y encuadrado: fondo blanco, filetes finos, títulos
+     con palito rectangular azul y cajas gris claro puntiagudas.
    ════════════════════════════════════════════════════════════════════════ */
 
 /* ── Cabecera de página (CabeceraPagina): imagen con degradado ─────────── */
 .banda:not(.tono-inicio) {
-  --cab-img: url("/img/cabecera-perfil.jpg");
-  --cab-acento: #1F3D6B;
-  --cab-sub: #2A3446;
   background-color: #FFFFFF !important;
   background-image:
-    linear-gradient(90deg, rgba(255, 255, 255, .92) 0%, rgba(255, 255, 255, .78) 34%, rgba(255, 255, 255, .34) 62%, rgba(255, 255, 255, .06) 100%),
-    var(--cab-img) !important;
+    linear-gradient(90deg, rgba(255, 255, 255, .82) 0%, rgba(255, 255, 255, .58) 40%, rgba(255, 255, 255, .12) 68%, rgba(255, 255, 255, 0) 100%),
+    url("/img/hero-fondo.jpg") !important;
   background-repeat: no-repeat !important;
   background-size: 100% 100%, cover !important;
-  background-position: center, center 42% !important;
+  background-position: center, center center !important;
   border-bottom: 1px solid var(--linea) !important;
   box-shadow: none !important;
 }
-.banda.tono-portfolio { --cab-img: url("/img/cabecera-proyectos.jpg"); --cab-acento: #9A3D15; }
-.banda.tono-perfil, .banda.tono-posts, .banda.tono-novedades { --cab-img: url("/img/cabecera-perfil.jpg"); --cab-acento: #1F3D6B; }
 .banda:not(.tono-inicio)::before,
 .banda:not(.tono-inicio)::after { content: none !important; display: none !important; }
 
@@ -38,24 +35,18 @@
   letter-spacing: -.025em;
   color: var(--tinta);
 }
-.banda:not(.tono-inicio) .h1-acento { color: var(--cab-acento); }
+.banda:not(.tono-inicio) .h1-acento { color: #1F3D6B; }
 .banda:not(.tono-inicio) .banda-dentro > p {
   margin: 0 !important;
   padding: 0 !important;
   max-width: 42rem;
   background: none !important;
   border: 0 !important;
-  color: var(--cab-sub) !important;
+  color: #2A3446 !important;
   font-size: 1.05rem;
   line-height: 1.55;
 }
 @media (max-width: 760px) {
-  .banda:not(.tono-inicio) {
-    background-image:
-      linear-gradient(90deg, rgba(255, 255, 255, .92) 0%, rgba(255, 255, 255, .72) 52%, rgba(255, 255, 255, .22) 100%),
-      var(--cab-img) !important;
-    background-position: center, 60% 42% !important;
-  }
   .banda:not(.tono-inicio) .banda-dentro {
     padding-top: calc(clamp(2rem, 8vw, 2.75rem) + env(safe-area-inset-top)) !important;
     padding-bottom: clamp(2rem, 8vw, 2.75rem) !important;
@@ -75,7 +66,7 @@ body.tono-perfil main { background: #FFFFFF; }
 .pagina-perfil .seccion::after { content: none !important; display: none !important; }
 .contenedor.pagina-perfil { padding-left: var(--pad-l); padding-right: var(--pad-r); }
 
-/* Títulos de sección: palito rectangular y tipografía, sin barras ni degradados */
+/* Títulos de sección: palito rectangular azul y tipografía, sin barras ni degradados */
 .pagina-perfil .bloque-cabecera {
   display: block;
   margin: 0 0 1rem;
@@ -97,7 +88,7 @@ body.tono-perfil main { background: #FFFFFF; }
   width: 4px;
   height: 1.05em;
   border-radius: 0;
-  background: var(--acento);
+  background: #1F3D6B;
   box-shadow: none;
 }
 .pagina-perfil .bloque-cabecera h2 > span { display: inline; transform: none; }
@@ -129,7 +120,7 @@ body.tono-perfil .indice a[aria-current="true"] {
   border-color: #1F3D6B;
 }
 
-/* Cajas claras y puntiagudas, como Capacidades y Trayectoria en la portada */
+/* Cajas gris claro puntiagudas, iguales en todo el sitio */
 .pagina-perfil .sobre-intro .prosa,
 .pagina-perfil .sobre-lateral,
 .pagina-perfil .sobre-movil,
@@ -137,7 +128,7 @@ body.tono-perfil .indice a[aria-current="true"] {
 .pagina-perfil .certs li,
 .pagina-perfil .certs-otras,
 .pagina-perfil .herramientas {
-  background: #FCFDFE;
+  background: var(--fondo);
   border: 1px solid var(--linea);
   border-radius: 0;
 }
@@ -147,6 +138,28 @@ body.tono-perfil .indice a[aria-current="true"] {
 .pagina-perfil .certs-otras { padding: 0 1.3rem; }
 .pagina-perfil .herramientas { padding: .3rem 1.3rem; }
 .pagina-perfil .herramienta { border-radius: 0; }
+.pagina-perfil .herramienta.sin-enlace { background: var(--superficie); }
+
+/* Botón de documento adjunto en una experiencia (p. ej. carta de recomendación) */
+.pagina-perfil .cron-doc-fila { margin: .65rem 0 0; }
+.pagina-perfil .cron-doc {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  padding: .42rem .8rem;
+  border: 1px solid var(--borde-campo);
+  border-radius: 0;
+  background: var(--superficie);
+  color: #1F3D6B;
+  font: 500 .85rem/1.25 var(--sans);
+  text-decoration: none;
+  transition: background-color .15s, border-color .15s, color .15s;
+}
+.pagina-perfil .cron-doc:hover,
+.pagina-perfil .cron-doc:focus-visible {
+  border-color: #1F3D6B;
+  background: #EAF0F7;
+}
 
 @media (max-width: 760px) {
   .pagina-perfil .bloque-cabecera { margin-bottom: .9rem; }
@@ -158,7 +171,7 @@ body.tono-perfil .indice a[aria-current="true"] {
   .pagina-perfil .herramientas { padding: .25rem 1.05rem; }
 }
 
-/* ── Proyectos (/portfolio/): tarjetas esquemáticas y encuadradas ──────── */
+/* ── Proyectos (/portfolio/): tarjetas gris claro puntiagudas ──────────── */
 body.tono-portfolio main { background: #FFFFFF; }
 
 .pagina-proyectos {
@@ -166,32 +179,30 @@ body.tono-portfolio main { background: #FFFFFF; }
   padding-bottom: clamp(2.5rem, 4.5vw, 4rem);
 }
 .pagina-proyectos .rejilla-tarjetas { gap: 1.25rem; }
-.pagina-proyectos .tarjeta {
-  background: #FCFDFE;
+.pagina-proyectos .tarjeta,
+.articulo-proyecto .pagina-cabecera {
+  background: var(--fondo);
   border: 1px solid var(--linea);
   border-radius: 0;
 }
-.pagina-proyectos .tarjeta[data-visual] .tarjeta-visual { background: #F1F3F7; }
-.pagina-proyectos .tarjeta .etiquetas li { background: var(--superficie); }
+.pagina-proyectos .tarjeta[data-visual] .tarjeta-visual { background: #EAF0F7; border-bottom-color: var(--linea); }
+.pagina-proyectos .tarjeta .etiquetas li,
+.articulo-proyecto .pagina-cabecera .etiquetas li { background: var(--superficie); }
+.pagina-proyectos .tarjeta-tipo,
+.articulo-proyecto .tarjeta-tipo { color: #1F3D6B; background: #DCE8F6; }
 .pagina-proyectos .tarjeta:hover {
   border-color: #C3CEDC;
   box-shadow: 0 10px 24px -18px rgba(21, 32, 51, .28);
 }
 
-/* ── Fichas de proyecto (/portfolio/[id]/): cajas claras y acentos cálidos ── */
-.articulo-proyecto .pagina-cabecera {
-  background: #FCFDFE;
-  border: 1px solid var(--linea);
-  border-radius: 0;
-  padding: 1.4rem 1.5rem 1.3rem;
-}
-.articulo-proyecto .pagina-cabecera .etiquetas li { background: var(--superficie); }
+/* ── Fichas de proyecto (/portfolio/[id]/): cajas gris claro y acentos azul corporativo ── */
+.articulo-proyecto .pagina-cabecera { padding: 1.4rem 1.5rem 1.3rem; }
 .articulo-proyecto .vp,
 .articulo-proyecto .proy-cuerpo,
 .articulo-proyecto .ficha-tecnica,
 .articulo-proyecto .proy-lateral .repo,
 .articulo-proyecto .fin-siguiente {
-  background: #FCFDFE;
+  background: var(--fondo);
   border: 1px solid var(--linea);
   border-radius: 0;
 }
@@ -199,14 +210,14 @@ body.tono-portfolio main { background: #FFFFFF; }
   width: 4px;
   height: 1.05em;
   border-radius: 0;
-  background: #9A3D15;
+  background: #1F3D6B;
 }
-.articulo-proyecto .prosa-proyecto h2::before { background: #9A3D15; border-radius: 0; }
-.articulo-proyecto .proy-lateral .repo .boton { background: #9A3D15; border-color: #9A3D15; }
+.articulo-proyecto .prosa-proyecto h2::before { background: #1F3D6B; border-radius: 0; }
+.articulo-proyecto .proy-lateral .repo .boton { background: #1F3D6B; border-color: #1F3D6B; }
 .articulo-proyecto .proy-lateral .repo .boton:hover,
-.articulo-proyecto .proy-lateral .repo .boton:focus-visible { background: #7E3010; border-color: #7E3010; }
-.articulo-proyecto .fin-siguiente { border-left: 3px solid #9A3D15; }
-.articulo-proyecto .fin-siguiente strong { color: #7E4526; }
+.articulo-proyecto .proy-lateral .repo .boton:focus-visible { background: #172F55; border-color: #172F55; }
+.articulo-proyecto .fin-siguiente { border-left: 3px solid #1F3D6B; }
+.articulo-proyecto .fin-siguiente strong { color: #1F3D6B; }
 @media (max-width: 760px) {
   .articulo-proyecto .pagina-cabecera { padding: 1.1rem 1.05rem 1.05rem; }
 }
