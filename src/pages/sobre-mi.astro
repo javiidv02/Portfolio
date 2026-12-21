@@ -20,7 +20,7 @@ const certsOtras = certificaciones.filter((c) => !c.credencial && !c.documento);
   <div class="sobre-movil" aria-label="Contacto">
     <div class="sobre-movil-id">
       {perfil.foto && <img src={perfil.foto} alt={`Retrato de ${perfil.nombre}`} width="56" height="56" />}
-      <div><p class="sobre-nombre">{perfil.nombre}</p><p class="sobre-rol">{perfil.rol} en t2ó · {perfil.ubicacion}</p></div>
+      <div><p class="sobre-nombre">{perfil.nombre}</p><p class="sobre-rol">{perfil.rol} en t2ó, {perfil.ubicacion}</p></div>
     </div>
     <div class="sobre-movil-enlaces">
       {perfil.enlaces.email && <button type="button" class="enlace-boton" data-contacto>Email</button>}
@@ -110,14 +110,14 @@ const certsOtras = certificaciones.filter((c) => !c.credencial && !c.documento);
     </ul>
     {certsOtras.length > 0 && (
       <ul class="certs-otras">
-        {certsOtras.map((c) => <li><strong>{c.nombre}</strong><span>{c.emisor}{c.fechas && ` · ${c.fechas}`}</span></li>)}
+        {certsOtras.map((c) => <li><strong>{c.nombre}</strong><span>{c.emisor}{c.fechas && `, ${c.fechas}`}</span></li>)}
       </ul>
     )}
   </section>
 
   <section class="seccion" id="herramientas" aria-labelledby="t-herr">
     <h2 id="t-herr">Herramientas y métodos</h2>
-    <p class="seccion-nota">Cada método o herramienta enlaza a documentación de referencia por si quieres profundizar.</p>
+    <p class="seccion-nota">Cada método o herramienta enlaza a documentación de referencia para ampliar información.</p>
     <dl class="herramientas">
       {herramientas.map((h) => (
         <div>

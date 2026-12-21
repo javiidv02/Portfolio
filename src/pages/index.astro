@@ -37,20 +37,17 @@ const certsOtras = certificaciones.filter((c) => !c.credencial && !c.documento);
   <section class="home-seccion home-caps" aria-labelledby="t-caps">
     <div class="contenedor">
       <div class="bloque-cabecera">
-        <div class="home-cab">
-          <span class="home-num" aria-hidden="true"></span>
-          <div>
-            <h2 id="t-caps">Capacidades</h2>
-            <p class="bloque-sub">Áreas en las que trabajo y en las que sigo profundizando, con el nivel de uso o desarrollo en cada una.</p>
-          </div>
+        <div>
+          <h2 id="t-caps">Capacidades</h2>
+          <p class="bloque-sub">Áreas de trabajo y desarrollo, con el nivel de uso o desarrollo de cada una.</p>
         </div>
       </div>
       <div class="caps-grid">
         {capacidades.map((c) => (
           <article class="cap-card">
-            <span class="cap-nivel">{c.nivel}</span>
             <h3>{c.titulo}</h3>
             <p>{c.texto}</p>
+            <span class="cap-nivel">{c.nivel}</span>
           </article>
         ))}
       </div>
@@ -60,12 +57,9 @@ const certsOtras = certificaciones.filter((c) => !c.credencial && !c.documento);
   <section class="home-seccion home-proyectos" aria-labelledby="t-port">
     <div class="contenedor">
       <div class="bloque-cabecera">
-        <div class="home-cab">
-          <span class="home-num" aria-hidden="true"></span>
-          <div>
-            <h2 id="t-port">Proyectos</h2>
-            <p class="bloque-sub">Trabajos académicos y personales en los que aplico estadística, modelización y automatización. Cada ficha explica el problema, la metodología y los límites.</p>
-          </div>
+        <div>
+          <h2 id="t-port">Proyectos</h2>
+          <p class="bloque-sub">Trabajos académicos y personales en los que aplico estadística, modelización y automatización. Cada ficha explica el problema, la metodología y los límites.</p>
         </div>
         {proyectos.length > 0 && <a href="/portfolio">Ver todos</a>}
       </div>
@@ -80,12 +74,9 @@ const certsOtras = certificaciones.filter((c) => !c.credencial && !c.documento);
   <section class="home-seccion home-tray" aria-labelledby="t-tray">
     <div class="contenedor">
       <div class="bloque-cabecera">
-        <div class="home-cab">
-          <span class="home-num" aria-hidden="true"></span>
-          <div>
-            <h2 id="t-tray">Trayectoria y formación</h2>
-            <p class="bloque-sub">Experiencia profesional, formación y certificaciones.</p>
-          </div>
+        <div>
+          <h2 id="t-tray">Trayectoria y formación</h2>
+          <p class="bloque-sub">Experiencia profesional, formación y certificaciones.</p>
         </div>
         <a href="/sobre-mi">Ver trayectoria completa</a>
       </div>
@@ -117,7 +108,7 @@ const certsOtras = certificaciones.filter((c) => !c.credencial && !c.documento);
           <ol class="tray-lista">
             {certsDestacadas.map((c) => (
               <li>
-                <div><strong>{c.nombre}</strong><span>{c.emisor}{c.fechas && ` · ${c.fechas}`}</span></div>
+                <div><strong>{c.nombre}</strong><span>{c.emisor}{c.fechas && `, ${c.fechas}`}</span></div>
                 {(c.credencial || c.documento) && (
                   <p class="tray-enlaces">
                     {c.credencial && <a href={c.credencial} target="_blank" rel="noopener">Verificar credencial</a>}
@@ -128,7 +119,7 @@ const certsOtras = certificaciones.filter((c) => !c.credencial && !c.documento);
             ))}
           </ol>
           {certsOtras.length > 0 && (
-            <p class="tray-nota"><strong>Otras certificaciones:</strong> {certsOtras.map((c) => `${c.nombre} (${c.emisor})`).join(" · ")}</p>
+            <p class="tray-nota"><strong>Otras certificaciones:</strong> {certsOtras.map((c) => `${c.nombre} (${c.emisor})`).join("; ")}</p>
           )}
         </article>
       </div>
@@ -139,12 +130,9 @@ const certsOtras = certificaciones.filter((c) => !c.credencial && !c.documento);
     <section class="home-seccion home-ideas" aria-labelledby="t-ideas">
       <div class="contenedor">
         <div class="bloque-cabecera">
-          <div class="home-cab">
-            <span class="home-num" aria-hidden="true"></span>
-            <div>
-              <h2 id="t-ideas">Ideas</h2>
-              <p class="bloque-sub">Análisis y reflexiones sobre medición, causalidad y datos.</p>
-            </div>
+          <div>
+            <h2 id="t-ideas">Ideas</h2>
+            <p class="bloque-sub">Análisis y reflexiones sobre medición, causalidad y datos.</p>
           </div>
           <a href="/posts">Ver todas</a>
         </div>
@@ -157,10 +145,7 @@ const certsOtras = certificaciones.filter((c) => !c.credencial && !c.documento);
   <section class="home-seccion home-contacto" id="contacto-seccion" aria-labelledby="t-actualmente">
     <div class="contenedor">
       <div class="contacto-cabecera">
-        <div class="home-cab">
-          <span class="home-num" aria-hidden="true"></span>
-          <h2 id="t-actualmente">Actualmente</h2>
-        </div>
+        <h2 id="t-actualmente">Actualmente</h2>
         <ul class="contacto-enlaces">
           {perfil.enlaces.email && <li><button type="button" class="enlace-contacto" data-contacto>Email</button></li>}
           <li><a class="enlace-contacto" href={perfil.enlaces.linkedin} target="_blank" rel="noopener">LinkedIn</a></li>

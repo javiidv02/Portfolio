@@ -16,12 +16,9 @@
   --aviso: #8A5A10;   --aviso-f: #F6EFE2;
   --error: #B42318;   --error-f: #FBEAE8;
 
-  /* Acentos cromáticos pequeños (solo detalles: marcadores, insignias, puntos y gráficos).
-     Las variantes -t son las aptas para texto sobre blanco o sobre su propio fondo -f. */
-  --c-ambar: #B7791F;   --c-ambar-t: #855610;   --c-ambar-f: #FBF3E3;
-  --c-naranja: #C05621; --c-naranja-t: #9A3D15; --c-naranja-f: #FBEFE7;
-  --c-fucsia: #B83280;  --c-fucsia-t: #97235F;  --c-fucsia-f: #FBEAF3;
-  --c-rojo: #C53030;    --c-rojo-t: #B42318;    --c-rojo-f: #FBEAEA;
+  /* Único acento cálido (insignias de proyecto y acentos puntuales de datos).
+     Las variantes -t/-f cumplen contraste AA sobre blanco. */
+  --c-calido: #B4531F;  --c-calido-t: #9A3D15;  --c-calido-f: #FBEFE7;
 
   /* Indicadores por tipo (una sola familia azul; sin fondos pastel) */
   --c-post: #1F3D6B;        --c-post-f: #EAF0F7;
@@ -837,10 +834,7 @@ main { background: var(--fondo); }
 /* Sobre mí: cada apartado con su marca de color */
 .seccion > h2 { display: flex; align-items: center; gap: .6rem; }
 .seccion > h2::before { content: ""; width: 10px; height: 10px; border-radius: 3px; background: var(--marca, var(--tono-2)); box-shadow: 4px 4px 0 var(--marca-f, #EEF1F5); }
-#experiencia { --marca: var(--c-ambar); --marca-f: var(--c-ambar-f); }
-#formacion { --marca: var(--c-naranja); --marca-f: var(--c-naranja-f); }
-#certificaciones { --marca: var(--c-fucsia); --marca-f: var(--c-fucsia-f); }
-#herramientas { --marca: var(--c-rojo); --marca-f: var(--c-rojo-f); }
+#experiencia, #formacion, #certificaciones, #herramientas { --marca: var(--acento); --marca-f: var(--acento-suave); }
 
 /* ════════════════════════════════════════════════════════════════════════
    v10 · Corporate Analytics
@@ -877,30 +871,9 @@ main { background: var(--fondo); }
 .cabecera nav a:hover { color: var(--tinta); }
 @media (max-width: 760px) { .cabecera { display: none !important; } }
 
-/* ── Cabeceras de página y hero: superficies blancas limpias, sin tintes ── */
+/* ── Cabeceras de página y hero: superficies blancas limpias, sin tramas ── */
 .hero, .banda { background-color: #FFFFFF !important; background-image: none !important; border-bottom: 1px solid var(--linea) !important; box-shadow: none !important; }
-.hero::before, .banda::before { display: none !important; }
-.hero::after, .banda::after { content: ""; position: absolute; inset: 0; z-index: -2; pointer-events: none; }
-/* Páginas interiores: trama de puntos con degradado radial desde la esquina
-   inferior derecha (casi imperceptible junto al texto, más presente al acercarse
-   a la esquina). Perfil en fucsia y Proyectos en naranja; el resto, neutra. */
-.banda::after {
-  background-image: radial-gradient(#DCE1E8 1.3px, transparent 1.65px) !important;
-  background-size: 18px 18px !important;
-  -webkit-mask-image: radial-gradient(ellipse 66% 125% at 100% 100%, #000 0%, rgba(0, 0, 0, .8) 30%, rgba(0, 0, 0, .42) 56%, rgba(0, 0, 0, .1) 80%, transparent 97%) !important;
-          mask-image: radial-gradient(ellipse 66% 125% at 100% 100%, #000 0%, rgba(0, 0, 0, .8) 30%, rgba(0, 0, 0, .42) 56%, rgba(0, 0, 0, .1) 80%, transparent 97%) !important;
-}
-.banda.tono-perfil::after { background-image: radial-gradient(#B83280 1.3px, transparent 1.65px) !important; }
-.banda.tono-portfolio::after { background-image: radial-gradient(#C05621 1.3px, transparent 1.65px) !important; }
-/* Inicio: puntos con degradado radial desde la esquina inferior derecha.
-   Junto al texto (izquierda/arriba) son casi imperceptibles; alrededor de la
-   gráfica y hacia la esquina inferior derecha ganan presencia. */
-.hero::after {
-  background-image: radial-gradient(#40669E 1.3px, transparent 1.65px) !important;
-  background-size: 18px 18px !important;
-  -webkit-mask-image: radial-gradient(ellipse 78% 120% at 100% 100%, #000 0%, rgba(0, 0, 0, .82) 28%, rgba(0, 0, 0, .45) 55%, rgba(0, 0, 0, .12) 78%, transparent 96%) !important;
-          mask-image: radial-gradient(ellipse 78% 120% at 100% 100%, #000 0%, rgba(0, 0, 0, .82) 28%, rgba(0, 0, 0, .45) 55%, rgba(0, 0, 0, .12) 78%, transparent 96%) !important;
-}
+.hero::before, .banda::before, .hero::after, .banda::after { content: none !important; display: none !important; background: none !important; }
 .hero-rol { color: var(--acento) !important; }
 .h1-acento, .hero .h1-acento { color: var(--acento); }
 .banda h1 { letter-spacing: -.025em; }
@@ -923,8 +896,8 @@ button.boton { display: inline-flex; align-items: center; justify-content: cente
 /* ── Chips y etiquetas: neutros con punto azul ── */
 .chip { color: #2C3849; background: var(--superficie); border: 1px solid var(--linea); border-radius: 4px; padding: .26rem .5rem; font-weight: 500; letter-spacing: .01em; }
 .chip::before { background: var(--acento-2); }
-.tarjeta-tipo { display: inline-flex; align-items: center; gap: .35rem; font: 600 .72rem/1 var(--sans); color: var(--acento); background: var(--acento-suave); border-radius: 4px; padding: .28rem .5rem; letter-spacing: .02em; text-transform: uppercase; }
-.tarjeta .tarjeta-contexto { font: 400 .8rem/1.45 var(--mono); color: var(--tenue); margin: -.1rem 0 0; }
+.tarjeta-tipo { display: inline-flex; align-items: center; gap: .35rem; font: 600 .74rem/1 var(--sans); color: var(--c-calido-t); background: var(--c-calido-f); border-radius: 4px; padding: .3rem .55rem; }
+.tarjeta .tarjeta-contexto { font: 400 .82rem/1.5 var(--sans); color: var(--tenue); margin: -.1rem 0 0; }
 .etiquetas li { background: var(--fondo); color: #3A4558; border-color: var(--linea); }
 
 /* Resúmenes completos en las tarjetas (sin cortes con puntos suspensivos) */
@@ -937,18 +910,17 @@ button.boton { display: inline-flex; align-items: center; justify-content: cente
 .tarjeta-destacada > * { grid-column: 1; }
 .tarjeta-destacada > .tarjeta-pie { grid-column: 2; grid-row: 1 / span 6; align-self: stretch; flex-direction: column; justify-content: center; align-items: flex-start; gap: .4rem; margin: 0; padding: .2rem 0 .2rem 2.25rem; border-top: 0; border-left: 1px solid var(--linea); }
 .tarjeta-destacada .tarjeta-leer { font-size: 1rem; font-weight: 600; color: var(--acento); white-space: nowrap; }
-.tarjeta-destacada .tarjeta-leer::after { content: " →"; }
 @media (max-width: 760px) {
   .tarjeta-destacada { grid-template-columns: 1fr; column-gap: 0; }
   .tarjeta-destacada > .tarjeta-pie { grid-column: 1; grid-row: auto; flex-direction: row; justify-content: space-between; align-items: center; padding: .8rem 0 0; border-left: 0; border-top: 1px dashed var(--linea); }
 }
 
 /* ── Fin de artículo, repositorio y navegación entre artículos ── */
-.fin-siguiente { position: relative; background: var(--superficie); border: 1px solid var(--linea); border-left: 3px solid var(--acento); border-radius: 8px; padding: 1rem 2.75rem 1rem 1.2rem; }
-.fin-siguiente span { font: 500 .72rem var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--tenue); }
+.fin-siguiente { position: relative; background: var(--superficie); border: 1px solid var(--linea); border-radius: 8px; padding: 1rem 2.75rem 1rem 1.2rem; }
+.fin-siguiente span { font: 500 .78rem var(--sans); color: var(--tenue); }
 .fin-siguiente strong { font-size: 1rem; color: var(--tinta); }
 .fin-siguiente::after { content: "→"; position: absolute; right: 1.05rem; top: 50%; transform: translateY(-50%); font: 500 1.15rem/1 var(--sans); color: var(--acento); transition: transform .15s ease; }
-.fin-siguiente:hover, .fin-siguiente:focus-visible { box-shadow: 0 8px 22px -16px rgba(21, 32, 51, .3); background: #FCFCFD; border-color: #B9C6D8; border-left-color: var(--acento); }
+.fin-siguiente:hover, .fin-siguiente:focus-visible { box-shadow: 0 8px 22px -16px rgba(21, 32, 51, .3); background: #FCFCFD; border-color: #B9C6D8; }
 .fin-siguiente:hover strong { color: var(--acento); }
 .fin-siguiente:hover::after, .fin-siguiente:focus-visible::after { transform: translate(3px, -50%); }
 .articulo .repo { background: var(--superficie); border: 1px solid var(--linea); border-radius: 10px; padding: 1.25rem 1.4rem; }
@@ -957,9 +929,9 @@ button.boton { display: inline-flex; align-items: center; justify-content: cente
 .articulo .repo .boton:hover { background: #172F55; }
 
 /* ── Cabecera de artículo (proyectos e ideas): tarjeta blanca sobria ── */
-.articulo .pagina-cabecera { background: var(--superficie); border: 1px solid var(--linea); border-top: 3px solid var(--acento); border-radius: 12px; box-shadow: none; }
+.articulo .pagina-cabecera { background: var(--superficie); border: 1px solid var(--linea); border-radius: 12px; box-shadow: none; }
 .articulo .pagina-cabecera .etiquetas { margin-top: 1rem; }
-.articulo-contexto { font: 400 .82rem var(--mono); color: var(--tenue); margin: 0 0 .7rem; }
+.articulo-contexto { font: 400 .86rem var(--sans); color: var(--tenue); margin: 0 0 .7rem; }
 .cabecera-resumen { font-size: 1.08rem; line-height: 1.65; color: var(--tenue); max-width: 44rem; margin: 0 0 1rem; }
 
 /* ── Sobre mí / Perfil ── */
@@ -971,8 +943,8 @@ button.boton { display: inline-flex; align-items: center; justify-content: cente
 /* Resumen rápido para reclutadores: formación, certificaciones e idiomas */
 .sobre-datos { width: 100%; margin: 0 0 1.1rem; padding-top: .9rem; border-top: 1px solid var(--linea); display: grid; gap: .45rem; text-align: left; }
 .sobre-datos div { margin: 0; }
-.sobre-datos dt { display: inline; font: 600 .69rem var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--acento); }
-.sobre-datos dt::after { content: " · "; color: var(--tenue); }
+.sobre-datos dt { display: inline; font: 600 .82rem var(--sans); color: var(--acento); }
+.sobre-datos dt::after { content: ": "; color: var(--tenue); }
 .sobre-datos dd { display: inline; margin: 0; font-size: .84rem; line-height: 1.5; color: #2A3446; }
 .sobre-lateral .sobre-enlaces { width: 100%; margin-top: auto; padding-top: 1rem; border-top: 1px solid var(--linea); display: flex; flex-wrap: wrap; justify-content: center; gap: .35rem 1.1rem; font-size: .9rem; font-weight: 500; }
 .sobre-enlaces a, .sobre-enlaces .enlace-boton { color: var(--acento-2); }
@@ -987,7 +959,7 @@ button.boton { display: inline-flex; align-items: center; justify-content: cente
 .herramientas { background: var(--superficie); border: 1px solid var(--linea); border-radius: var(--radio); padding: .3rem 1.4rem; gap: 0; }
 .herramientas > div { padding: .8rem 0; border-top: 1px solid var(--linea); align-items: baseline; }
 .herramientas > div:first-child { border-top: 0; }
-.herramientas dt { font: 500 .76rem var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--tenue); padding-top: .15rem; }
+.herramientas dt { font: 500 .84rem/1.5 var(--sans); color: var(--tinta); padding-top: .05rem; }
 /* Certificaciones secundarias: tarjeta blanca con filas separadas por líneas finas */
 .certs-otras { background: var(--superficie); border: 1px solid var(--linea); border-radius: var(--radio); margin-top: 1rem; padding: 0 1.3rem; }
 .certs-otras li { padding: .8rem .1rem; border-bottom: 1px solid var(--linea); }
@@ -1093,38 +1065,8 @@ a.herramienta:hover::after { color: var(--acento); }
   }
   @keyframes g-area-impacto { to { opacity: .18; } }
 }
-/* ════════════════════════════════════════════════════════════════════════
-   v12 · Acentos cromáticos estratégicos (ámbar, naranja, fucsia y rojo)
-   Solo en detalles pequeños: insignias de proyecto, borde superior de la
-   cabecera del proyecto, numeración de secciones, puntos de la ficha y
-   barra fina de progreso. Nunca en superficies grandes ni en botones.
-   ════════════════════════════════════════════════════════════════════════ */
-.tarjeta-proyecto[data-visual="tfg"] { --proy: var(--c-ambar-t); --proy-t: var(--c-ambar-t); --proy-f: var(--c-ambar-f); }
-.tarjeta-proyecto[data-visual="rag"] { --proy: var(--c-fucsia-t); --proy-t: var(--c-fucsia-t); --proy-f: var(--c-fucsia-f); }
-.tarjeta-proyecto[data-visual="cancer"] { --proy: var(--c-rojo-t); --proy-t: var(--c-rojo-t); --proy-f: var(--c-rojo-f); }
-.tarjeta-proyecto .tarjeta-tipo { color: var(--proy-t, var(--acento)); background: var(--proy-f, var(--acento-suave)); }
-.tarjeta-proyecto:hover { border-color: color-mix(in srgb, var(--proy, var(--acento)) 35%, var(--linea)); }
-.articulo-proyecto[data-visual="tfg"] { --proy: var(--c-ambar-t); --proy-t: var(--c-ambar-t); --proy-f: var(--c-ambar-f); }
-.articulo-proyecto[data-visual="rag"] { --proy: var(--c-fucsia-t); --proy-t: var(--c-fucsia-t); --proy-f: var(--c-fucsia-f); }
-.articulo-proyecto[data-visual="cancer"] { --proy: var(--c-rojo-t); --proy-t: var(--c-rojo-t); --proy-f: var(--c-rojo-f); }
-.articulo-proyecto[data-visual] .pagina-cabecera { border-top-color: var(--proy, var(--acento)); }
-.articulo-proyecto[data-visual] .tarjeta-tipo { color: var(--proy-t, var(--acento)); background: var(--proy-f, var(--acento-suave)); }
-.articulo-proyecto[data-visual] .volver { color: var(--proy-t, var(--acento)); }
-.articulo-proyecto[data-visual] .ficha-tecnica h2::before,
-.articulo-proyecto[data-visual] .prosa-proyecto h2::before { background: var(--proy, var(--acento)); }
-.articulo-proyecto[data-visual] .proy-lateral .repo { border-top-color: var(--proy, var(--acento)); }
-.articulo-proyecto[data-visual] .proy-lateral .fin-siguiente { border-left-color: var(--proy, var(--acento)); }
-.articulo-proyecto[data-visual] .chip-proyecto { --c: var(--proy, var(--c-proyecto)); }
-/* Barra de progreso de lectura con el color del proyecto */
-body:has(.articulo-proyecto[data-visual="tfg"]) .progreso span { background: var(--c-ambar); }
-body:has(.articulo-proyecto[data-visual="rag"]) .progreso span { background: var(--c-fucsia); }
-body:has(.articulo-proyecto[data-visual="cancer"]) .progreso span { background: var(--c-rojo); }
-/* Perfil: etiquetas del resumen rápido con un punto de color */
-.sobre-datos div:nth-child(1) dt { color: var(--c-ambar-t); }
-.sobre-datos div:nth-child(2) dt { color: var(--c-naranja-t); }
-
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
 
 /* ════════════════════════════════════════════════════════════════════════
@@ -1190,3 +1132,42 @@ body:has(.articulo-proyecto[data-visual="cancer"]) .progreso span { background: 
   .cronologia li { padding: .95rem 1rem; }
   .sobre-intro .prosa { padding: 1.15rem 1.1rem; }
 }
+
+/* ════════════════════════════════════════════════════════════════════════
+   v14 · Auditoría editorial anti-plantilla
+   Una sola familia azul corporativa + neutros y un único acento cálido
+   (insignias de proyecto y acentos de datos). Fuera tramas de puntos,
+   numeraciones decorativas, bordes de color en tarjetas y arcosíris de
+   marcadores. Menos adornos, más jerarquía tipográfica y espacio.
+   ════════════════════════════════════════════════════════════════════════ */
+/* Sin fondos de rejilla ni puntos */
+.hero, .banda { background-image: none !important; }
+.hero::before, .hero::after, .banda::before, .banda::after { content: none !important; display: none !important; }
+
+/* Insignias de tipo de proyecto: único acento cálido, sin mayúsculas forzadas */
+.tarjeta-tipo, .tarjeta-proyecto .tarjeta-tipo, .articulo-proyecto[data-visual] .tarjeta-tipo {
+  color: var(--c-calido-t); background: var(--c-calido-f); text-transform: none; letter-spacing: 0;
+}
+.tarjeta-proyecto[data-visual], .articulo-proyecto[data-visual] { --proy: var(--acento); --proy-t: var(--acento); --proy-f: var(--acento-suave); }
+.tarjeta-proyecto:hover { border-color: #C3CEDC; }
+.articulo-proyecto[data-visual] .volver { color: var(--acento); }
+.articulo-proyecto[data-visual] .proy-lateral .repo { border-top-color: var(--linea); }
+.articulo-proyecto[data-visual] .proy-lateral .fin-siguiente { border-left-color: var(--linea); }
+.articulo-proyecto[data-visual] .ficha-tecnica h2::before,
+.articulo-proyecto[data-visual] .prosa-proyecto h2::before { background: var(--acento); }
+.progreso span { background: var(--acento) !important; }
+
+/* Perfil: etiquetas del resumen rápido sin colores ni mayúsculas decorativas */
+.sobre-datos dt, .sobre-datos div:nth-child(1) dt, .sobre-datos div:nth-child(2) dt { color: var(--acento); }
+.sobre-datos dt::after { content: ": "; color: var(--tenue); }
+.sobre-datos dd { font-family: var(--sans); }
+
+/* Notas de los proyectos: caja neutra sin franja lateral de color */
+.sencillo, .prosa-proyecto blockquote {
+  background: #F5F7FA; border: 1px solid var(--linea); border-radius: 8px; color: #334155; padding: .72rem .92rem;
+}
+.sencillo b, .prosa-proyecto blockquote strong { color: var(--tinta); font-weight: 600; }
+
+/* Menos flechas repetidas: solo queda la del «Siguiente proyecto» */
+a.herramienta::after { content: none; }
+a.herramienta { padding-right: .7rem; }

@@ -37,7 +37,7 @@ const activo = (href: string) => (href === "/" ? ruta === "/" : ruta === href ||
 const sitio = (Astro.site?.toString() || "https://mi-portfolio-neon-chi.vercel.app").replace(/\/$/, "");
 // En páginas noindex (404) el canonical apunta a la portada y no a una ruta inexistente
 const canonical = noindex ? sitio + "/" : new URL(Astro.url.pathname, sitio + "/").toString();
-const ogImagen = new URL(perfil.banner || perfil.foto || "/img/foto-perfil.jpg", sitio + "/").toString();
+const ogImagen = new URL("/og-image.png", sitio + "/").toString();
 // Datos estructurados: solo campos verificables del repositorio
 const jsonLd = {
   "@context": "https://schema.org",
@@ -66,14 +66,18 @@ const jsonLd = {
     <link rel="canonical" href={canonical} />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="es_ES" />
-    <meta property="og:site_name" content={`${perfil.marca} · ${perfil.disciplinas}`} />
+    <meta property="og:site_name" content={`${perfil.marca}, ${perfil.disciplinas}`} />
     <meta property="og:title" content={tituloCompleto} />
     <meta property="og:description" content={descripcion} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImagen} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${perfil.nombre}, ${perfil.rol}`} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={tituloCompleto} />
     <meta name="twitter:description" content={descripcion} />
+    <meta name="twitter:image" content={ogImagen} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, "\\u003c")} />
     <ClientRouter fallback="swap" />
@@ -84,7 +88,7 @@ const jsonLd = {
 
     <header class="cabecera">
       <div class="contenedor cabecera-fila">
-        <nav class="nav-superior" aria-label="Principal">
+        <nav class="nav-superior" aria-label="Navegación principal">
           <ul>
             <li><a href="/" aria-current={ruta === "/" ? "page" : undefined}>Inicio</a></li>
             {nav.map((n) => (

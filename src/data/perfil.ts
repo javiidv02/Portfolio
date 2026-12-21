@@ -7,7 +7,7 @@ export const perfil = {
   nombre: "Javier Maciá Davó",
   marca: "Javier Maciá",
   rol: "Analista de medición de marketing",
-  disciplinas: "Marketing Science · Medición · Ciencia de Datos",
+  disciplinas: "Marketing Science, medición y ciencia de datos",
   ubicacion: "Elche y Madrid",
   // Propuesta de valor: qué mido, cómo lo valido y para qué sirve
   resumen:
@@ -18,9 +18,8 @@ export const perfil = {
   actualizado: "2026-12-20",
   // Fecha desde la que se cuentan los años de experiencia (puede ajustarse si se incluyen las prácticas)
   experienciaDesde: "2025-11-01",
-  // Imágenes en public/img/
+  // Imagen de perfil en public/img/ (la tarjeta social es public/og-image.png)
   foto: "/img/foto-perfil.jpg",
-  banner: "/img/banner.jpg",
   enlaces: {
     linkedin: "https://www.linkedin.com/in/javier-maci%C3%A1-dav%C3%B3-228374235/",
     github: "https://github.com/javiidv02",
@@ -34,7 +33,7 @@ export const perfil = {
 // presupuestos, eficiencia y rentabilidad para el cliente.
 export const sobreMi = [
   "Soy estadístico de formación y trabajo como analista de medición de marketing en t2ó. Mido el impacto real de acciones, campañas e inversión: qué parte de los resultados se debe a la publicidad y qué parte habría ocurrido igualmente.",
-  "Para ello valido los datos con experimentación e inferencia causal: incrementalidad con Causal Impact, geo-experimentos con GeoLift (selección de mercados, potencia y efecto mínimo detectable) y modelos de atribución basados en regresión, sabiendo qué puede demostrar cada uno y qué no. En la práctica, separo el efecto de la publicidad de todo lo demás que influye en las ventas: la temporada, el precio, la competencia o el simple azar. En paralelo profundizo en Marketing Mix Modeling.",
+  "Para ello valido los datos con experimentación e inferencia causal: incrementalidad con Causal Impact, geo-experimentos con GeoLift (selección de mercados, potencia y efecto mínimo detectable) y modelos de atribución basados en regresión, sabiendo qué puede demostrar cada uno y qué no. En la práctica, separo el efecto de la publicidad de todo lo demás que influye en las ventas: la temporada, el precio, la competencia o el simple azar. En paralelo estoy desarrollando Marketing Mix Modeling.",
   "Con esa base es posible planificar y decidir mejor: optimizar presupuestos, mejorar la eficiencia de las acciones y justificar la rentabilidad de las inversiones de los clientes. En esta web muestro cómo trabajo, con sus límites, su incertidumbre y el detalle técnico de cada proyecto.",
 ];
 
@@ -56,7 +55,7 @@ export const capacidades = [
     titulo: "Marketing Mix Modeling",
     nivel: "En desarrollo",
     texto:
-      "Modelos de respuesta, saturación publicitaria, adstock y optimización de presupuestos. Profundizo en ellos para interpretar resultados y fundamentar recomendaciones de inversión.",
+      "Estoy desarrollando modelos de respuesta, saturación publicitaria, adstock y optimización de presupuestos para interpretar resultados y fundamentar recomendaciones de inversión.",
   },
   {
     titulo: "Ciencia de datos e IA aplicada",
@@ -77,7 +76,7 @@ export const experiencia = [
   {
     puesto: "Analista de medición de marketing",
     empresa: "t2ó",
-    detalle: "Jornada completa · Madrid, híbrido",
+    detalle: "Jornada completa, Madrid (híbrido)",
     logo: "/img/logos/t2o.png",
     fechas: "Nov 2025 – actualidad",
     descripcion:
@@ -86,25 +85,25 @@ export const experiencia = [
   {
     puesto: "Sales Support Analyst",
     empresa: "EPS - Euro Pool System",
-    detalle: "Prácticas · Alicante",
+    detalle: "Prácticas en Alicante",
     logo: "/img/logos/eps.png",
-    fechas: "Dic 2024 – May 2025 · 6 meses",
+    fechas: "Dic 2024 – May 2025 (6 meses)",
     descripcion: "Automaticé y depuré datos para KPIs, informes y dashboards de seguimiento; elaboré modelos de previsión y análisis de colas para estudiar demanda, capacidad y tiempos de respuesta.",
   },
   {
     puesto: "Analista de datos",
     empresa: "Universidad Miguel Hernández de Elche",
-    detalle: "Prácticas en el Observatorio Ocupacional · Elche, presencial",
+    detalle: "Prácticas en el Observatorio Ocupacional, Elche (presencial)",
     logo: "/img/logos/umh.png",
-    fechas: "Abr 2024 – Nov 2024 · 8 meses",
+    fechas: "Abr 2024 – Nov 2024 (8 meses)",
     descripcion: "Depuré y analicé estadísticamente datos de inserción laboral para un estudio nacional del mercado laboral.",
   },
   {
     puesto: "Analista de datos",
     empresa: "GreenE",
-    detalle: "Prácticas · Elche",
+    detalle: "Prácticas en Elche",
     logo: "/img/logos/greene.png",
-    fechas: "Jun 2023 – Feb 2024 · 9 meses",
+    fechas: "Jun 2023 – Feb 2024 (9 meses)",
     descripcion: "Construí dashboards en Power BI y desarrollé algoritmos en Python para visualizar indicadores y analizar relaciones entre variables.",
   },
 ];

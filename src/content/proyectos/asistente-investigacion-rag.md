@@ -4,12 +4,12 @@ resumen: "Le das un tema; busca noticias y webs, prepara un informe y te deja ha
 fecha: 2024-06-14
 etiquetas: ["Python", "IA generativa", "RAG", "Web scraping"]
 tipo: "Académico"
-contexto: "Proyecto de curso (Python e IA generativa) · 2024"
+contexto: "Proyecto de curso de Python e IA generativa (2024)"
 ficha:
   - { k: "Tipo", v: "Retrieval-Augmented Generation (RAG) con ingesta automática" }
   - { k: "LLM", v: "Llama 3 70B y 8B vía Groq" }
   - { k: "Embeddings", v: "paraphrase-multilingual-MiniLM-L12-v2" }
-  - { k: "Vector store", v: "ChromaDB · chunks de 700 caracteres, solape 70" }
+  - { k: "Vector store", v: "ChromaDB, chunks de 700 caracteres con solape 70" }
   - { k: "Ingesta", v: "Event Registry API + scraping con Selenium (fallback)" }
   - { k: "Herramientas", v: "Python, LangChain, python-docx, Google Colab" }
 visual: "rag"

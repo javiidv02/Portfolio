@@ -4,14 +4,14 @@ resumen: "Comparamos cuatro técnicas de clasificación para distinguir tumores 
 fecha: 2023-06-10
 etiquetas: ["R", "Machine learning", "Clasificación"]
 tipo: "Académico"
-contexto: "Trabajo académico en equipo · 2023"
+contexto: "Trabajo académico en equipo (2023)"
 ficha:
   - { k: "Datos", v: "Breast Cancer Wisconsin (Diagnostic): 569 tumores, 30 variables" }
   - { k: "Problema", v: "Clasificación binaria benigno / maligno (357 / 212)" }
   - { k: "Modelos", v: "kNN, SVM (lineal, polinomial, radial), árbol, bosque aleatorio" }
   - { k: "Validación", v: "Retención 75/25 y validación cruzada" }
   - { k: "Mejor resultado", v: "Bosque aleatorio: 96,5 % en validación cruzada, prácticamente empatado con la SVM lineal (96,0 %)" }
-  - { k: "Herramientas", v: "R (class, e1071, tree, randomForest) · reproducción en Python (scikit-learn)" }
+  - { k: "Herramientas", v: "R (class, e1071, tree, randomForest), reproducción en Python (scikit-learn)" }
 visual: "cancer"
 borrador: false
 ---
