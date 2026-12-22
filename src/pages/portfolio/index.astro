@@ -1,16 +1,16 @@
 ---
 import Base from "../../layouts/Base.astro";
 import CabeceraPagina from "../../components/CabeceraPagina.astro";
-import TarjetasTemas from "../../components/TarjetasTemas.astro";
+import ListaProyectos from "../../components/ListaProyectos.astro";
 import { getCollection } from "astro:content";
 import { publicados } from "../../data/util";
 import { carpetas } from "../../data/temas";
 const grupos = carpetas(publicados(await getCollection("proyectos")));
 ---
 <Base tono="portfolio" titulo="Proyectos" descripcion="Proyectos académicos y personales de Javier Maciá: planteamiento, método, resultados, límites y ficha técnica.">
-  <CabeceraPagina tono="portfolio" titulo="Proyectos" texto="Mis trabajos, agrupados por tema." />
+  <CabeceraPagina tono="portfolio" titulo="Proyectos" texto="Qué pregunta me hice en cada trabajo y cómo la respondí." />
   {grupos.length ? (
-    <TarjetasTemas grupos={grupos} />
+    <ListaProyectos grupos={grupos} />
   ) : (
     <div class="contenedor pagina-cuerpo pagina-proyectos"><p class="nota-vacia">Los proyectos se publicarán aquí cuando estén disponibles.</p></div>
   )}

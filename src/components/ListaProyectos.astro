@@ -1,0 +1,61 @@
+---
+// Página Proyectos: todos a la vista, una tarjeta por fila, y un filtro por tema. Nada depende de pasar el ratón.
+// Los filtros son enlaces a /portfolio/temas/[tema]; con JavaScript filtran sin cambiar de página.
+import VisualProyecto from "./VisualProyecto.astro";
+import type { carpetas } from "../data/temas";
+interface Props { grupos: ReturnType<typeof carpetas>; tema?: string }
+const { grupos, tema = "" } = Astro.props;
+const total = grupos.reduce((n, g) => n + g.proyectos.length, 0);
+const filtros = [{ nombre: "Todos", slug: "", href: "/portfolio", n: total }, ...grupos.map((g) => ({ ...g, n: g.proyectos.length }))];
+const frase = (n: number, nombre: string, slug: string) => `${n} ${n === 1 ? "proyecto" : "proyectos"}${slug ? ` de ${nombre}` : ""}`;
+const actual = filtros.find((f) => f.slug === tema)!;
+---
+<div class="contenedor pagina-cuerpo pagina-proyectos" data-proyectos>
+  <nav class="filtro-temas" aria-label="Filtrar proyectos por tema">
+    <ul>
+      {filtros.map((f) => (
+        <li><a href={f.href} data-tema={f.slug} data-frase={frase(f.n, f.nombre, f.slug)} aria-current={f.slug === tema ? "true" : undefined}>{f.nombre} <span aria-hidden="true">{f.n}</span></a></li>
+      ))}
+    </ul>
+  </nav>
+  <p class="filtro-estado" role="status">{frase(actual.n, actual.nombre, actual.slug)}</p>
+  <ul class="lista-proyectos">
+    {grupos.flatMap((g) => g.proyectos.map((p) => (
+      <li class="fila-proyecto" data-tema={g.slug} hidden={tema !== "" && tema !== g.slug}>
+        {p.data.visual && <div class="fila-visual" aria-hidden="true"><VisualProyecto visual={p.data.visual} mini /></div>}
+        <div class="fila-texto">
+          <h2><a href={`/portfolio/${p.id}`}>{p.data.titulo}</a></h2>
+          <p class="fila-resumen">{p.data.resumen}</p>
+          <p class="fila-contexto">{p.data.contexto}</p>
+        </div>
+      </li>
+    )))}
+  </ul>
+</div>
+
+<script>
+  document.addEventListener("astro:page-load", () => {
+    const zona = document.querySelector<HTMLElement>("[data-proyectos]");
+    if (!zona || zona.dataset.listo) return;
+    zona.dataset.listo = "";
+    const filtros = [...zona.querySelectorAll<HTMLAnchorElement>(".filtro-temas a")];
+    const filas = [...zona.querySelectorAll<HTMLElement>(".fila-proyecto")];
+    const estado = zona.querySelector(".filtro-estado")!;
+    const calma = matchMedia("(prefers-reduced-motion: reduce)");
+    filtros.forEach((f) => f.addEventListener("click", (e) => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+      e.preventDefault();
+      if (f.getAttribute("aria-current")) return;
+      const aplicar = () => {
+        filtros.forEach((o) => (o === f ? o.setAttribute("aria-current", "true") : o.removeAttribute("aria-current")));
+        filas.forEach((x) => (x.hidden = f.dataset.tema !== "" && x.dataset.tema !== f.dataset.tema));
+        estado.textContent = f.dataset.frase!;
+      };
+      // La dirección guarda el filtro: se puede compartir y sigue puesto al volver de un proyecto
+      history.replaceState(history.state, "", f.href);
+      if (calma.matches || !document.startViewTransition) return aplicar();
+      filas.forEach((x, i) => (x.style.viewTransitionName = `fila-${i}`));
+      document.startViewTransition(aplicar).finished.finally(() => filas.forEach((x) => (x.style.viewTransitionName = "")));
+    }));
+  });
+</script>

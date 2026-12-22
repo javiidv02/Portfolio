@@ -1,6 +1,6 @@
 import type { CollectionEntry } from "astro:content";
 
-// Temas (tarjetas) de la página Proyectos, en el orden en que se muestran. Los que no tienen proyectos publicados no aparecen.
+// Temas (filtros) de la página Proyectos, en el orden en que se muestran. Los que no tienen proyectos publicados no aparecen.
 // Dentro de cada uno van del más reciente al más antiguo; con `enOrden`, al revés (primero el TFG y luego su continuación).
 // Para añadir uno, basta con sumarlo aquí y usar su nombre en el campo `tema` del proyecto.
 export const temas = [

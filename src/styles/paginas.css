@@ -209,33 +209,38 @@ body.tono-portfolio main { background: #FFFFFF; }
   .pagina-perfil .sobre-intro .prosa { display: flex; flex-direction: column; justify-content: center; padding: 1.35rem 1.75rem; }
 }
 
-/* ── Tarjetas de temas (TarjetasTemas.astro) ── */
-@media (min-width: 761px) { body:has(.tarjetas-temas) .banda:not(.tono-inicio) .banda-dentro { padding-block: 1.9rem !important; } }
-.tarjetas-temas, .tarjetas-temas ul { margin: 0; padding: 0; list-style: none; }
-.tarjetas-temas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
-.tarjeta-tema { padding: 1.75rem 2rem; background: var(--superficie); border: 1px solid var(--linea); border-radius: 12px; transition: border-color .2s, box-shadow .2s; }
-.tarjeta-tema h2 { margin: 0 0 .6rem; font-size: 1.5rem; font-weight: 600; line-height: 1.25; color: var(--acento); }
-.tema-contenido p { margin: 0; line-height: 1.5; color: var(--tenue); }
-.tema-contenido a { display: block; padding: .4rem 0; font-size: 1.08rem; line-height: 1.4; color: var(--tinta); text-decoration: none; }
-.tema-contenido a:hover { color: var(--acento); text-decoration: underline; text-underline-offset: .25em; }
-.tema-contenido a:focus-visible { outline: 3px solid var(--acento); outline-offset: 2px; }
-/* Con ratón: descripción y títulos comparten sitio, así la tarjeta no cambia de tamaño */
-@media (hover: hover) and (min-width: 761px) {
-  .tarjetas-temas { grid-auto-rows: 1fr; }
-  .tarjeta-tema { min-height: 11.5rem; }
-  .tema-contenido { display: grid; }
-  .tema-contenido > * { grid-area: 1 / 1; transition: opacity .2s; }
-  .tema-contenido > p { pointer-events: none; }
-  .tema-contenido > ul { position: relative; z-index: 1; opacity: 0; }
-  .tarjeta-tema:is(:hover, :focus-within, .abierta:not(.tarjetas-temas:has(.tarjeta-tema:hover) *)) { border-color: #A9C0DB; box-shadow: 0 14px 30px -20px rgba(21, 32, 51, .4); }
-  .tarjeta-tema:is(:hover, :focus-within, .abierta:not(.tarjetas-temas:has(.tarjeta-tema:hover) *)) .tema-contenido > p { opacity: 0; }
-  .tarjeta-tema:is(:hover, :focus-within, .abierta:not(.tarjetas-temas:has(.tarjeta-tema:hover) *)) .tema-contenido > ul { opacity: 1; }
-}
-@media (hover: none), (max-width: 760px) { .tema-contenido ul { margin-top: .75rem; } }
+/* ── Lista de proyectos (ListaProyectos.astro) ── */
+@media (min-width: 761px) { body:has(.lista-proyectos) .banda:not(.tono-inicio) .banda-dentro { padding-block: 1.9rem !important; } }
+.filtro-temas ul, .lista-proyectos { margin: 0; padding: 0; list-style: none; }
+.filtro-temas ul { display: flex; flex-wrap: wrap; gap: .6rem; }
+.filtro-temas a { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; padding: 0 1.05rem; font-weight: 500; color: var(--tinta); text-decoration: none; background: var(--superficie); border: 1px solid #7F8CA0; border-radius: 8px; transition: background .15s, border-color .15s; }
+.filtro-temas a span { color: var(--tenue); font-variant-numeric: tabular-nums; }
+.filtro-temas a:hover { background: var(--acento-suave); border-color: var(--acento); }
+.filtro-temas a[aria-current] { color: #fff; background: var(--acento); border-color: var(--acento); }
+.filtro-temas a[aria-current] span { color: #fff; }
+.filtro-temas a:focus-visible { outline: 3px solid var(--acento); outline-offset: 3px; }
+.filtro-estado { margin: 1.25rem 0 .75rem; color: var(--tenue); }
+.lista-proyectos { display: grid; gap: 1rem; }
+.fila-proyecto { position: relative; display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 2rem; align-items: center; padding: 1.25rem; background: var(--superficie); border: 1px solid var(--linea); border-radius: 12px; transition: border-color .15s, box-shadow .15s; }
+.fila-proyecto[hidden] { display: none; }
+.fila-visual { display: grid; place-items: center; align-self: stretch; padding: 1rem; background: var(--acento-suave); border-radius: 6px; }
+.fila-visual .vp-mini { display: block; width: 100%; height: auto; }
+.fila-texto h2 { margin: 0; font-size: 1.35rem; line-height: 1.3; }
+.fila-texto h2 a { color: var(--acento); text-decoration: underline; text-decoration-color: #A9C0DB; text-decoration-thickness: 1px; text-underline-offset: .22em; }
+/* El enlace del título cubre toda la tarjeta */
+.fila-texto h2 a::after { content: ""; position: absolute; inset: 0; border-radius: 12px; }
+.fila-texto p { max-width: 42rem; margin: .5rem 0 0; line-height: 1.55; }
+.fila-contexto { font-size: .95rem; color: var(--tenue); }
+.fila-proyecto:hover { border-color: var(--acento); box-shadow: 0 14px 30px -22px rgba(21, 32, 51, .45); }
+.fila-proyecto:hover h2 a { text-decoration-color: currentColor; text-decoration-thickness: 2px; }
+.fila-texto h2 a:focus-visible { outline: none; }
+.fila-texto h2 a:focus-visible::after { outline: 3px solid var(--acento); outline-offset: 3px; }
 @media (max-width: 760px) {
-  .tarjetas-temas { grid-template-columns: 1fr; gap: 1rem; }
-  .tarjeta-tema { padding: 1.25rem 1.3rem 1rem; }
-  .tarjeta-tema h2 { margin-bottom: .3rem; font-size: 1.3rem; }
-  .tema-contenido a { padding: .6rem 0; }
+  .fila-proyecto { grid-template-columns: 1fr; gap: 1rem; padding: 1rem; }
+  .fila-visual { padding: .75rem; }
+  .fila-visual .vp-mini { max-width: 15rem; }
+  .fila-texto h2 { font-size: 1.2rem; }
+  .filtro-temas ul { gap: .5rem; }
+  .filtro-temas a { padding: 0 .85rem; }
 }
-@media (prefers-reduced-motion: reduce) { .tarjeta-tema, .tema-contenido > * { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { .filtro-temas a, .fila-proyecto { transition: none !important; } }
