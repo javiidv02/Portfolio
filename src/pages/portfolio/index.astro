@@ -1,31 +1,25 @@
 ---
 import Base from "../../layouts/Base.astro";
 import CabeceraPagina from "../../components/CabeceraPagina.astro";
-import Tarjeta from "../../components/Tarjeta.astro";
 import { getCollection } from "astro:content";
 import { publicados } from "../../data/util";
-import { temas } from "../../data/temas";
-const proyectos = publicados(await getCollection("proyectos"));
-const grupos = temas
-  .map((t) => {
-    const suyos = proyectos.filter((p) => p.data.tema === t.nombre);
-    return { ...t, proyectos: "enOrden" in t ? suyos.reverse() : suyos };
-  })
-  .filter((g) => g.proyectos.length > 0);
+import { carpetas } from "../../data/temas";
+const grupos = carpetas(publicados(await getCollection("proyectos")));
 ---
 <Base tono="portfolio" titulo="Proyectos" descripcion="Proyectos académicos y personales de Javier Maciá: planteamiento, método, resultados, límites y ficha técnica.">
-  <CabeceraPagina tono="portfolio" titulo="Proyectos" texto="Explico cada trabajo de principio a fin: problema, método, resultados y límites." />
+  <CabeceraPagina tono="portfolio" titulo="Proyectos" texto="Elige una carpeta. Explico cada trabajo de principio a fin." />
   <div class="contenedor pagina-cuerpo pagina-proyectos">
-    {proyectos.length ? (
-      <div class="temas">
-        {grupos.map((g, i) => (
-          <section class="tema" style={`--n: ${Math.min(g.proyectos.length, 3)}`} aria-labelledby={`tema-${i}`}>
-            <h2 id={`tema-${i}`}>{g.nombre}</h2>
-            <p class="tema-texto">{g.texto}</p>
-            <div class="rejilla-tarjetas">{g.proyectos.map((p) => <Tarjeta tipo="proyecto" entrada={p} />)}</div>
-          </section>
+    {grupos.length ? (
+      <ul class="carpetas">
+        {grupos.map((g) => (
+          <li class="carpeta">
+            <h2><a href={g.href}>{g.nombre}</a></h2>
+            <p class="carpeta-texto">{g.texto}</p>
+            <ul class="carpeta-dentro">{g.proyectos.map((p) => <li>{p.data.titulo}</li>)}</ul>
+            <p class="carpeta-pie"><span aria-hidden="true">Abrir carpeta</span><span>{g.proyectos.length === 1 ? "1 proyecto" : `${g.proyectos.length} proyectos`}</span></p>
+          </li>
         ))}
-      </div>
+      </ul>
     ) : (
       <p class="nota-vacia">Los proyectos se publicarán aquí cuando estén disponibles.</p>
     )}

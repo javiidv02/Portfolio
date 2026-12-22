@@ -209,15 +209,34 @@ body.tono-portfolio main { background: #FFFFFF; }
   .pagina-perfil .sobre-intro .prosa { display: flex; flex-direction: column; justify-content: center; padding: 1.35rem 1.75rem; }
 }
 
-/* Proyectos agrupados por temática (src/data/temas.ts). En escritorio cada grupo ocupa tantas
-   columnas como tarjetas tiene, hasta tres; en tablet y móvil los grupos van uno debajo de otro. */
-.temas { display: grid; gap: 2.5rem 1.25rem; }
-.tema { min-width: 0; }
-.tema h2 { margin: 0; font-size: 1.35rem; line-height: 1.3; color: var(--acento); }
-.tema-texto { margin: .2rem 0 1rem; padding-bottom: .8rem; border-bottom: 1px solid var(--linea); font-size: .95rem; line-height: 1.45; color: var(--tenue); }
-@media (min-width: 1200px) {
-  .temas { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .tema { grid-column: span var(--n); display: flex; flex-direction: column; }
-  /* La fila de etiquetas absorbe la diferencia de altura: los pies quedan alineados entre grupos vecinos */
-  .tema .rejilla-tarjetas { flex: 1; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); grid-template-rows: repeat(5, auto) 1fr auto; }
+/* Proyectos en carpetas por tema (src/data/temas.ts): /portfolio y /portfolio/temas/[tema] */
+.carpetas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.25rem 1.5rem; margin: 0; padding: .9rem 0 0; list-style: none; }
+.carpeta {
+  position: relative; display: flex; flex-direction: column; padding: 1.4rem 1.5rem 1.1rem;
+  background: var(--fondo); border: 1px solid #C9D6E6; border-top: 3px solid var(--acento);
+  transition: border-color .2s, box-shadow .2s;
+}
+/* Pestaña de la carpeta */
+.carpeta::before { content: ""; position: absolute; left: -1px; bottom: 100%; width: 7.5rem; height: .85rem; background: var(--acento); clip-path: polygon(0 0, calc(100% - .85rem) 0, 100% 100%, 0 100%); }
+.carpeta:hover { border-color: var(--acento); box-shadow: 0 10px 24px -18px rgba(21, 32, 51, .28); }
+.carpeta h2 { margin: 0; font-size: 1.4rem; line-height: 1.3; }
+.carpeta h2 a { color: var(--acento); text-decoration: none; }
+.carpeta h2 a::after { content: ""; position: absolute; inset: 0; }
+.carpeta:focus-within { outline: 2px solid var(--acento); outline-offset: 3px; }
+.carpeta h2 a:focus-visible { outline: none; }
+.carpeta-texto { margin: .25rem 0 1rem; font-size: .98rem; line-height: 1.5; color: var(--tenue); }
+.carpeta-dentro { margin: 0 0 1.2rem; padding: 0; list-style: none; }
+.carpeta-dentro li { padding: .55rem 0; border-top: 1px solid var(--linea); font-size: .95rem; line-height: 1.45; color: var(--tinta); }
+.carpeta-pie { display: flex; justify-content: space-between; gap: 1rem; margin: auto 0 0; padding-top: .8rem; border-top: 1px dashed #C9D6E6; font-size: .9rem; color: var(--tenue); }
+.carpeta-pie span:first-child { font-weight: 500; color: var(--acento); }
+.temas-nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1.5rem; margin-bottom: 1.5rem; }
+.temas-nav .volver { margin: 0; }
+.temas-nav ul { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0; padding: 0; list-style: none; }
+.temas-nav li a { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 .9rem; border: 1px solid var(--linea); font-size: .9rem; color: var(--acento); text-decoration: none; }
+.temas-nav li a:hover { border-color: var(--acento); }
+.temas-nav li a[aria-current] { background: var(--acento); border-color: var(--acento); color: #fff; }
+.solo-lectores { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 760px) {
+  .carpetas { grid-template-columns: 1fr; gap: 2rem; }
+  .carpeta { padding: 1.15rem 1.1rem 1rem; }
 }

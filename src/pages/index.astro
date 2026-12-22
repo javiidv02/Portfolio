@@ -67,10 +67,28 @@ const minuscula = (t: string) => t.charAt(0).toLowerCase() + t.slice(1);
         {proyectos.length > 0 && <a href="/portfolio">Ver todos</a>}
       </div>
       {proyectos.length ? (
-        <div class="rejilla-tarjetas carrusel">{proyectos.filter((p) => p.id !== "tfg-segunda-parte").slice(0, 3).map((p) => <Tarjeta tipo="proyecto" entrada={p} />)}</div>
+        <>
+          <div class="rejilla-tarjetas carrusel" data-portada>{proyectos.slice(0, 3).map((p) => <Tarjeta tipo="proyecto" entrada={p} />)}</div>
+          <template data-portada-resto>{proyectos.slice(3).map((p) => <Tarjeta tipo="proyecto" entrada={p} />)}</template>
+        </>
       ) : (
         <p class="nota-vacia">Los proyectos se publicarán aquí cuando estén disponibles.</p>
       )}
+      {/* Elige tres proyectos al azar en cada visita. Va en línea y junto a la rejilla para que no se vea el cambio */}
+      <script is:inline data-astro-rerun>
+        (() => {
+          const rejilla = document.querySelector("[data-portada]");
+          const resto = document.querySelector("[data-portada-resto]");
+          if (!rejilla || !resto) return;
+          const todas = [...rejilla.children, ...resto.content.children];
+          for (let i = todas.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [todas[i], todas[j]] = [todas[j], todas[i]];
+          }
+          rejilla.replaceChildren(...todas.slice(0, 3));
+          resto.content.replaceChildren(...todas.slice(3));
+        })();
+      </script>
     </div>
   </section>
 

@@ -3,19 +3,23 @@ import VisualProyecto from "../../components/VisualProyecto.astro";
 import Base from "../../layouts/Base.astro";
 import FinArticulo from "../../components/FinArticulo.astro";
 import { publicados } from "../../data/util";
+import { carpetas } from "../../data/temas";
 import { getCollection, render } from "astro:content";
 import { formatoFecha } from "../../data/util";
 import { conMates } from "../../data/mates";
 import "katex/dist/katex.min.css";
 
 export async function getStaticPaths() {
-  const items = publicados(await getCollection("proyectos"));
+  // «Siguiente proyecto» sigue el orden de las carpetas
+  const grupos = carpetas(publicados(await getCollection("proyectos")));
+  const items = grupos.flatMap((g) => g.proyectos);
   return items.map((entry, k) => {
     const sig = items.length > 1 ? items[(k + 1) % items.length] : undefined;
-    return { params: { id: entry.id }, props: { entry, siguiente: sig ? { href: `/portfolio/${sig.id}`, titulo: sig.data.titulo, etiqueta: "Siguiente proyecto" } : undefined } };
+    const carpeta = grupos.find((g) => g.nombre === entry.data.tema)!;
+    return { params: { id: entry.id }, props: { entry, carpeta: { href: carpeta.href, nombre: carpeta.nombre }, siguiente: sig ? { href: `/portfolio/${sig.id}`, titulo: sig.data.titulo, etiqueta: "Siguiente proyecto" } : undefined } };
   });
 }
-const { entry, siguiente } = Astro.props;
+const { entry, carpeta, siguiente } = Astro.props;
 const { Content } = await render(entry);
 const d = entry.data;
 ---
@@ -23,7 +27,7 @@ const d = entry.data;
   <div class="progreso" aria-hidden="true"><span></span></div>
   <article class="contenedor articulo articulo-proyecto" data-visual={d.visual}>
     <div class="articulo-barra">
-      <a class="volver" href="/portfolio">Proyectos</a>
+      <a class="volver" href={carpeta.href}>{carpeta.nombre}</a>
     </div>
     <header class="pagina-cabecera">
       <div class="tarjeta-meta">

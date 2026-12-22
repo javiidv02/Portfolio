@@ -1,6 +1,7 @@
 import type { APIRoute } from "astro";
 import { getCollection } from "astro:content";
 import { publicados } from "../data/util";
+import { carpetas } from "../data/temas";
 
 // Sitemap estático generado en la build (sin dependencias externas):
 // incluye las páginas fijas y cada proyecto o artículo publicado.
@@ -13,6 +14,7 @@ export const GET: APIRoute = async ({ site }) => {
     "/sobre-mi/",
     "/portfolio/",
     "/privacidad/",
+    ...carpetas(proyectos).map((c) => `${c.href}/`),
     ...proyectos.map((p) => `/portfolio/${p.id}/`),
     ...(posts.length ? ["/posts/", ...posts.map((p) => `/posts/${p.id}/`)] : []),
   ];
