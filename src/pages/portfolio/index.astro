@@ -1,6 +1,7 @@
 ---
 import Base from "../../layouts/Base.astro";
 import CabeceraPagina from "../../components/CabeceraPagina.astro";
+import VisualProyecto from "../../components/VisualProyecto.astro";
 import { getCollection } from "astro:content";
 import { publicados } from "../../data/util";
 import { carpetas } from "../../data/temas";
@@ -13,10 +14,15 @@ const grupos = carpetas(publicados(await getCollection("proyectos")));
       <ul class="carpetas">
         {grupos.map((g) => (
           <li class="carpeta">
-            <h2><a href={g.href}>{g.nombre}</a></h2>
-            <p class="carpeta-texto">{g.texto}</p>
-            <ul class="carpeta-dentro">{g.proyectos.map((p) => <li>{p.data.titulo}</li>)}</ul>
-            <p class="carpeta-pie"><span aria-hidden="true">Abrir carpeta</span><span>{g.proyectos.length === 1 ? "1 proyecto" : `${g.proyectos.length} proyectos`}</span></p>
+            <span class="carpeta-pestana">{g.proyectos.length === 1 ? "1 proyecto" : `${g.proyectos.length} proyectos`}</span>
+            <div class="carpeta-fondo" aria-hidden="true">
+              {g.proyectos.slice(0, 2).map((p) => <div class="carpeta-hoja"><VisualProyecto visual={p.data.visual} mini /></div>)}
+            </div>
+            <div class="carpeta-frente">
+              <h2><a href={g.href}>{g.nombre}</a></h2>
+              <p class="carpeta-texto">{g.texto}</p>
+              <ul class="carpeta-dentro">{g.proyectos.map((p) => <li>{p.data.titulo}</li>)}</ul>
+            </div>
           </li>
         ))}
       </ul>

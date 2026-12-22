@@ -15,13 +15,15 @@ const { g, grupos } = Astro.props;
 <Base tono="portfolio" titulo={`Proyectos: ${g.nombre}`} descripcion={`Proyectos de Javier Maciá. ${g.nombre}: ${g.texto}`}>
   <CabeceraPagina tono="portfolio" titulo={g.nombre} texto={g.texto} />
   <div class="contenedor pagina-cuerpo pagina-proyectos">
+    <a class="volver" href="/portfolio">Todas las carpetas</a>
     <nav class="temas-nav" aria-label="Carpetas de proyectos">
-      <a class="volver" href="/portfolio">Todas las carpetas</a>
       <ul>
         {grupos.map((o) => <li><a href={o.href} aria-current={o.slug === g.slug ? "page" : undefined}>{o.nombre}</a></li>)}
       </ul>
     </nav>
-    <h2 class="solo-lectores">Proyectos de esta carpeta</h2>
-    <div class="rejilla-tarjetas">{g.proyectos.map((p) => <Tarjeta tipo="proyecto" entrada={p} />)}</div>
+    <div class="carpeta-abierta">
+      <h2 class="solo-lectores">Proyectos de esta carpeta</h2>
+      {g.proyectos.map((p) => <Tarjeta tipo="proyecto" entrada={p} />)}
+    </div>
   </div>
 </Base>
