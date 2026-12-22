@@ -1,0 +1,89 @@
+---
+// Caso de presupuesto de medios. Cifras en miles de euros, calculadas en MATLAB:
+// https://github.com/javiidv02/modulo-lipschitz/tree/main/casos/presupuesto-medios
+interface Props { mini?: boolean }
+const { mini = false } = Astro.props;
+const canales = [
+  { n: "Televisión", a: 830, b: 929 },
+  { n: "Buscadores", a: 448, b: 455 },
+  { n: "Redes sociales", a: 313, b: 219 },
+  { n: "Exterior", a: 119, b: 83 },
+  { n: "Prensa", a: 78, b: 102 },
+];
+const cambios = [
+  { n: "Recorte del 5 %", a: 89, b: 105 },
+  { n: "Sube el mínimo de exterior", a: 24, b: 24 },
+  { n: "Baja el tope del 4.º trimestre", a: 48, b: 72 },
+  { n: "Todo a la vez", a: 113, b: 116 },
+];
+const paneles = [
+  { t: "Inversión anual por canal", filas: canales, max: 929, claves: ["Reparto de partida", "Propuesta"], tono: "reparto" },
+  { t: "Inversión que cambia ante cada imprevisto", filas: cambios, max: 116, claves: ["Para seguir siendo válido", "Para volver a ser el mejor"], tono: "cambio" },
+];
+const datos = [
+  { n: "1,79 M€", t: "Presupuesto del ejemplo, repartido entre cinco canales y cuatro trimestres." },
+  { n: "+177.000 €", t: "Beneficio que añade la propuesta frente al reparto de partida, con el mismo presupuesto." },
+  { n: "105.000 €", t: "Inversión que hay que cambiar para volver al mejor plan si recortan un 5 %." },
+];
+---
+{mini ? (
+  <svg class="vp-mini" viewBox="0 0 360 140" aria-hidden="true" preserveAspectRatio="xMidYMid meet">
+    <path d="M64 16 V126 H306" fill="none" stroke="#C3CFDD" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+    {canales.map((c, i) => (
+      <g>
+        <rect x={78 + i * 45} y={125 - c.a / 9} width="14" height={c.a / 9} fill="#B3C0D0" />
+        <rect x={94 + i * 45} y={125 - c.b / 9} width="14" height={c.b / 9} fill={i === 0 ? "#B4531F" : "#2C527F"} />
+      </g>
+    ))}
+  </svg>
+) : (
+  <figure class="vp vp-tecnico">
+    <figcaption class="vp-cab">
+      <strong>El plan propuesto y lo que cuesta cada imprevisto</strong>
+      <span>Cifras en miles de euros. El segundo gráfico compara mover lo mínimo para cumplir los límites con volver al mejor plan posible.</span>
+    </figcaption>
+    <div class="vp-cuerpo vp-grafico">
+      <div class="vp-pareja">
+        {paneles.map((p) => (
+          <div class={`vb vb-${p.tono}`}>
+            <p class="vp-pareja-tit">{p.t}</p>
+            <p class="vb-claves" aria-hidden="true">{p.claves.map((c, i) => <span class={`vb-clave vb-c${i + 1}`}>{c}</span>)}</p>
+            <ul class="vb-lista">
+              {p.filas.map((f) => (
+                <li>
+                  <span class="vb-nombre">{f.n}</span>
+                  {[f.a, f.b].map((v, i) => (
+                    <span class="vb-fila">
+                      <span class="vb-pista"><span class={`vb-barra vb-c${i + 1}`} style={`width:${((100 * v) / p.max).toFixed(1)}%`}></span></span>
+                      <span class="vb-valor"><span class="vb-oculto">{p.claves[i]}: </span>{v}</span>
+                    </span>
+                  ))}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+      <ul class="vp-datos vp-datos-tres vb-datos">
+        {datos.map((d) => <li><strong>{d.n}</strong><span>{d.t}</span></li>)}
+      </ul>
+    </div>
+  </figure>
+)}
+<style is:global>
+  .vb-claves { display: flex; flex-wrap: wrap; gap: .3rem 1rem; margin: 0 0 .9rem; font-size: .82rem; color: var(--tenue); }
+  .vb-clave { display: inline-flex; align-items: center; gap: .4rem; background: none; }
+  .vb-clave::before { content: ""; width: .8rem; height: .8rem; background: var(--vb); }
+  .vb .vb-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: .8rem; }
+  .vb-lista li { display: grid; gap: .2rem; }
+  .vb-nombre { font-size: .86rem; color: var(--tinta); }
+  .vb-fila { display: grid; grid-template-columns: 1fr 2.4rem; align-items: center; gap: .5rem; }
+  .vb-barra { display: block; height: .75rem; background: var(--vb); }
+  .vb-valor { font: 400 .8rem var(--mono); color: var(--tenue); text-align: right; }
+  .vb-reparto .vb-c1 { --vb: #A9B7C8; }
+  .vb-reparto .vb-c2, .vb-cambio .vb-c1 { --vb: #2C527F; }
+  .vb-cambio .vb-c2 { --vb: #B4531F; }
+  .vb-oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .vb-datos strong { white-space: nowrap; }
+  @media (max-width: 760px) { .vp .vp-datos.vb-datos li { grid-template-columns: 6.6rem 1fr; } }
+</style>

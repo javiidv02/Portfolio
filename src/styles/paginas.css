@@ -208,3 +208,6 @@ body.tono-portfolio main { background: #FFFFFF; }
 @media (min-width: 1200px) {
   .pagina-perfil .sobre-intro .prosa { display: flex; flex-direction: column; justify-content: center; padding: 1.35rem 1.75rem; }
 }
+
+/* Con cuatro proyectos, dos filas de dos: así no queda una tarjeta suelta */
+@media (min-width: 761px) { .pagina-proyectos .rejilla-pares { grid-template-columns: repeat(2, 1fr); } }

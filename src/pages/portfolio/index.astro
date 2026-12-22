@@ -7,10 +7,10 @@ import { publicados } from "../../data/util";
 const proyectos = publicados(await getCollection("proyectos"));
 ---
 <Base tono="portfolio" titulo="Proyectos" descripcion="Proyectos académicos y personales de Javier Maciá: planteamiento, método, resultados, límites y ficha técnica.">
-  <CabeceraPagina tono="portfolio" titulo="Proyectos" texto="Explico cada trabajo académico de principio a fin: problema, método, resultados y límites." />
+  <CabeceraPagina tono="portfolio" titulo="Proyectos" texto="Explico cada trabajo de principio a fin: problema, método, resultados y límites." />
   <div class="contenedor pagina-cuerpo pagina-proyectos">
     {proyectos.length ? (
-      <div class="rejilla-tarjetas">{proyectos.map((p) => <Tarjeta tipo="proyecto" entrada={p} />)}</div>
+      <div class={`rejilla-tarjetas ${proyectos.length === 4 ? "rejilla-pares" : ""}`}>{proyectos.map((p) => <Tarjeta tipo="proyecto" entrada={p} />)}</div>
     ) : (
       <p class="nota-vacia">Los proyectos se publicarán aquí cuando estén disponibles.</p>
     )}

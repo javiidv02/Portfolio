@@ -85,6 +85,8 @@ El módulo es **0,2** días por cada 1.000 impactos. Si se piden 5.000 más, el 
 
 Los módulos de ejemplos distintos no se comparan entre sí, porque cada uno tiene sus unidades. Sirven para saber, dentro de cada plan, cuánto puede costar un cambio.
 
+**¿Y en un caso más completo?** En [¿Cuánto aguanta un presupuesto de medios?](/portfolio/caso-presupuesto-medios) aplico la misma idea a cinco canales y cuatro trimestres.
+
 > **¿Prefieres la versión técnica?** El código en MATLAB de los tres ejemplos, las comprobaciones y la memoria completa están en [GitHub](https://github.com/javiidv02/modulo-lipschitz).
 
 ## Detalle técnico

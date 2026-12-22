@@ -2,9 +2,11 @@
 import VisualTFG from "./visuales/VisualTFG.astro";
 import VisualCancer from "./visuales/VisualCancer.astro";
 import VisualRAG from "./visuales/VisualRAG.astro";
+import VisualPresupuesto from "./visuales/VisualPresupuesto.astro";
 interface Props { visual?: string; mini?: boolean }
 const { visual, mini = false } = Astro.props;
 ---
 {visual === "tfg" && <VisualTFG mini={mini} />}
 {visual === "cancer" && <VisualCancer mini={mini} />}
 {visual === "rag" && <VisualRAG mini={mini} />}
+{visual === "presupuesto" && <VisualPresupuesto mini={mini} />}
