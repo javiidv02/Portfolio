@@ -209,74 +209,87 @@ body.tono-portfolio main { background: #FFFFFF; }
   .pagina-perfil .sobre-intro .prosa { display: flex; flex-direction: column; justify-content: center; padding: 1.35rem 1.75rem; }
 }
 
-/* ── Carpetas por tema (src/data/temas.ts) ──
-   /portfolio: cada carpeta deja ver los gráficos de sus proyectos, que asoman más al señalarla.
-   /portfolio/temas/[tema]: la carpeta abierta, con las demás como pestañas. */
-.pagina-proyectos { --carpeta: #DCE8F6; --carpeta-fondo: #A9C0DB; }
-.carpetas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.25rem; margin: 0; padding: 0; list-style: none; }
+/* ── Explorador de proyectos (ExploradorProyectos.astro) ──
+   Las carpetas forman una fila fija y la abierta se prolonga hasta el panel con su contenido.
+   En móvil van de dos en dos y la abierta se distingue por el color. */
+.pagina-proyectos { --carpeta: #DCE8F6; --carpeta-fondo: #A9C0DB; --hueco: 1rem; }
+.tono-portfolio:has(.pagina-proyectos) .cabecera { view-transition-name: cabecera; }
+.tono-portfolio:has(.pagina-proyectos) .tabbar { view-transition-name: tabbar; }
+/* Cabecera más baja: las carpetas y los primeros proyectos se ven sin desplazarse */
+@media (min-width: 761px) { body:has(.pagina-proyectos) .banda:not(.tono-inicio) .banda-dentro { padding-block: 1.9rem !important; } }
+.carpetas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--hueco); margin: 0 0 var(--hueco); padding: 0; list-style: none; }
 .carpeta { position: relative; display: flex; flex-direction: column; }
 .carpeta-pestana {
   align-self: flex-start; margin-bottom: -1px; padding: .35rem 1.8rem .2rem 1rem;
   background: var(--carpeta-fondo); clip-path: polygon(0 0, calc(100% - 1rem) 0, 100% 100%, 0 100%);
   font-size: .82rem; font-weight: 500; line-height: 1.4; color: var(--tinta);
 }
-.carpeta-fondo { position: relative; display: flex; gap: .6rem; height: 5.5rem; padding: .7rem 1rem 0; background: var(--carpeta-fondo); overflow: hidden; }
+.carpeta-fondo { position: relative; display: flex; gap: .6rem; height: 4.75rem; padding: .7rem 1rem 0; background: var(--carpeta-fondo); overflow: hidden; }
 /* Sombra del frente sobre las hojas */
 .carpeta-fondo::after { content: ""; position: absolute; inset: auto 0 0; height: .6rem; background: linear-gradient(transparent, rgba(21, 32, 51, .16)); }
 .carpeta-hoja {
   flex: 0 1 8.5rem; min-width: 0; height: 6.5rem; padding: .5rem .35rem;
   background: #fff; box-shadow: 0 1px 5px rgba(21, 32, 51, .16);
-  transform: translateY(.5rem); transition: transform .28s cubic-bezier(.2, .7, .3, 1);
+  transform: translateY(.7rem); transition: transform .28s cubic-bezier(.2, .7, .3, 1);
 }
-.carpeta-hoja:nth-child(2) { transform: translateY(.9rem); }
+.carpeta-hoja:nth-child(2) { transform: translateY(1.1rem); }
 .carpeta-hoja .vp-mini { display: block; width: 100%; height: auto; }
-.carpeta-frente { flex: 1; padding: .85rem 1rem 1rem; background: var(--carpeta); }
-.carpeta h2 { margin: 0; font-size: 1.15rem; line-height: 1.25; }
-.carpeta h2 a { color: #23436A; text-decoration: none; }
-.carpeta h2 a:focus-visible { outline: none; }
+.carpeta-frente { flex: 1; padding: .8rem 1rem .9rem; background: var(--carpeta); }
+.carpeta-frente a { font-size: 1.12rem; font-weight: 600; line-height: 1.25; color: #23436A; text-decoration: none; }
+.carpeta-frente a:focus-visible { outline: none; }
 /* Toda la carpeta es pulsable, también el fondo con las hojas */
-.carpeta h2 a::after { content: ""; position: absolute; inset: 0; }
-.carpeta:has(a:focus-visible) { outline: 3px solid var(--acento); outline-offset: 5px; }
-.carpeta:hover .carpeta-hoja, .carpeta:focus-within .carpeta-hoja { transform: translateY(-.15rem); }
-.carpeta:hover h2 a { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .22em; }
-.carpeta-texto { margin: .25rem 0 0; font-size: .92rem; line-height: 1.45; color: #44526A; }
+.carpeta-frente a::after { content: ""; position: absolute; inset: 0; }
+.carpeta:has(a:focus-visible) { outline: 3px solid var(--acento); outline-offset: 3px; z-index: 1; }
+.carpeta:hover .carpeta-hoja, .carpeta:focus-within .carpeta-hoja, .carpeta.abierta .carpeta-hoja { transform: translateY(-.1rem); }
+.carpeta:hover a { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .22em; }
+/* Con una carpeta abierta, las demás pasan a segundo plano */
+.con-abierta .carpeta:not(.abierta) { --carpeta: #EFF4FA; --carpeta-fondo: #CFDCEB; }
+.carpeta.abierta a { text-decoration: none; }
 
-.pagina-proyectos > .volver { margin: 0 0 1.1rem; }
-.temas-nav ul { display: flex; gap: .4rem; margin: 0 0 -1px; padding: 0; list-style: none; }
-.temas-nav a {
-  display: flex; align-items: center; min-height: 2.75rem; padding: 0 2rem 0 1.25rem;
-  background: #EEF2F7; clip-path: polygon(0 0, calc(100% - 1.2rem) 0, 100% 100%, 0 100%);
-  font-size: .95rem; color: var(--acento); text-decoration: none; transition: background .2s;
-}
-.temas-nav a:hover { background: #E3EBF5; }
-.temas-nav a[aria-current] { background: var(--carpeta); font-weight: 600; color: #23436A; }
-.temas-nav a:focus-visible { outline: 3px solid var(--acento); outline-offset: -3px; }
-.carpeta-abierta { display: grid; gap: 1.25rem; padding: 1.5rem; background: var(--carpeta); }
-.carpeta-abierta .tarjeta { background: #fff; border-color: transparent; }
-.carpeta-abierta .tarjeta .etiquetas li { background: var(--fondo); }
-.solo-lectores { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.contenido-carpeta { padding: 1.4rem 1.5rem 1.5rem; background: #EFF4FA; }
+.con-abierta .contenido-carpeta { background: var(--carpeta); }
+.contenido-carpeta > header { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem 1rem; margin-bottom: 1.1rem; }
+.contenido-carpeta h2 { margin: 0; font-size: 1.5rem; line-height: 1.25; color: #23436A; }
+.contenido-carpeta > header p { margin: 0; color: #44526A; }
+.contenido-carpeta > header a { margin-left: auto; padding: .35rem 0; font-weight: 500; color: var(--acento); text-underline-offset: .22em; }
+.fichas { display: grid; gap: .75rem; margin: 0; padding: 0; list-style: none; }
+.fichas .tarjeta { background: #fff; border-color: transparent; }
+.fichas .tarjeta .etiquetas li { background: var(--fondo); }
+/* En la lista completa cada ficha enseña lo justo para elegir */
+.pagina-proyectos:not(.con-abierta) :is(.tarjeta-contexto, .etiquetas, .tarjeta-pie) { display: none; }
 @media (min-width: 761px) {
   /* Ficha apaisada: gráfico a la izquierda y texto a la derecha */
-  .carpeta-abierta .tarjeta { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); grid-template-rows: repeat(5, auto) 1fr; column-gap: 2rem; row-gap: .6rem; padding: 0 2rem 0 0; }
-  .carpeta-abierta .tarjeta > * { grid-column: 2; }
-  .carpeta-abierta .tarjeta > .tarjeta-visual { grid-column: 1; grid-row: 1 / -1; height: auto; min-height: 17rem; margin: 0; padding: 1.5rem; border: 0; }
-  .carpeta-abierta .tarjeta > .tarjeta-meta { padding-top: 1.6rem; }
-  .carpeta-abierta .tarjeta h3 { font-size: 1.4rem; line-height: 1.3; }
-  .carpeta-abierta .tarjeta .tarjeta-resumen { font-size: 1.02rem; line-height: 1.55; }
-  .carpeta-abierta .tarjeta .etiquetas { margin-top: .2rem; }
-  .carpeta-abierta .tarjeta > .tarjeta-pie { align-self: end; margin-top: .6rem; padding-bottom: 1.4rem; }
+  .fichas .tarjeta { display: grid; grid-template-columns: 13rem minmax(0, 1fr); column-gap: 1.75rem; row-gap: .35rem; align-content: center; padding: 1.1rem 1.75rem 1.1rem 0; }
+  .fichas .tarjeta > * { grid-column: 2; }
+  .fichas .tarjeta > .tarjeta-visual { grid-column: 1; grid-row: 1 / span 7; height: auto; margin: -1.1rem 0; padding: .9rem; border: 0; }
+  .fichas .tarjeta h3 { font-size: 1.2rem; line-height: 1.3; }
+  .pagina-proyectos:not(.con-abierta) .fichas .tarjeta > .tarjeta-visual { grid-row: 1 / span 3; }
+  .con-abierta .fichas .tarjeta { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); row-gap: .55rem; }
+  .con-abierta .fichas .tarjeta h3 { font-size: 1.35rem; }
+  .con-abierta .carpeta.abierta::before { content: ""; position: absolute; inset: 100% 0 auto; height: calc(var(--hueco) + 1px); margin-top: -1px; background: var(--carpeta); }
 }
 @media (max-width: 760px) {
-  .carpetas { gap: 1rem .75rem; }
-  .carpeta-fondo { height: 4.75rem; padding-inline: .75rem; gap: .4rem; }
+  .pagina-proyectos { --hueco: .75rem; }
+  .carpetas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .carpeta-fondo { height: 3.5rem; padding-inline: .75rem; gap: .4rem; }
+  .carpeta-hoja { flex-basis: 6rem; }
   .carpeta-pestana { padding-left: .75rem; }
-  .carpeta-frente { padding: .7rem .75rem .85rem; }
-  .carpeta h2 { font-size: 1.05rem; }
-  .carpeta-texto { font-size: .88rem; }
-  .temas-nav { margin-bottom: 1rem; }
-  .temas-nav ul { display: grid; grid-template-columns: 1fr 1fr; }
-  .temas-nav a { padding: 0 .8rem; clip-path: none; font-size: .9rem; }
-  .carpeta-abierta { margin-inline: -.5rem; padding: .75rem; }
+  .carpeta-frente { padding: .6rem .75rem .7rem; }
+  .carpeta-frente a { font-size: 1rem; }
+  .contenido-carpeta { padding: 1rem .75rem .75rem; }
+  .contenido-carpeta h2 { font-size: 1.3rem; }
+  .contenido-carpeta > header a { margin-left: 0; padding: .6rem 0; }
+  /* Lista completa: miniatura junto al título */
+  .pagina-proyectos:not(.con-abierta) .tarjeta-resumen { display: none; }
+  .pagina-proyectos:not(.con-abierta) .tarjeta { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); column-gap: .85rem; row-gap: .3rem; padding: .85rem .85rem .85rem 0; }
+  .pagina-proyectos:not(.con-abierta) .tarjeta > * { grid-column: 2; }
+  .pagina-proyectos:not(.con-abierta) .tarjeta > .tarjeta-visual { grid-column: 1; grid-row: 1 / span 2; height: auto; margin: -.85rem 0; padding: .4rem; border: 0; }
 }
-@media (max-width: 1000px) { .carpetas { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Cambio de carpeta: el marco no se mueve; las fichas se desplazan a su nuevo sitio y el panel cambia de contenido */
+html[data-explorador]::view-transition-old(contenido) { display: none !important; }
+html[data-explorador]::view-transition-new(contenido) { animation: none !important; opacity: 1 !important; }
+@media (prefers-reduced-motion: no-preference) {
+  html[data-explorador]::view-transition-group(*) { animation-duration: .36s; animation-timing-function: cubic-bezier(.2, .7, .2, 1); }
+}
 @media (prefers-reduced-motion: reduce) { .carpeta-hoja { transition: none; } }

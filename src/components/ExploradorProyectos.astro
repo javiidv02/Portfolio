@@ -1,0 +1,60 @@
+---
+// Página Proyectos: las carpetas siempre a la vista y, debajo, el contenido de la abierta (o todos los proyectos).
+// Lo comparten /portfolio y /portfolio/temas/[tema], así que al cambiar de carpeta solo se mueve el contenido.
+import Tarjeta from "./Tarjeta.astro";
+import VisualProyecto from "./VisualProyecto.astro";
+import type { carpetas } from "../data/temas";
+interface Props { grupos: ReturnType<typeof carpetas>; abierta?: string }
+const { grupos, abierta } = Astro.props;
+const g = grupos.find((x) => x.slug === abierta);
+const cuantos = (n: number) => (n === 1 ? "1 proyecto" : `${n} proyectos`);
+const filas = (g ? [g] : grupos).flatMap((c) => c.proyectos.map((p) => ({ p, carpeta: c.nombre })));
+---
+<div class:list={["contenedor pagina-cuerpo pagina-proyectos", { "con-abierta": g }]}>
+  <nav aria-label="Carpetas de proyectos">
+    <ul class="carpetas">
+      {grupos.map((c) => (
+        <li class:list={["carpeta", { abierta: c === g }]} transition:name={`carpeta-${c.slug}`}>
+          <span class="carpeta-pestana">{cuantos(c.proyectos.length)}</span>
+          <div class="carpeta-fondo" aria-hidden="true">
+            {c.proyectos.slice(0, 2).map((p) => <div class="carpeta-hoja"><VisualProyecto visual={p.data.visual} mini /></div>)}
+          </div>
+          <div class="carpeta-frente"><a href={c.href} aria-current={c === g ? "page" : undefined}>{c.nombre}</a></div>
+        </li>
+      ))}
+    </ul>
+  </nav>
+  <section class="contenido-carpeta" aria-labelledby="t-carpeta" transition:name="contenido-carpeta">
+    <header>
+      <h2 id="t-carpeta">{g ? g.nombre : "Todos los proyectos"}</h2>
+      <p>{g ? g.texto : "Ordenados por carpeta."}</p>
+      {g && <a href="/portfolio">Ver todos los proyectos</a>}
+    </header>
+    <ul class="fichas">
+      {filas.map(({ p, carpeta }) => (
+        <li transition:name={`proyecto-${p.id}`}><Tarjeta tipo="proyecto" entrada={p} carpeta={g ? undefined : carpeta} /></li>
+      ))}
+    </ul>
+  </section>
+</div>
+
+<script>
+  // Al pasar de una carpeta a otra se conservan la posición de la página y el foco del teclado
+  const esExplorador = (u: URL) => /^\/portfolio(\/temas\/[^/]+)?\/?$/.test(u.pathname);
+  let previo: { y: number; foco: boolean } | null = null;
+  document.addEventListener("astro:before-preparation", (e) => {
+    const dentro = esExplorador(e.from) && esExplorador(e.to);
+    previo = dentro && e.navigationType !== "traverse"
+      ? { y: window.scrollY, foco: !!document.activeElement?.matches(".pagina-proyectos a:focus-visible") }
+      : null;
+    if (!dentro) delete document.documentElement.dataset.explorador;
+    else document.documentElement.dataset.explorador = "";
+  });
+  document.addEventListener("astro:after-swap", () => {
+    if (!previo) return;
+    document.documentElement.dataset.explorador = "";
+    window.scrollTo({ top: previo.y, behavior: "instant" });
+    if (previo.foco) (document.querySelector<HTMLElement>(".carpeta.abierta a") ?? document.querySelector<HTMLElement>(".carpeta a"))?.focus({ preventScroll: true });
+    previo = null;
+  });
+</script>
