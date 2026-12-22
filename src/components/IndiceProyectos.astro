@@ -1,0 +1,105 @@
+---
+// Página Proyectos: índice por temas. Al señalar un tema (o al tocarlo en móvil) se despliega el esquema de sus
+// proyectos, con los apartados reales de cada uno enlazados. Lo comparten /portfolio y /portfolio/temas/[tema].
+import { render } from "astro:content";
+import VisualProyecto from "./VisualProyecto.astro";
+import type { carpetas } from "../data/temas";
+interface Props { grupos: ReturnType<typeof carpetas>; abierto?: string }
+const { grupos, abierto } = Astro.props;
+const temas = await Promise.all(grupos.map(async (g) => ({
+  ...g,
+  proyectos: await Promise.all(g.proyectos.map(async (p) => ({
+    id: p.id,
+    ...p.data,
+    apartados: (await render(p)).headings.filter((h) => h.depth === 2),
+  }))),
+})));
+---
+<div class="contenedor pagina-cuerpo pagina-proyectos">
+  <ul class="indice-temas" data-indice style={`--temas: ${temas.length}`}>
+    {temas.map((t) => (
+      <li class:list={["tema", { abierto: t.slug === abierto }]}>
+        <a class="tema-nombre" href={t.href} aria-expanded={t.slug === abierto ? "true" : "false"} aria-controls={`esquema-${t.slug}`}>
+          <strong>{t.nombre}</strong>
+          <span>{t.texto}</span>
+        </a>
+        <div class="esquema" id={`esquema-${t.slug}`}>
+          <ul class="esquema-dentro">
+            {t.proyectos.map((p) => (
+              <li class="rama">
+                <div class="rama-texto">
+                  <h2><a href={`/portfolio/${p.id}`}>{p.titulo}</a></h2>
+                  <p>{p.resumen}</p>
+                </div>
+                {p.visual && <a class="rama-visual" href={`/portfolio/${p.id}`} tabindex="-1" aria-hidden="true"><VisualProyecto visual={p.visual} mini /></a>}
+                <ul class="apartados" aria-label={`Apartados de «${p.titulo}»`}>
+                  {p.apartados.map((h, i) => <li style={`--i: ${i}`}><a href={`/portfolio/${p.id}#${h.slug}`}>{h.text}</a></li>)}
+                </ul>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </li>
+    ))}
+  </ul>
+</div>
+
+<script>
+  document.addEventListener("astro:page-load", () => {
+    const indice = document.querySelector<HTMLElement>("[data-indice]");
+    if (!indice || indice.dataset.listo) return;
+    indice.dataset.listo = "";
+    const ancha = matchMedia("(min-width: 900px)");
+    const temas = [...indice.querySelectorAll<HTMLElement>(".tema")];
+    const enlace = (t: HTMLElement) => t.querySelector<HTMLAnchorElement>(".tema-nombre")!;
+    const poner = (t: HTMLElement, si: boolean) => {
+      t.classList.toggle("abierto", si);
+      enlace(t).setAttribute("aria-expanded", String(si));
+    };
+    // Tramo en color del tronco: va del tema señalado a sus proyectos
+    const trazar = () => {
+      const t = temas.find((o) => o.classList.contains("abierto"));
+      if (!t || !ancha.matches) return;
+      const base = indice.getBoundingClientRect().top;
+      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+      const y = (el: Element, r: number) => el.getBoundingClientRect().top - base + r * rem;
+      const puntos = [y(enlace(t), 2.3), ...[...t.querySelectorAll(".rama h2")].map((h) => y(h, 1))];
+      const desde = Math.min(...puntos);
+      indice.style.setProperty("--desde", `${desde}px`);
+      indice.style.setProperty("--largo", `${Math.max(...puntos) - desde + 2}px`);
+    };
+    const abrir = (t: HTMLElement) => { temas.forEach((o) => poner(o, o === t)); trazar(); };
+    // La dirección recuerda el tema elegido: al volver de un proyecto, sigue abierto
+    const recordar = (t: HTMLElement) => history.replaceState(history.state, "", enlace(t).href);
+    // En pantalla ancha siempre hay un esquema a la vista; en móvil se empieza con los temas recogidos
+    const ajustar = () => { if (ancha.matches) abrir(temas.find((t) => t.classList.contains("abierto")) ?? temas[0]); };
+    ajustar();
+    let espera: number | undefined;
+    temas.forEach((t) => {
+      const a = enlace(t);
+      // Si el ratón va hacia el esquema (a la derecha), cruzar otros temas de camino no lo cambia
+      let x = 0, y = 0;
+      const apuntar = (e: PointerEvent) => {
+        if (!ancha.matches || e.pointerType !== "mouse" || t.classList.contains("abierto")) return;
+        const haciaEsquema = e.type === "pointermove" && e.clientX - x > Math.abs(e.clientY - y) * 0.4;
+        x = e.clientX; y = e.clientY;
+        clearTimeout(espera);
+        espera = window.setTimeout(() => abrir(t), haciaEsquema ? 260 : 70);
+      };
+      a.addEventListener("pointerenter", apuntar);
+      a.addEventListener("pointermove", apuntar);
+      a.addEventListener("pointerleave", () => clearTimeout(espera));
+      a.addEventListener("focus", () => { if (ancha.matches && a.matches(":focus-visible")) abrir(t); });
+      a.addEventListener("click", (e) => {
+        if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+        e.preventDefault();
+        clearTimeout(espera);
+        if (ancha.matches) { abrir(t); recordar(t); }
+        else poner(t, !t.classList.contains("abierto"));
+      });
+      t.querySelector(".esquema")!.addEventListener("click", (e) => { if ((e.target as Element).closest("a")) recordar(t); }, { capture: true });
+    });
+    ancha.addEventListener("change", ajustar);
+    new ResizeObserver(trazar).observe(indice);
+  });
+</script>

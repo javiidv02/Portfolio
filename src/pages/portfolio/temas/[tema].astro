@@ -1,7 +1,7 @@
 ---
 import Base from "../../../layouts/Base.astro";
 import CabeceraPagina from "../../../components/CabeceraPagina.astro";
-import ExploradorProyectos from "../../../components/ExploradorProyectos.astro";
+import IndiceProyectos from "../../../components/IndiceProyectos.astro";
 import { getCollection } from "astro:content";
 import { publicados } from "../../../data/util";
 import { carpetas } from "../../../data/temas";
@@ -13,6 +13,6 @@ export async function getStaticPaths() {
 const { g, grupos } = Astro.props;
 ---
 <Base tono="portfolio" titulo={`Proyectos: ${g.nombre}`} descripcion={`Proyectos de Javier Maciá. ${g.nombre}: ${g.texto}`}>
-  <CabeceraPagina tono="portfolio" titulo="Proyectos" texto="Abre una carpeta o entra directamente en un proyecto." />
-  <ExploradorProyectos grupos={grupos} abierta={g.slug} />
+  <CabeceraPagina tono="portfolio" titulo="Proyectos" texto="Cada tema despliega sus proyectos y lo que explico en cada uno." />
+  <IndiceProyectos grupos={grupos} abierto={g.slug} />
 </Base>

@@ -38,7 +38,7 @@ src/
   pages/
     index.astro                 Portada: hero, capacidades, proyectos, trayectoria, ideas (condicional), contacto
     sobre-mi.astro              «Perfil»: introducción, experiencia, formación, certificaciones, herramientas
-    portfolio/index.astro, portfolio/temas/[tema].astro, portfolio/[id].astro   Explorador de carpetas (components/ExploradorProyectos.astro), la misma vista con una carpeta abierta y ficha (lectura + lateral sticky con ficha, documento y siguiente)
+    portfolio/index.astro, portfolio/temas/[tema].astro, portfolio/[id].astro   Índice desplegable por temas (components/IndiceProyectos.astro), el mismo con un tema abierto y ficha (lectura + lateral sticky con ficha, documento y siguiente)
     posts/index.astro, posts/[id].astro           «Ideas» (preparadas; /posts redirige a / si no hay publicados)
     privacidad.astro            Política de privacidad (RGPD)
     robots.txt.ts, sitemap.xml.ts, 404.astro      SEO técnico y página 404

@@ -1,8 +1,8 @@
 import type { CollectionEntry } from "astro:content";
 
-// Carpetas de la página Proyectos, en el orden en que se muestran. Las que no tienen proyectos publicados no aparecen.
-// Dentro de cada una van del más reciente al más antiguo; con `enOrden`, al revés (primero el TFG y luego su continuación).
-// Para añadir una, basta con sumarla aquí y usar su nombre en el campo `tema` del proyecto.
+// Temas del índice de Proyectos, en el orden en que se muestran. Los que no tienen proyectos publicados no aparecen.
+// Dentro de cada uno van del más reciente al más antiguo; con `enOrden`, al revés (primero el TFG y luego su continuación).
+// Para añadir uno, basta con sumarlo aquí y usar su nombre en el campo `tema` del proyecto.
 export const temas = [
   { nombre: "TFG", slug: "tfg", texto: "Mi Trabajo de Fin de Grado y su continuación.", enOrden: true },
   { nombre: "Optimización", slug: "optimizacion", texto: "Decidir el mejor reparto cuando hay límites.", enOrden: false },
