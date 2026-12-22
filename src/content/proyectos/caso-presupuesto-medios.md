@@ -3,6 +3,7 @@ titulo: "¿Cómo repartir un presupuesto de medios?"
 resumen: "Estimo lo que gana cada canal, busco el reparto que más gana y calculo de dónde quitar si recortan el presupuesto."
 fecha: 2026-12-22
 etiquetas: ["Optimización", "Marketing", "MATLAB"]
+tema: "Optimización"
 tipo: "Personal"
 contexto: "Caso de uso de mi TFG con datos publicados y simulados (2026)"
 repositorio: "https://github.com/javiidv02/modulo-lipschitz/tree/main/casos/presupuesto-medios"

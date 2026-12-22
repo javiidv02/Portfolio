@@ -3,6 +3,7 @@ titulo: "¿Benigno o maligno? Modelos para apoyar el diagnóstico de cáncer"
 resumen: "Comparamos cuatro técnicas de clasificación para distinguir tumores benignos de malignos y saber cuál acierta más."
 fecha: 2023-06-10
 etiquetas: ["R", "Machine learning", "Clasificación"]
+tema: "Machine Learning"
 tipo: "Académico"
 contexto: "Trabajo académico en equipo (2023)"
 ficha:

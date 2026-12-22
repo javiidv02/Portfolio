@@ -1,6 +1,7 @@
 import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
+import { nombresTemas } from "./data/temas";
 
 // Cada proyecto es un archivo .md dentro de src/content/proyectos/
 const proyectos = defineCollection({
@@ -10,6 +11,7 @@ const proyectos = defineCollection({
     resumen: z.string(), // una o dos frases para la lista
     fecha: z.coerce.date(),
     etiquetas: z.array(z.string()).default([]),
+    tema: z.enum(nombresTemas), // grupo en la página Proyectos (src/data/temas.ts)
     tipo: z.enum(["TFG", "Académico", "Personal"]).default("Académico"), // origen del proyecto (nunca se presenta como encargo de cliente)
     contexto: z.string().default(""), // una línea con el contexto real: título, institución, curso, equipo…
     repositorio: z.string().url().optional(), // enlace a GitHub con el detalle técnico

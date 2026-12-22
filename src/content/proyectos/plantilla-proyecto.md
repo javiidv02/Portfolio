@@ -3,6 +3,7 @@ titulo: "Título del proyecto"
 resumen: "Una o dos frases que expliquen qué pregunta querías responder."
 fecha: 2026-12-19
 etiquetas: ["Python", "Inferencia causal"]
+tema: "Machine Learning" # grupo en la página Proyectos; las opciones están en src/data/temas.ts
 repositorio: "https://github.com/javiidv02/nombre-del-repositorio"
 borrador: true
 ---

@@ -3,6 +3,7 @@ titulo: "Si cambian los datos, ¿cuál es ahora el mejor plan?"
 resumen: "Sigo el ejemplo de la fábrica de mi TFG para ver cuándo basta con ajustar el plan y cuándo conviene cambiarlo entero."
 fecha: 2026-12-22
 etiquetas: ["Optimización", "Programación lineal", "MATLAB"]
+tema: "TFG"
 tipo: "Personal"
 contexto: "Continuación de mi TFG, desarrollada por mi cuenta (2026)"
 repositorio: "https://github.com/javiidv02/modulo-lipschitz/tree/main/segunda-parte"

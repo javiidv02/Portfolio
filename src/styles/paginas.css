@@ -209,5 +209,15 @@ body.tono-portfolio main { background: #FFFFFF; }
   .pagina-perfil .sobre-intro .prosa { display: flex; flex-direction: column; justify-content: center; padding: 1.35rem 1.75rem; }
 }
 
-/* Con cuatro proyectos, dos filas de dos: así no queda una tarjeta suelta */
-@media (min-width: 761px) { .pagina-proyectos .rejilla-pares { grid-template-columns: repeat(2, 1fr); } }
+/* Proyectos agrupados por temática (src/data/temas.ts). En escritorio cada grupo ocupa tantas
+   columnas como tarjetas tiene, hasta tres; en tablet y móvil los grupos van uno debajo de otro. */
+.temas { display: grid; gap: 2.5rem 1.25rem; }
+.tema { min-width: 0; }
+.tema h2 { margin: 0; font-size: 1.35rem; line-height: 1.3; color: var(--acento); }
+.tema-texto { margin: .2rem 0 1rem; padding-bottom: .8rem; border-bottom: 1px solid var(--linea); font-size: .95rem; line-height: 1.45; color: var(--tenue); }
+@media (min-width: 1200px) {
+  .temas { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .tema { grid-column: span var(--n); display: flex; flex-direction: column; }
+  /* La fila de etiquetas absorbe la diferencia de altura: los pies quedan alineados entre grupos vecinos */
+  .tema .rejilla-tarjetas { flex: 1; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); grid-template-rows: repeat(5, auto) 1fr auto; }
+}

@@ -3,6 +3,7 @@ titulo: "Un asistente que investiga por ti"
 resumen: "Automatizo la investigación de un tema: el asistente busca fuentes, redacta un informe y responde preguntas sobre él."
 fecha: 2024-06-14
 etiquetas: ["Python", "IA generativa", "RAG", "Web scraping"]
+tema: "Inteligencia Artificial"
 tipo: "Académico"
 contexto: "Proyecto de curso de Python e IA generativa (2024)"
 ficha:

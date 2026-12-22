@@ -33,7 +33,7 @@ src/
                                 certificaciones y herramientas (con URL oficial por método/herramienta)
   data/util.ts                  formatoFecha, formatoMes, publicados, minutosLectura
   content.config.ts             Esquemas de proyectos (tipo, contexto, ficha, visual, borrador…) y posts
-  content/proyectos/*.md        3 proyectos publicados + plantilla (borrador)
+  content/proyectos/*.md        proyectos publicados + plantilla (borrador); `tema` decide su grupo en /portfolio (data/temas.ts)
   content/posts/*.md            1 artículo en borrador (la sección «Ideas» se muestra solo si hay publicados)
   pages/
     index.astro                 Portada: hero, capacidades, proyectos, trayectoria, ideas (condicional), contacto
