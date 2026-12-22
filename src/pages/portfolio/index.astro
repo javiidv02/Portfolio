@@ -21,7 +21,6 @@ const grupos = carpetas(publicados(await getCollection("proyectos")));
             <div class="carpeta-frente">
               <h2><a href={g.href}>{g.nombre}</a></h2>
               <p class="carpeta-texto">{g.texto}</p>
-              <ul class="carpeta-dentro">{g.proyectos.map((p) => <li>{p.data.titulo}</li>)}</ul>
             </div>
           </li>
         ))}
