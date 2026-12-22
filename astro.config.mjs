@@ -3,6 +3,7 @@ import { unified } from "@astrojs/markdown-remark";
 import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
 import contactoHandler from "./api/contacto.js";
+import editorTextos from "./scripts/editor-textos/servidor.mjs";
 
 // En `astro dev`, /api/contacto usa la misma función serverless que se despliega en Vercel.
 const contactoApiEnDev = {
@@ -22,6 +23,8 @@ const contactoApiEnDev = {
 
 export default defineConfig({
   site: "https://mi-portfolio-neon-chi.vercel.app",
+  // Editor de textos en la página: solo existe en `astro dev`, nunca en la web publicada
+  integrations: [editorTextos()],
   vite: {
     plugins: [contactoApiEnDev],
   },

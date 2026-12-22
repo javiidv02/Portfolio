@@ -15,7 +15,7 @@ export const perfil = {
   // Versión breve del resumen para móvil
   resumenCorto: "Mido el impacto real de acciones, campañas e inversión con experimentación e inferencia causal para optimizar presupuestos y justificar la rentabilidad.",
   // Fecha de la última revisión de la web
-  actualizado: "2026-12-20",
+  actualizado: "2026-12-22",
   // Fecha desde la que se cuentan los años de experiencia (puede ajustarse si se incluyen las prácticas)
   experienciaDesde: "2025-11-01",
   // Imagen de perfil en public/img/ (la tarjeta social es public/og-image.png)
@@ -27,47 +27,46 @@ export const perfil = {
   },
 };
 
-// «Sobre mí» desarrolla el mismo mensaje que la presentación inicial (perfil.resumen):
-// impacto real → validación con experimentación e inferencia causal → decisiones,
-// presupuestos, eficiencia y rentabilidad para el cliente.
+// «Sobre mí» desarrolla la portada (perfil.resumen) con más explicación: qué hago, cómo
+// lo hago, de dónde vengo y hacia dónde voy. Primera persona y frases cortas.
 export const sobreMi = [
-  "Soy estadístico de formación y trabajo como analista de medición de marketing en t2ó. Mido el impacto real de acciones, campañas e inversión: qué parte de los resultados se debe a la publicidad y qué parte habría ocurrido igualmente.",
-  "Para ello valido los datos con experimentación e inferencia causal: incrementalidad con Causal Impact, geo-experimentos con GeoLift (selección de mercados, potencia y efecto mínimo detectable) y modelos de atribución basados en regresión, sabiendo qué puede demostrar cada uno y qué no. En la práctica, separo el efecto de la publicidad de todo lo demás que influye en las ventas: la temporada, el precio, la competencia o el simple azar. En paralelo estoy desarrollando Marketing Mix Modeling.",
-  "Con esa base es posible planificar y decidir mejor: optimizar presupuestos, mejorar la eficiencia de las acciones y justificar la rentabilidad de las inversiones. En esta web muestro cómo trabajo, con sus límites, su incertidumbre y el detalle técnico de cada proyecto.",
+  "Soy estadístico de formación y trabajo como analista de medición de marketing en t2ó. Mido el impacto real de acciones, campañas e inversión para saber qué parte de los resultados se debe a la publicidad y qué parte habría ocurrido igualmente por la temporada, el precio, la competencia, el azar, etc.",
+  "Para ello aplico Causal Impact, geo-experimentos con GeoLift y modelos de atribución. Compruebo la significancia y la robustez de los resultados, y explico tanto al equipo como a los clientes qué demuestran, qué límites tienen y qué se recomienda. Con esa base se mejora la planificación, la toma de decisiones y la eficacia de las inversiones.",
+  "Ahora curso el Máster en Ciencia de Datos y me formo en Marketing Mix Modeling. Mi objetivo es crecer como marketing scientist, contribuir a la optimización presupuestaria, mejorar la eficiencia de las acciones y justificar la rentabilidad de las inversiones con evidencia estadística.",
 ];
 
-// Capacidades: cada tarjeta indica con honestidad el nivel (uso profesional, en desarrollo o proyectos)
+// Capacidades: cada tarjeta indica con honestidad el nivel (uso profesional, en formación o proyectos)
 export const capacidades = [
   {
     titulo: "Medición de marketing",
     nivel: "Uso profesional",
     texto:
-      "Evaluación del rendimiento publicitario, medición de incrementalidad y análisis de contribución. Trabajo con Causal Impact, geo-experimentos con GeoLift y modelos de atribución con regresión.",
+      "Mido la incrementalidad con Causal Impact, GeoLift y modelos de atribución con regresión. Con ello se conoce qué aporta cada campaña a los resultados.",
   },
   {
     titulo: "Inferencia causal y experimentación",
-    nivel: "Uso profesional y en curso",
+    nivel: "Uso profesional y formación",
     texto:
-      "Separo el efecto de la publicidad de la temporada, el precio o el azar. Trabajo con supuestos y diagramas causales, y con geo-experimentos (potencia y efecto mínimo detectable).",
+      "Preparo geo-experimentos: mercados, potencia y efecto mínimo detectable. Uso diagramas causales para hacer explícitos los supuestos y dar solidez a las conclusiones.",
   },
   {
     titulo: "Marketing Mix Modeling",
-    nivel: "En desarrollo",
+    nivel: "En formación",
     texto:
-      "Estoy desarrollando modelos de respuesta, saturación publicitaria, adstock y optimización de presupuestos para interpretar resultados y fundamentar recomendaciones de inversión.",
+      "Me formo en modelos de respuesta con adstock y saturación publicitaria. Con ellos se estudia cómo repartir mejor el presupuesto entre canales.",
   },
   {
     titulo: "Ciencia de datos e IA aplicada",
-    nivel: "Proyectos y desarrollo",
+    nivel: "Prácticas y proyectos",
     texto:
-      "Modelización estadística, automatización y soluciones analíticas con Python, R y SQL. Proyectos de optimización, clasificación y prototipos RAG con modelos de lenguaje.",
+      "Modelizo y automatizo con Python, R y SQL, y construyo dashboards en Power BI. Aplico optimización, clasificación e IA generativa en mis proyectos.",
   },
 ];
 
 export const ahora = [
-  { titulo: "Trabajo", texto: "Analista de medición de marketing en t2ó. Trabajo en formato híbrido desde Madrid." },
+  { titulo: "Trabajo", texto: "Medición de marketing en t2ó, en formato híbrido desde Madrid." },
   { titulo: "Estudio", texto: "Máster en Ciencia de Datos en la Universitat Oberta de Catalunya (UOC)." },
-  { titulo: "Exploro", texto: "Marketing Mix Modeling, diseño de experimentos e IA generativa aplicada al análisis." },
+  { titulo: "Interés", texto: "Marketing Mix Modeling e IA generativa aplicada al análisis." },
 ];
 
 // Del más reciente al más antiguo. "fechas" puede dejarse vacío. "logo": ruta en public/img/logos/ (opcional).
@@ -79,7 +78,7 @@ export const experiencia = [
     logo: "/img/logos/t2o.png",
     fechas: "Nov 2025 – actualidad",
     descripcion:
-      "Mido el efecto real de las campañas con Causal Impact, modelos de atribución con regresión y geo-experimentos con GeoLift (potencia y efecto mínimo detectable). Presento a clientes los resultados, sus límites y recomendaciones.",
+      "Mido el impacto de las campañas con Causal Impact para estimar su efecto en los KPIs, la significancia estadística y la incertidumbre. Evalúo canales y soportes con modelos de atribución y preparo geo-experimentos con GeoLift (selección de mercados, potencia y efecto mínimo detectable). Comunico y presento resultados indicando sus límites y recomendaciones para optimizar las acciones y la eficacia de las inversiones.",
     documento: "",
     documentoTexto: "",
   },
@@ -89,7 +88,7 @@ export const experiencia = [
     detalle: "Prácticas en Alicante",
     logo: "/img/logos/eps.png",
     fechas: "Dic 2024 – May 2025 (6 meses)",
-    descripcion: "Automaticé y depuré datos para KPIs, informes y dashboards de seguimiento; elaboré modelos de previsión y análisis de colas para estudiar demanda, capacidad y tiempos de respuesta.",
+    descripcion: "Automaticé y depuré datos para generar KPIs, informes estadísticos y dashboards de seguimiento. Elaboré modelos de previsión y análisis de colas para estudiar la demanda, la capacidad operativa y los tiempos de respuesta.",
     documento: "/documentos/carta-recomendacion-euro-pool-system.pdf",
     documentoTexto: "Ver carta de recomendación (PDF)",
   },
@@ -99,7 +98,7 @@ export const experiencia = [
     detalle: "Prácticas en el Observatorio Ocupacional, Elche (presencial)",
     logo: "/img/logos/umh.png",
     fechas: "Abr 2024 – Nov 2024 (8 meses)",
-    descripcion: "Depuré y analicé estadísticamente datos de inserción laboral para un estudio nacional del mercado laboral.",
+    descripcion: "Depuré y analicé estadísticamente datos de inserción laboral, y elaboré informes para un estudio nacional del mercado laboral.",
     documento: "",
     documentoTexto: "",
   },
@@ -139,7 +138,7 @@ export const certificaciones = [
     fechas: "Expedida en mar 2026, válida hasta mar 2028",
     credencial: "https://www.credly.com/badges/c18532e1-8165-4611-8d3d-613e118247ac",
     documento: "",
-    descripcion: "Examen oficial de Meta sobre medición publicitaria: estudios de incrementalidad y pruebas A/B, Marketing Mix Modeling, atribución y análisis de datos de campañas.",
+    descripcion: "Examen oficial sobre medición publicitaria: incrementalidad, pruebas A/B, Marketing Mix Modeling y atribución.",
   },
   {
     nombre: "Causal Diagrams: Draw Your Assumptions Before Your Conclusions",
@@ -147,6 +146,7 @@ export const certificaciones = [
     fechas: "Expedido en jun 2026",
     credencial: "https://courses.edx.org/certificates/4824fed849d2477c8992b44774a25a15",
     documento: "/documentos/certificado-harvardx-causal-diagrams.pdf",
+    descripcion: "Curso sobre el uso de diagramas causales para hacer explícitos los supuestos de un análisis antes de sacar conclusiones.",
   },
   {
     nombre: "Python Machine Learning (Certificado de Formación Permanente, 3 ECTS)",
@@ -182,8 +182,8 @@ export const herramientas: { grupo: string; items: { nombre: string; url?: strin
       { nombre: "Atribución con regresión", url: "https://support.google.com/analytics/answer/10596866?hl=es" },
       { nombre: "Potencia y efecto mínimo detectable", url: "https://www.statsmodels.org/stable/stats.html#power-and-sample-size-calculations" },
       { nombre: "Significancia y robustez", url: "https://www.nature.com/articles/d41586-019-00857-9" },
-      { nombre: "Inferencia Causal", url: "https://miguelhernan.org/whatifbook" },
-      { nombre: "Marketing Mix Modeling (en desarrollo)", url: "https://developers.google.com/meridian" },
+      { nombre: "Inferencia causal", url: "https://miguelhernan.org/whatifbook" },
+      { nombre: "Marketing Mix Modeling (en formación)", url: "https://developers.google.com/meridian" },
     ],
   },
   {

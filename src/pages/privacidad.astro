@@ -1,0 +1,78 @@
+---
+// Política de privacidad (segunda capa informativa, arts. 13 y 14 RGPD).
+// Debe describir lo que hace de verdad api/contacto.js: si cambia el formulario, revisar este texto.
+import Base from "../layouts/Base.astro";
+import CabeceraPagina from "../components/CabeceraPagina.astro";
+import { perfil } from "../data/perfil";
+---
+<Base tono="perfil" titulo="Privacidad" descripcion="Qué datos trata la web de Javier Maciá, para qué se usan, cuánto se conservan y cómo ejercer tus derechos.">
+  <CabeceraPagina tono="perfil" titulo="Privacidad" texto="Qué datos trata esta web, para qué se usan y cómo puedes ejercer tus derechos." />
+  <div class="contenedor pagina-cuerpo pagina-privacidad">
+    <div class="privacidad-caja">
+      <section>
+        <h2>En resumen</h2>
+        <p>Puedes visitar esta web sin facilitar ningún dato. No usa cookies, analítica ni publicidad, y no carga recursos de terceros. Solo trato datos personales si me escribes con el formulario de contacto, y los uso para responderte.</p>
+      </section>
+      <section>
+        <h2>Responsable</h2>
+        <p>{perfil.nombre}, titular de esta web personal. Puedes contactar conmigo mediante el <button type="button" class="enlace-boton" data-contacto>formulario de contacto</button> o por <a href={perfil.enlaces.linkedin} target="_blank" rel="noopener">LinkedIn</a>.</p>
+      </section>
+      <section>
+        <h2>Qué datos trato y para qué</h2>
+        <ul>
+          <li><strong>Nombre, correo, asunto y mensaje.</strong> Para leer tu mensaje y responderte. La base jurídica es mi interés legítimo en atender a quien contacta conmigo.</li>
+          <li><strong>Dirección IP y correo, como control de abusos.</strong> Para limitar el número de envíos y evitar el correo no deseado. La base jurídica es mi interés legítimo en proteger el formulario.</li>
+        </ul>
+        <p>Los cuatro campos del formulario son necesarios para poder responderte. No uso tus datos para enviarte publicidad ni para elaborar perfiles.</p>
+      </section>
+      <section>
+        <h2>Filtro automático de mensajes</h2>
+        <p>Antes de enviarse, cada mensaje pasa por un filtro propio que detecta spam, publicidad, insultos y textos sin sentido. Se ejecuta en el servidor de esta web, no consulta servicios de inteligencia artificial externos y no aprende de los mensajes recibidos. Si rechaza el tuyo, el formulario te avisa al momento: puedes cambiar la redacción o escribirme por LinkedIn. Esta decisión no produce efectos jurídicos sobre ti.</p>
+      </section>
+      <section>
+        <h2>Cuánto tiempo se conservan</h2>
+        <ul>
+          <li><strong>En esta web:</strong> los mensajes no se guardan. Para contar los envíos se mantiene en memoria temporal una huella cifrada del correo (24 horas como máximo) y de la IP (10 minutos como máximo).</li>
+          <li><strong>En el servicio de envío:</strong> Resend conserva el correo y sus registros durante 30 días.</li>
+          <li><strong>En mi buzón:</strong> tu mensaje queda como parte de nuestra conversación por correo. Puedes pedirme que lo borre cuando quieras.</li>
+        </ul>
+      </section>
+      <section>
+        <h2>Quién más interviene</h2>
+        <p>No vendo ni cedo tus datos. Para que la web y el formulario funcionen intervienen estos proveedores:</p>
+        <ul>
+          <li><a href="https://vercel.com/legal/privacy-notice" target="_blank" rel="noopener">Vercel</a>, que aloja la web y trata datos técnicos de conexión, como la IP, para servirla y protegerla.</li>
+          <li><a href="https://resend.com/legal/privacy-policy" target="_blank" rel="noopener">Resend</a>, que entrega el mensaje en mi buzón.</li>
+          <li><a href="https://policies.google.com/privacy?hl=es" target="_blank" rel="noopener">Google</a>, proveedor de mi correo electrónico.</li>
+        </ul>
+        <p>Son empresas estadounidenses, por lo que tus datos pueden tratarse fuera del Espacio Económico Europeo. Esas transferencias se amparan en el Marco de Privacidad de Datos UE-EE. UU. o en las cláusulas contractuales tipo de la Comisión Europea.</p>
+      </section>
+      <section>
+        <h2>Tus derechos</h2>
+        <p>Puedes pedirme el acceso a tus datos, su rectificación o supresión, la limitación de su tratamiento y su portabilidad, u oponerte a que los use. Escríbeme con el asunto «Protección de datos». Si crees que no los he atendido bien, puedes reclamar ante la <a href="https://www.aepd.es/" target="_blank" rel="noopener">Agencia Española de Protección de Datos</a>.</p>
+      </section>
+      <section>
+        <h2>Enlaces externos</h2>
+        <p>Los enlaces a LinkedIn, GitHub, Credly, edX y otras páginas se abren solo si los pulsas. A partir de ahí se aplica la política de privacidad de cada sitio.</p>
+      </section>
+      <p class="privacidad-fecha">Última actualización: 22 de diciembre de 2026.</p>
+    </div>
+  </div>
+</Base>
+<style>
+  .privacidad-caja { background: var(--fondo); border: 1px solid var(--linea); padding: .4rem 1.5rem 1.2rem; }
+  .privacidad-caja section { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 0 2rem; padding: 1.3rem 0; border-bottom: 1px solid var(--linea); }
+  .privacidad-caja h2 { grid-row: 1 / span 6; margin: 0; font-size: 1.05rem; line-height: 1.4; color: var(--tinta); }
+  .privacidad-caja p, .privacidad-caja ul { grid-column: 2; margin: 0; line-height: 1.65; }
+  .privacidad-caja ul { padding-left: 1.1rem; }
+  .privacidad-caja p + ul, .privacidad-caja ul + p { margin-top: .5rem; }
+  .privacidad-caja li + li { margin-top: .4rem; }
+  .privacidad-caja a { color: var(--acento-2); }
+  .privacidad-fecha { padding-top: 1.1rem; font-size: .88rem; color: var(--tenue); }
+  @media (max-width: 760px) {
+    .privacidad-caja { padding: .2rem 1.05rem 1rem; }
+    .privacidad-caja section { grid-template-columns: minmax(0, 1fr); padding: 1.1rem 0; }
+    .privacidad-caja h2 { grid-row: auto; margin-bottom: .5rem; }
+    .privacidad-caja p, .privacidad-caja ul { grid-column: 1; }
+  }
+</style>

@@ -1,6 +1,6 @@
 ---
 titulo: "¿Benigno o maligno? Modelos para apoyar el diagnóstico de cáncer"
-resumen: "Comparamos cuatro técnicas de clasificación para distinguir tumores benignos de malignos a partir de medidas de los tumores."
+resumen: "Comparamos cuatro técnicas de clasificación para distinguir tumores benignos de malignos y saber cuál acierta más."
 fecha: 2023-06-10
 etiquetas: ["R", "Machine learning", "Clasificación"]
 tipo: "Académico"
@@ -28,7 +28,7 @@ Probamos cuatro técnicas muy conocidas: vecinos más cercanos (kNN), máquinas 
 
 > Un bosque aleatorio combina cientos de árboles de decisión que votan; gana la clase con más votos. Cada modelo se puso a prueba con tumores que no había visto al entrenar, para saber cómo acertaría con pacientes nuevos.
 
-- **Datos.** Breast Cancer Wisconsin (Diagnostic): 569 tumores (357 benignos y 212 malignos) y 30 variables del núcleo celular. Son la media, el error estándar y el «peor» valor de radio, textura, perímetro, área, suavidad, compacidad, concavidad, puntos cóncavos, simetría y dimensión fractal. Se eliminaron el identificador y una columna vacía, y el diagnóstico se pasó a factor.
+- **Datos.** [Breast Cancer Wisconsin (Diagnostic)](https://doi.org/10.24432/C5DW2B), de Wolberg, Mangasarian, Street y Street (UCI Machine Learning Repository, licencia CC BY 4.0): 569 tumores (357 benignos y 212 malignos) y 30 variables del núcleo celular. Son la media, el error estándar y el «peor» valor de radio, textura, perímetro, área, suavidad, compacidad, concavidad, puntos cóncavos, simetría y dimensión fractal. Se eliminaron el identificador y una columna vacía, y el diagnóstico se pasó a factor.
 - **Modelos e hiperparámetros.** kNN con $K \in \{3, 5, 7, 9, 11\}$. SVM con coste $C = 1000$ (margen blando muy estricto, que castiga con fuerza cualquier error de entrenamiento) y kernels lineal, polinomial de grado 3 y radial con $\gamma = 1$. Árbol de clasificación y bosque aleatorio con `mtry = 5`: el número de variables candidatas que se sortean en cada división del árbol. En el trabajo lo justificamos con el gráfico de importancia, pero en realidad coincide con el valor por defecto, $\lfloor \sqrt{30} \rfloor = 5$; hoy lo ajustaría por validación cruzada.
 - **Validación.** Retención aleatoria 75/25 y validación cruzada de 3 particiones. En la retención hubo empate a 96,5 % entre kNN, SVM lineal, SVM polinomial y bosque aleatorio. En validación cruzada el bosque aleatorio quedó primero, con un 96,48 % de acierto medio. Con 569 casos, su ventaja de medio punto sobre la SVM lineal (95,96 %) no es concluyente: ambos modelos son prácticamente equivalentes.
 - **Por qué falló la SVM radial.** Con 30 variables estandarizadas, $\gamma = 1$ hace el kernel tan local que el modelo memoriza el entrenamiento y generaliza mal (63 %). Un ajuste de $\gamma$ y $C$ por validación cruzada, de lo que hoy no prescindiría, lo habría evitado.
@@ -36,7 +36,7 @@ Probamos cuatro técnicas muy conocidas: vecinos más cercanos (kNN), máquinas 
 
 ## Qué descubrimos
 
-Los **bosques aleatorios** fueron los que menos se equivocaron con los dos sistemas de validación. El peor resultado fue para la SVM radial, que acertó un 63 %: casi lo mismo que decir «benigno» a todo, porque el 62,7 % de los tumores lo son. Con el mejor modelo hicimos además una prueba con cinco pacientes nuevos. La lección que me llevé: el modelo más sofisticado no siempre gana, y la forma de evaluarlo importa tanto como el propio modelo.
+Los **bosques aleatorios** quedaron primeros en validación cruzada, con una ventaja mínima, y empataron con otros tres modelos en la retención. El peor resultado fue para la SVM radial, que acertó un 63 %: casi lo mismo que decir «benigno» a todo, porque el 62,7 % de los tumores lo son. Con el mejor modelo hicimos además una prueba con cinco pacientes nuevos. La lección que me llevé: el modelo más sofisticado no siempre gana, y la forma de evaluarlo importa tanto como el propio modelo.
 
 ## Qué aporta a Marketing Science
 

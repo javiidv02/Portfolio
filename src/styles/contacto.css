@@ -212,7 +212,7 @@
   border: 1px solid #76889F;
   border-radius: 8px;
   background: var(--superficie, #FFFFFF);
-  color: var(--acento, #1F3D6B);
+  color: var(--acento, #2C527F);
   font: 500 .92rem/1.25 var(--sans, "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif);
   text-align: center;
   cursor: pointer;
@@ -220,9 +220,9 @@
 }
 
 .contacto-dialog .contacto-btn:not(:disabled):hover {
-  border-color: var(--acento, #1F3D6B);
+  border-color: var(--acento, #2C527F);
   background: var(--acento-suave, #E7EEF7);
-  color: var(--acento, #1F3D6B);
+  color: var(--acento, #2C527F);
 }
 
 .contacto-dialog .contacto-btn:disabled {
@@ -232,15 +232,15 @@
 
 .contacto-dialog .contacto-btn-primario {
   grid-column: 1 / -1;
-  border-color: var(--acento, #1F3D6B);
-  background: var(--acento, #1F3D6B);
+  border-color: var(--acento, #2C527F);
+  background: var(--acento, #2C527F);
   color: #FFFFFF;
   font-weight: 600;
 }
 
 .contacto-dialog .contacto-btn-primario:not(:disabled):hover {
-  border-color: #162E52;
-  background: #162E52;
+  border-color: #23436A;
+  background: #23436A;
   color: #FFFFFF;
 }
 
@@ -253,11 +253,16 @@
   line-height: 1.5;
 }
 
+.contacto-dialog .contacto-nota a {
+  color: var(--acento-2, #35699F);
+}
+
 /* ── Foco visible ── */
+.contacto-dialog a:focus-visible,
 .contacto-dialog button:focus-visible,
 .contacto-dialog input:focus-visible,
 .contacto-dialog textarea:focus-visible {
-  outline: 2px solid var(--acento-2, #2F6BB0);
+  outline: 2px solid var(--acento-2, #35699F);
   outline-offset: 2px;
 }
 

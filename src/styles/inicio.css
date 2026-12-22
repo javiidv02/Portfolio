@@ -1,7 +1,7 @@
 /* Portada · revisión editorial
    Hero limpio sobre blanco; Capacidades y Trayectoria y formación presentan
    sus contenidos en recuadros puntiagudos gris muy claro; Proyectos usa
-   tarjetas redondeadas en gris claro; cierre en banda azul con tarjeta blanca. */
+   tarjetas redondeadas en gris claro; cierre en banda azul suave con tarjeta blanca. */
 
 /* ── Hero ── */
 /* Fondo ilustrado del hero (prueba): la zona izquierda queda casi blanca
@@ -30,77 +30,12 @@
 .p-acciones { display: flex; gap: .65rem; flex-wrap: wrap; }
 
 /* ── Secciones ── */
-.home-seccion { padding: clamp(2.25rem, 4.2vw, 4rem) 0; background: var(--superficie); }
+.home-seccion { padding: clamp(1.75rem, 2.6vw, 2.5rem) 0; background: var(--superficie); }
 .home-caps { background: var(--superficie); }
-.home-proyectos { background: var(--superficie); border-top: 1px solid var(--linea); }
-.home-tray { background: var(--superficie); border-top: 1px solid var(--linea); }
+.home-proyectos { background: var(--superficie); }
+.home-tray { background: var(--superficie); }
 .home-ideas { background: var(--fondo); }
 .nota-vacia { color: var(--tenue); }
-
-/* Cabeceras de sección: las tres comparten la misma barra azul corporativo,
-   con título blanco, palito rectangular azul claro y difuminado de cuadraditos */
-.home-caps { --cab-barra: #1F3D6B; --cab-texto: #FFFFFF; --cab-palito: #A9C8F0; --cab-sub: #33547F; --cab-tinta: #1F3D6B; --texto-y: -0.096em; }
-.home-proyectos { --cab-barra: #1F3D6B; --cab-texto: #FFFFFF; --cab-palito: #A9C8F0; --cab-sub: #33547F; --cab-tinta: #1F3D6B; --texto-y: -0.112em; }
-.home-tray { --cab-barra: #1F3D6B; --cab-texto: #FFFFFF; --cab-palito: #A9C8F0; --cab-sub: #33547F; --cab-tinta: #1F3D6B; --texto-y: -0.096em; }
-.home-seccion .bloque-cabecera {
-  --difuminado: 198px;
-  --barra-alto: 2rem; /* 32 px: un poco más alta que el palito original para que las letras queden centradas con aire */
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas:
-    "titulo enlace"
-    "sub sub";
-  align-items: center;
-  column-gap: 1.25rem;
-  row-gap: 0;
-  margin-bottom: 1.25rem;
-  padding: 0;
-}
-.home-seccion .bloque-cabecera::before,
-.home-seccion .bloque-cabecera::after {
-  content: "";
-  grid-area: titulo;
-  align-self: center;
-  z-index: 0;
-  height: var(--barra-alto);
-  background: var(--cab-barra);
-  pointer-events: none;
-}
-.home-seccion .bloque-cabecera::before { justify-self: start; width: calc(100% - var(--difuminado)); }
-.home-seccion .bloque-cabecera::after {
-  justify-self: end;
-  width: var(--difuminado);
-  -webkit-mask: url("/img/trama-disolucion.svg") right center / 100% 100% no-repeat;
-  mask: url("/img/trama-disolucion.svg") right center / 100% 100% no-repeat;
-}
-.home-seccion h2 {
-  grid-area: titulo;
-  justify-self: start;
-  align-self: center;
-  position: relative;
-  z-index: 1;
-  font-size: 1.4rem;
-  margin: 0;
-  color: var(--cab-texto);
-}
-.home-seccion .bloque-cabecera h2 > span { display: inline-block; transform: translateY(var(--texto-y, 0px)); }
-.home-seccion .bloque-cabecera h2::before { height: var(--barra-alto); border-radius: 0; background: var(--cab-palito); }
-.home-seccion .bloque-sub { grid-area: sub; max-width: 100%; margin: .6rem 0 0; color: var(--cab-sub); }
-.home-seccion .bloque-cabecera > a {
-  grid-area: enlace;
-  justify-self: end;
-  align-self: center;
-  margin-top: 0;
-  border-radius: 0;
-  padding: .42rem .9rem;
-  border-color: color-mix(in srgb, var(--cab-tinta) 35%, #fff);
-  background: var(--superficie);
-  color: var(--cab-tinta);
-}
-.home-seccion .bloque-cabecera > a:hover {
-  border-color: var(--cab-tinta);
-  background: color-mix(in srgb, var(--cab-tinta) 8%, #fff);
-}
 
 /* Capacidades: cuatro recuadros puntiagudos gris claro, iguales que el resto de secciones */
 .caps-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(.9rem, 1.5vw, 1.25rem); align-items: stretch; }
@@ -113,7 +48,7 @@
 .home-proyectos .tarjeta { background: var(--fondo); border-radius: 0; }
 .home-proyectos .tarjeta[data-visual] .tarjeta-visual { background: #EAF0F7; border-bottom-color: var(--linea); }
 .home-proyectos .tarjeta .etiquetas li { background: var(--superficie); }
-.home-proyectos .tarjeta-tipo { color: #1F3D6B; background: #DCE8F6; }
+.home-proyectos .tarjeta-tipo { color: #2C527F; background: #DCE8F6; }
 
 /* Trayectoria y formación: tres recuadros puntiagudos gris claro, iguales que Capacidades */
 .tray-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(.9rem, 1.5vw, 1.25rem); align-items: stretch; }
@@ -125,18 +60,23 @@
 .tray-lista span { display: block; font-size: .86rem; line-height: 1.4; color: var(--tenue); }
 .tray-lista time { font: 400 .76rem var(--mono); color: var(--tenue); }
 .tray-enlaces { display: flex; flex-wrap: wrap; gap: .2rem .9rem; margin: .15rem 0 0; font-size: .82rem; }
+/* Idiomas al pie de «Formación e idiomas»: misma tipografía que las demás listas, separado por un filete */
+.tray-sub { margin-top: auto; padding-top: .85rem; border-top: 1px solid var(--linea); }
+.tray-form .tray-lista + .tray-sub { margin-top: 1.1rem; }
+.tray-sub h4 { margin: 0 0 .6rem; font-size: .93rem; line-height: 1.35; font-weight: 600; color: var(--tinta); }
 .tray-nota { margin: auto 0 0; padding-top: .85rem; border-top: 1px solid var(--linea); font-size: .82rem; line-height: 1.5; color: var(--tenue); }
+.tray-certs .tray-lista { margin-bottom: 1.1rem; }
 .tray-nota strong { color: var(--tinta); font-weight: 600; }
 
-/* Actualmente: banda azul corporativo; enlaces arriba y tarjeta blanca debajo */
-.home-contacto { background: var(--acento); color: #fff; padding: 2.75rem 0; }
-.contacto-cabecera { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 2rem; }
-.home-contacto h2 { color: #fff; font-size: 1.4rem; margin: 0; }
-.contacto-enlaces { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1.75rem; }
+/* Actualmente: banda azul muy suave con el mismo encabezado que las demás secciones y tarjeta blanca */
+.home-caps { padding-top: clamp(2.25rem, 3.6vw, 3.25rem); }
+.home-tray { padding-bottom: clamp(2.5rem, 4vw, 3.5rem); }
+.home-contacto { background: var(--acento-suave); border-top: 1px solid var(--linea); padding: clamp(2.25rem, 3.6vw, 3rem) 0; }
+.contacto-enlaces { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1.5rem; }
 .contacto-enlaces li { margin: 0; }
-.enlace-contacto { font: 500 1rem var(--sans); color: #fff; background: none; border: 0; padding: .25rem 0; cursor: pointer; text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: rgba(255, 255, 255, .5); text-underline-offset: .25em; transition: text-decoration-color .15s; }
-.enlace-contacto:hover { text-decoration-color: #fff; text-decoration-thickness: 2px; }
-.contacto-ahora { margin-top: 1.5rem; min-width: 0; background: var(--superficie); color: var(--tinta); border-radius: 0; padding: 1.35rem 1.5rem; box-shadow: 0 16px 36px -26px rgba(0, 0, 0, .5); }
+.enlace-contacto { font: 500 .95rem/1.5 var(--sans); color: var(--acento); background: none; border: 0; padding: .2rem 0; cursor: pointer; text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: color-mix(in srgb, var(--acento) 40%, transparent); text-underline-offset: .25em; transition: text-decoration-color .15s; }
+.enlace-contacto:hover { text-decoration-color: var(--acento); }
+.contacto-ahora { min-width: 0; background: var(--superficie); color: var(--tinta); border: 1px solid var(--linea); border-radius: 0; padding: 1.35rem 1.5rem; }
 .contacto-ahora ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 1.75rem; }
 .contacto-ahora li { display: grid; gap: .16rem; align-content: start; min-width: 0; }
 .contacto-ahora li + li { border-left: 1px solid var(--linea); padding-left: 1.75rem; }
@@ -156,6 +96,10 @@
   .tray-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .tray-exp { grid-column: 1 / -1; }
 }
+/* Tablet: «Experiencia» ocupa todo el ancho, así que su lista va en dos columnas */
+@media (min-width: 761px) and (max-width: 1100px) {
+  .tray-exp .tray-lista { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem 1.5rem; }
+}
 @media (max-width: 960px) {
   .p-hero { grid-template-columns: 1fr; gap: 2rem; padding-top: clamp(2rem, 4vw, 2.75rem); padding-bottom: clamp(2rem, 4vw, 2.75rem); }
 }
@@ -173,52 +117,16 @@
   .p-acciones { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
   .p-acciones .boton { padding-left: .5rem; padding-right: .5rem; font-size: .9rem; }
 
-  .home-seccion { padding: clamp(2.1rem, 6vw, 2.85rem) 0; }
-  .home-seccion .bloque-cabecera {
-    --difuminado: 108px;
-    --barra-alto: 1.75rem; /* 28 px: misma altura que el palito de h2 */
-    grid-template-areas:
-      "titulo titulo"
-      "sub sub"
-      "enlace enlace";
-    column-gap: .9rem;
-    margin-bottom: 1rem;
-  }
-  .home-seccion .bloque-cabecera::after {
-    -webkit-mask-image: url("/img/trama-disolucion-movil.svg");
-    mask-image: url("/img/trama-disolucion-movil.svg");
-  }
-  .home-seccion h2 { font-size: 1.2rem; }
-  .home-caps { --texto-y: -0.112em; }
-  .home-proyectos { --texto-y: -0.138em; }
-  .home-tray { --texto-y: -0.112em; }
-  .home-seccion .bloque-cabecera > a { display: inline-flex; align-items: center; min-height: 44px; margin-top: .55rem; padding: .4rem .75rem; font-size: .85rem; }
-  .home-seccion .bloque-sub { font-size: .9rem; }
+  .home-seccion { padding: 1.5rem 0; }
   .caps-grid { grid-template-columns: 1fr; gap: .85rem; }
   .cap-card { padding: 1.05rem 1.1rem 1rem; }
   .tray-grid { grid-template-columns: 1fr; gap: .85rem; }
   .tray-exp { grid-column: auto; }
   .tray-card { padding: 1.05rem 1.1rem 1rem; }
 
-  .home-contacto { padding: 2.25rem 0; }
-  .contacto-cabecera { align-items: flex-start; gap: .6rem 1rem; }
   .contacto-enlaces { gap: .3rem 1.25rem; }
   .enlace-contacto { font-size: .95rem; padding: .35rem 0; }
-  .contacto-ahora { margin-top: 1.25rem; padding: 1.1rem 1.1rem; }
-}
-
-/* Móviles pequeños (≤400 px): trama de disolución más corta y título algo menor
-   para que «Trayectoria y formación» quepa entero en la zona sólida de la barra */
-@media (max-width: 400px) {
-  .home-seccion .bloque-cabecera { --difuminado: 68px; }
-  .home-seccion .bloque-cabecera::after {
-    -webkit-mask-image: url("/img/trama-disolucion-mini.svg");
-    mask-image: url("/img/trama-disolucion-mini.svg");
-  }
-  .home-seccion h2 { font-size: 1.1rem; }
-  .home-caps { --texto-y: -0.141em; }
-  .home-proyectos { --texto-y: -0.18em; }
-  .home-tray { --texto-y: -0.17em; }
+  .contacto-ahora { padding: 1.1rem 1.1rem; }
 }
 
 /* Móviles muy estrechos (≤380 px): acciones del hero a ancho completo, sin textos partidos */

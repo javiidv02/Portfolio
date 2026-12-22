@@ -1,0 +1,103 @@
+/* ════ Encabezado de sección único para toda la web ════
+   Título en azul corporativo, subtítulo gris y filete fino a todo el ancho con
+   un tramo inicial azul. Sin barras, tramas ni palitos: el texto se alinea por
+   maquetación, sin ajustes manuales. Lo usan Inicio, Perfil, 404 y, en su
+   versión compacta, las fichas de proyecto y la página de privacidad. */
+.bloque-cabecera {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: .3rem 1.5rem;
+  margin: 0 0 1.35rem;
+  padding: 0 0 .85rem;
+  border-bottom: 1px solid var(--linea);
+}
+.bloque-cabecera::after,
+.prosa-proyecto h2::after,
+.ficha-tecnica h2::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 3rem;
+  height: 2px;
+  background: var(--acento);
+}
+.bloque-cabecera h2,
+.titulo-404 {
+  display: block;
+  grid-column: 1;
+  margin: 0;
+  color: var(--acento);
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -.015em;
+}
+.bloque-cabecera h2::before,
+.prosa-proyecto h2::before,
+.ficha-tecnica h2::before { content: none !important; }
+.bloque-cabecera .bloque-sub {
+  display: block;
+  grid-column: 1;
+  margin: 0;
+  max-width: none;
+  color: var(--tenue);
+  font-size: .97rem;
+  line-height: 1.5;
+}
+.bloque-cabecera > a,
+.bloque-cabecera > .contacto-enlaces { grid-column: 2; grid-row: 1 / span 2; align-self: end; }
+.bloque-cabecera > a {
+  margin: 0;
+  padding: .42rem .9rem;
+  border: 1px solid color-mix(in srgb, var(--acento) 30%, #fff);
+  border-radius: 0;
+  background: var(--superficie);
+  color: var(--acento);
+  font-size: .9rem;
+  font-weight: 500;
+}
+.bloque-cabecera > a:hover { border-color: var(--acento); background: var(--acento-suave); }
+.bloque-cabecera .contacto-enlaces a { margin: 0; padding: .2rem 0; border: 0; border-radius: 0; background: none; font-size: .95rem; text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: color-mix(in srgb, var(--acento) 40%, transparent); }
+.bloque-cabecera .contacto-enlaces a:hover { background: none; text-decoration-color: var(--acento); }
+.home-contacto .bloque-cabecera { border-bottom-color: #CBD7E5; }
+
+/* Versión compacta: apartados de las fichas de proyecto, ficha técnica y privacidad */
+.prosa-proyecto h2,
+.ficha-tecnica h2 {
+  position: relative;
+  display: block;
+  color: var(--acento);
+  border-top: 0;
+  border-bottom: 1px solid var(--linea);
+}
+.prosa-proyecto h2 { margin: 2.1rem 0 1rem; padding: 0 0 .55rem; font-size: 1.2rem; }
+.ficha-tecnica h2 { margin: 0 0 .6rem; padding: 0 0 .5rem; font-size: 1rem; }
+.prosa-proyecto h2::after,
+.ficha-tecnica h2::after { width: 2rem; }
+.privacidad-caja h2 { color: var(--acento) !important; }
+.contacto-dialog .contacto-intro h2 { color: var(--acento) !important; }
+
+@media (max-width: 760px) {
+  .bloque-cabecera { margin-bottom: 1.05rem; padding-bottom: .7rem; gap: .25rem 1rem; }
+  .bloque-cabecera h2, .titulo-404 { font-size: 1.3rem; }
+  .bloque-cabecera .bloque-sub { grid-column: 1 / -1; font-size: .92rem; }
+  .bloque-cabecera > a,
+  .bloque-cabecera > .contacto-enlaces { grid-column: 1 / -1; grid-row: auto; justify-self: start; }
+  .bloque-cabecera > a { display: inline-flex; align-items: center; min-height: 44px; margin-top: .4rem; }
+  .contacto-enlaces .enlace-contacto { min-height: 44px; display: inline-flex; align-items: center; }
+  .prosa-proyecto h2 { font-size: 1.12rem; }
+}
+
+/* ════ Formas: esquinas rectas en toda la web ════
+   Botones, navegación, etiquetas, paneles y formulario comparten la geometría de
+   las tarjetas. Solo son redondos la foto y los marcadores numerados. */
+.boton, .nav-superior ul, .nav-superior a, .cabecera-compartir, .tabbar a, .aviso,
+.tarjeta, .tarjeta-tipo, .etiquetas li, figure.grafico,
+.vp-panel, .vp-flujo li, .cm-c, .prosa-proyecto .katex-display, .prosa-proyecto code, .vp-tec code,
+.sencillo, .prosa-proyecto blockquote,
+.contacto-dialog, .contacto-dialog .contacto-cerrar, .contacto-dialog .contacto-btn,
+.contacto-dialog input, .contacto-dialog textarea { border-radius: 0 !important; }
+.sencillo, .prosa-proyecto blockquote { border: 1px solid var(--linea) !important; }

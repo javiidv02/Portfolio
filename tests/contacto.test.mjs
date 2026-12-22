@@ -56,6 +56,20 @@ function conErroresCapturados(fn) {
     });
 }
 
+function conReloj(fn) {
+  const original = Date.now;
+  let ahora = original() + 30 * 24 * 60 * 60 * 1000;
+  Date.now = () => ahora;
+  const avanzar = (ms) => {
+    ahora += ms;
+  };
+  return Promise.resolve()
+    .then(() => fn(avanzar))
+    .finally(() => {
+      Date.now = original;
+    });
+}
+
 const respuestaResendOk = () =>
   new Response(JSON.stringify({ id: "correo-de-prueba" }), {
     status: 200,
@@ -561,4 +575,455 @@ test("los envíos inválidos o rechazados por spam no consumen cuota", async () 
       assert.equal(llamadas.length, 3);
     }),
   );
+});
+
+test("cuenta los alias con + como el mismo correo sin cambiar el reply_to", async () => {
+  const usuario = `alias${++contadorCorreo}`;
+  await conEntorno(ENV, () =>
+    conFetchFalso(respuestaResendOk, async (llamadas) => {
+      const variantes = [`${usuario}+uno@example.com`, `${usuario}@example.com`, `${usuario}+DOS@example.com`];
+      for (const correo of variantes) {
+        const r = await invocar({ body: datosValidos({ correo }) });
+        assert.equal(r.status, 200, correo);
+      }
+      assert.equal(JSON.parse(llamadas[0].opciones.body).reply_to, variantes[0]);
+      const bloqueado = await invocar({ body: datosValidos({ correo: `${usuario}@example.com` }) });
+      assert.equal(bloqueado.status, 429);
+      assert.match(bloqueado.json.error, /límite de 3 mensajes/i);
+      assert.equal(llamadas.length, 3);
+    }),
+  );
+});
+
+test("cuenta los puntos y googlemail.com de Gmail como el mismo correo", async () => {
+  const local = `gmail${++contadorCorreo}`;
+  const punteado = local.split("").join(".");
+  await conEntorno(ENV, () =>
+    conFetchFalso(respuestaResendOk, async (llamadas) => {
+      const variantes = [
+        `${punteado}@gmail.com`,
+        `${local}+promo@googlemail.com`,
+        `${local.toUpperCase()}@GMail.com`,
+      ];
+      for (const correo of variantes) {
+        const r = await invocar({ body: datosValidos({ correo }) });
+        assert.equal(r.status, 200, correo);
+      }
+      const bloqueado = await invocar({ body: datosValidos({ correo: `${local}@gmail.com` }) });
+      assert.equal(bloqueado.status, 429);
+      assert.match(bloqueado.json.error, /límite de 3 mensajes/i);
+      assert.equal(llamadas.length, 3);
+    }),
+  );
+});
+
+test("cuenta IPv6 por prefijo /64 aunque cambie el resto de la dirección", async () => {
+  await conEntorno(ENV, () =>
+    conFetchFalso(respuestaResendOk, async (llamadas) => {
+      const mismas64 = [
+        "2001:db8:abcd:12::1",
+        "2001:db8:abcd:12:ffff:eeee:dddd:cccc",
+        "2001:db8:abcd:0012:0:0:0:1",
+      ];
+      for (let i = 0; i < 10; i++) {
+        const r = await invocar({
+          headers: { "x-forwarded-for": mismas64[i % mismas64.length] },
+          body: datosValidos({ correo: correoUnico() }),
+        });
+        assert.equal(r.status, 200, `envío ${i + 1}`);
+      }
+      const bloqueado = await invocar({
+        headers: { "x-forwarded-for": "2001:db8:abcd:12::99" },
+        body: datosValidos({ correo: correoUnico() }),
+      });
+      assert.equal(bloqueado.status, 429);
+      assert.match(bloqueado.json.error, /Demasiados mensajes/i);
+      const otraSubred = await invocar({
+        headers: { "x-forwarded-for": "2001:db8:abcd:13::1" },
+        body: datosValidos({ correo: correoUnico() }),
+      });
+      assert.equal(otraSubred.status, 200);
+      assert.equal(llamadas.length, 11);
+    }),
+  );
+});
+
+test("cuenta ::ffff:1.2.3.4 como la IPv4 1.2.3.4", async () => {
+  await conEntorno(ENV, () =>
+    conFetchFalso(respuestaResendOk, async (llamadas) => {
+      for (let i = 0; i < 10; i++) {
+        const ip = i % 2 === 0 ? "192.0.2.44" : "::ffff:192.0.2.44";
+        const r = await invocar({
+          headers: { "x-forwarded-for": ip },
+          body: datosValidos({ correo: correoUnico() }),
+        });
+        assert.equal(r.status, 200, `envío ${i + 1}`);
+      }
+      const bloqueado = await invocar({
+        headers: { "x-forwarded-for": "::FFFF:192.0.2.44" },
+        body: datosValidos({ correo: correoUnico() }),
+      });
+      assert.equal(bloqueado.status, 429);
+      assert.match(bloqueado.json.error, /Demasiados mensajes/i);
+      const otra = await invocar({
+        headers: { "x-forwarded-for": "192.0.2.45" },
+        body: datosValidos({ correo: correoUnico() }),
+      });
+      assert.equal(otra.status, 200);
+      assert.equal(llamadas.length, 11);
+    }),
+  );
+});
+
+test("devuelve la cuota de correo e IP si Resend falla", async () => {
+  await conErroresCapturados(async () => {
+    await conEntorno(ENV, () => {
+      let enviados = 0;
+      return conFetchFalso(
+        async () => {
+          enviados += 1;
+          if (enviados <= 3) return new Response(JSON.stringify({ message: "fallo" }), { status: 500 });
+          return respuestaResendOk();
+        },
+        async (llamadas) => {
+          const correo = `devolucion${++contadorCorreo}@example.com`;
+          for (let i = 0; i < 3; i++) {
+            const r = await invocar({ headers: { "x-forwarded-for": ipUnica() }, body: datosValidos({ correo }) });
+            assert.equal(r.status, 502, `fallo ${i + 1}`);
+          }
+          const despues = await invocar({ headers: { "x-forwarded-for": ipUnica() }, body: datosValidos({ correo }) });
+          assert.equal(despues.status, 200);
+          assert.equal(llamadas.length, 4);
+        },
+      );
+    });
+
+    await conEntorno(ENV, () => {
+      let enviados = 0;
+      const ip = "198.51.100.23";
+      return conFetchFalso(
+        async () => {
+          enviados += 1;
+          if (enviados <= 10) return new Response(JSON.stringify({ message: "fallo" }), { status: 500 });
+          return respuestaResendOk();
+        },
+        async (llamadas) => {
+          for (let i = 0; i < 10; i++) {
+            const r = await invocar({ headers: { "x-forwarded-for": ip }, body: datosValidos({ correo: correoUnico() }) });
+            assert.equal(r.status, 502, `fallo IP ${i + 1}`);
+          }
+          const despues = await invocar({ headers: { "x-forwarded-for": ip }, body: datosValidos({ correo: correoUnico() }) });
+          assert.equal(despues.status, 200);
+          assert.equal(llamadas.length, 11);
+        },
+      );
+    });
+  });
+});
+
+test("al fallar Resend se retira solo la marca de esa petición", async () => {
+  await conErroresCapturados(async () => {
+    await conEntorno(ENV, () =>
+      conReloj(async (avanzar) => {
+        await conFetchFalso(
+          async (url, opciones, numero) => {
+            if (numero === 3) return new Response(JSON.stringify({ message: "fallo" }), { status: 500 });
+            return respuestaResendOk();
+          },
+          async (llamadas) => {
+            const correo = `marca${++contadorCorreo}@example.com`;
+            const ip = () => ({ "x-forwarded-for": ipUnica() });
+            assert.equal((await invocar({ headers: ip(), body: datosValidos({ correo }) })).status, 200);
+            avanzar(5000);
+            assert.equal((await invocar({ headers: ip(), body: datosValidos({ correo }) })).status, 200);
+            avanzar(5000);
+            assert.equal((await invocar({ headers: ip(), body: datosValidos({ correo }) })).status, 502);
+            avanzar(5000);
+            // La fallida de t=10000 se retiró: aún cabe un tercer envío válido.
+            assert.equal((await invocar({ headers: ip(), body: datosValidos({ correo }) })).status, 200);
+            const bloqueado = await invocar({ headers: ip(), body: datosValidos({ correo }) });
+            assert.equal(bloqueado.status, 429);
+            // Marcas vigentes: t=0, t=5000 y t=15000; la más antigua sigue siendo la de t=0.
+            assert.equal(bloqueado.headers["retry-after"], "86385");
+            assert.equal(llamadas.length, 4);
+          },
+        );
+      }),
+    );
+  });
+});
+
+test("Retry-After es entero, mínimo 1 y refleja la caducidad de la marca más antigua", async () => {
+  await conEntorno(ENV, () =>
+    conReloj(async (avanzar) => {
+      await conFetchFalso(respuestaResendOk, async () => {
+        const correo = `retry${++contadorCorreo}@example.com`;
+        const ip = () => ({ "x-forwarded-for": ipUnica() });
+        assert.equal((await invocar({ headers: ip(), body: datosValidos({ correo }) })).status, 200);
+        assert.equal((await invocar({ headers: ip(), body: datosValidos({ correo }) })).status, 200);
+        avanzar(5000);
+        assert.equal((await invocar({ headers: ip(), body: datosValidos({ correo }) })).status, 200);
+
+        const primero = await invocar({ headers: ip(), body: datosValidos({ correo }) });
+        assert.equal(primero.status, 429);
+        assert.equal(primero.headers["retry-after"], "86395");
+        assert.match(primero.headers["retry-after"], /^\d+$/);
+
+        avanzar(5000);
+        const segundo = await invocar({ headers: ip(), body: datosValidos({ correo }) });
+        assert.equal(segundo.status, 429);
+        assert.equal(segundo.headers["retry-after"], "86390");
+
+        // Cuando queda medio segundo para que caduque la marca más antigua, el mínimo es 1.
+        avanzar(86390000 - 500);
+        const casi = await invocar({ headers: ip(), body: datosValidos({ correo }) });
+        assert.equal(casi.status, 429);
+        assert.equal(casi.headers["retry-after"], "1");
+
+        // Pasada la ventana, las marcas caducadas se purgan y la cuota se libera.
+        avanzar(600);
+        const libre = await invocar({ headers: ip(), body: datosValidos({ correo }) });
+        assert.equal(libre.status, 200);
+      });
+    }),
+  );
+});
+
+test("limita los intentos por IP a 30 cada 10 minutos antes de leer el cuerpo", async () => {
+  await conEntorno(ENV, () =>
+    conReloj(async (avanzar) => {
+      await conFetchFalso(respuestaResendOk, async (llamadas) => {
+        const ip = "198.51.100.77";
+        const intento = () => invocar({ headers: { "x-forwarded-for": ip }, rawBody: "{no es json" });
+        for (let i = 0; i < 30; i++) {
+          const r = await intento();
+          assert.equal(r.status, 400, `intento ${i + 1}`);
+        }
+        const bloqueado = await intento();
+        assert.equal(bloqueado.status, 429);
+        assert.match(bloqueado.json.error, /Demasiados mensajes desde esta conexión/);
+        assert.equal(bloqueado.headers["retry-after"], "600");
+        assert.match(bloqueado.headers["retry-after"], /^\d+$/);
+
+        avanzar(599000);
+        const casi = await intento();
+        assert.equal(casi.status, 429);
+        assert.equal(casi.headers["retry-after"], "1");
+
+        avanzar(1000);
+        const reiniciado = await intento();
+        assert.equal(reiniciado.status, 400);
+        assert.equal(llamadas.length, 0);
+      });
+    }),
+  );
+});
+
+test("los intentos fallidos por IP no consumen la cuota de envíos", async () => {
+  const ip = "198.51.100.88";
+  await conEntorno(ENV, () =>
+    conFetchFalso(respuestaResendOk, async (llamadas) => {
+      for (let i = 0; i < 5; i++) {
+        const r = await invocar({ headers: { "x-forwarded-for": ip }, rawBody: "{no es json" });
+        assert.equal(r.status, 400);
+      }
+      for (let i = 0; i < 10; i++) {
+        const r = await invocar({ headers: { "x-forwarded-for": ip }, body: datosValidos({ correo: correoUnico() }) });
+        assert.equal(r.status, 200, `envío ${i + 1}`);
+      }
+      const bloqueado = await invocar({ headers: { "x-forwarded-for": ip }, body: datosValidos({ correo: correoUnico() }) });
+      assert.equal(bloqueado.status, 429);
+      assert.match(bloqueado.json.error, /Demasiados mensajes/i);
+      assert.equal(llamadas.length, 10);
+    }),
+  );
+});
+
+test("las peticiones simultáneas no se saltan el límite", async () => {
+  await conEntorno(ENV, () =>
+    conFetchFalso(
+      async () => {
+        await new Promise((resolver) => setTimeout(resolver, 20));
+        return respuestaResendOk();
+      },
+      async (llamadas) => {
+        const correo = `simultaneo${++contadorCorreo}@example.com`;
+        const resultados = await Promise.all(
+          Array.from({ length: 5 }, () =>
+            invocar({ headers: { "x-forwarded-for": ipUnica() }, body: datosValidos({ correo }) }),
+          ),
+        );
+        const estados = resultados.map((r) => r.status).sort((a, b) => a - b);
+        assert.deepEqual(estados, [200, 200, 200, 429, 429]);
+        assert.equal(llamadas.length, 3);
+      },
+    ),
+  );
+
+  await conEntorno(ENV, () =>
+    conFetchFalso(
+      async () => {
+        await new Promise((resolver) => setTimeout(resolver, 20));
+        return respuestaResendOk();
+      },
+      async (llamadas) => {
+        const ip = "198.51.100.99";
+        const resultados = await Promise.all(
+          Array.from({ length: 12 }, () =>
+            invocar({ headers: { "x-forwarded-for": ip }, body: datosValidos({ correo: correoUnico() }) }),
+          ),
+        );
+        const estados = resultados.map((r) => r.status).sort((a, b) => a - b);
+        assert.deepEqual(estados, [200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 429, 429]);
+        assert.equal(llamadas.length, 10);
+      },
+    ),
+  );
+});
+
+test("las ofertas de empleo legítimas pasan con aviso y no se rechazan", () => {
+  const ofertas = [
+    {
+      asunto: "Vacante urgente",
+      mensaje:
+        "Hola, buscamos incorporar de forma inmediata un analista de marketing. Contrato indefinido, 40.000 euros brutos. Llámame al 600 000 000.",
+    },
+    {
+      asunto: "Oferta de empleo",
+      mensaje:
+        "Te adjunto el enlace a la oferta: https://www.linkedin.com/jobs/view/123456 Si encaja contigo, inscríbete.",
+    },
+  ];
+  for (const oferta of ofertas) {
+    const analisis = analizarMensaje(oferta);
+    assert.equal(analisis.sinSentido, false, oferta.asunto);
+    assert.equal(analisis.rechazar, false, `${oferta.asunto}: ${JSON.stringify(analisis)}`);
+    assert.equal(analisis.avisar, true, `${oferta.asunto}: ${JSON.stringify(analisis)}`);
+  }
+});
+
+test("las solicitudes RGPD/GDPR pasan con aviso y no se rechazan", () => {
+  const analisis = analizarMensaje({
+    asunto: "Protección de datos",
+    mensaje: "Solicito la supresión de mis datos personales conforme al RGPD y quiero ejercer mi derecho de acceso.",
+  });
+  assert.equal(analisis.sinSentido, false, JSON.stringify(analisis));
+  assert.equal(analisis.rechazar, false, JSON.stringify(analisis));
+  assert.equal(analisis.avisar, true, JSON.stringify(analisis));
+});
+
+test("la excepción de empleo o RGPD nunca se aplica a inapropiado ni a sinsentido", () => {
+  const inapropiado = analizarMensaje({
+    asunto: "Vacante urgente",
+    mensaje: "Eres un imbécil, cabrón, hijo de puta, tu web es una basura.",
+  });
+  assert.equal(inapropiado.clase, "inapropiado", JSON.stringify(inapropiado));
+  assert.equal(inapropiado.rechazar, true);
+  assert.equal(inapropiado.avisar, false);
+
+  const sinsentido = analizarMensaje({
+    asunto: "Vacante",
+    mensaje: "aaaaaaaaaa vacante aaaaaaaaaa",
+  });
+  assert.equal(sinsentido.sinSentido, true);
+  assert.equal(sinsentido.rechazar, true);
+  assert.equal(sinsentido.avisar, false);
+});
+
+test("el spam y la publicidad sin vocabulario de empleo ni RGPD siguen rechazándose", () => {
+  const casos = [
+    ["Casino", "Juega en el mejor casino online y gana premios increíbles con bonos exclusivos para nuevos jugadores."],
+    ["Criptomonedas", "Invierte en criptomonedas con rendimientos garantizados del 20% semanal, regístrate ya y multiplica tu dinero."],
+    ["SEO", "Posicionamos tu web en Google con servicios SEO garantizados, pide tu presupuesto gratis sin compromiso."],
+    ["Préstamos", "Solicita préstamos rápidos sin avales ni comisiones ocultas, dinero inmediato en tu cuenta."],
+    ["Seguidores", "Compra seguidores reales para tus redes sociales al mejor precio, entrega inmediata y garantizada."],
+  ];
+  for (const [asunto, mensaje] of casos) {
+    const analisis = analizarMensaje({ asunto, mensaje });
+    assert.equal(analisis.sinSentido, false, asunto);
+    assert.equal(analisis.rechazar, true, `${asunto}: ${JSON.stringify(analisis)}`);
+    assert.equal(analisis.avisar, false, asunto);
+  }
+});
+
+test("una oferta de empleo legítima se envía marcada como posible spam", async () => {
+  await conEntorno(ENV, () =>
+    conFetchFalso(respuestaResendOk, async (llamadas) => {
+      const body = datosValidos({
+        asunto: "Vacante urgente",
+        mensaje:
+          "Hola, buscamos incorporar de forma inmediata un analista de marketing. Contrato indefinido, 40.000 euros brutos. Llámame al 600 000 000.",
+      });
+      const r = await invocar({ body });
+      assert.equal(r.status, 200);
+      const cuerpo = JSON.parse(llamadas[0].opciones.body);
+      assert.equal(cuerpo.subject, "[Web][¿Spam?] Vacante urgente");
+      assert.match(cuerpo.text, /^Aviso del filtro antispam: posible spam/);
+      assert.equal(cuerpo.reply_to, body.correo);
+    }),
+  );
+});
+
+test("los errores de spam y publicidad terminan con el texto exacto", async () => {
+  const final = "Si crees que es un error, cambia la redacción o escríbeme por LinkedIn.";
+  await conEntorno(ENV, () =>
+    conFetchFalso(respuestaResendOk, async (llamadas) => {
+      const spam = await invocar({
+        body: datosValidos({
+          asunto: "Oferta",
+          mensaje: "Gana dinero fácil desde casa con criptomonedas, visita nuestro sitio web y solicita tu bono.",
+        }),
+      });
+      assert.equal(spam.status, 422);
+      assert.ok(spam.json.error.endsWith(final), spam.json.error);
+
+      const publicidad = await invocar({
+        body: datosValidos({
+          asunto: "Servicios",
+          mensaje: "Hola, ofrezco servicios de marketing digital y posicionamiento SEO para tu web.",
+        }),
+      });
+      assert.equal(publicidad.status, 422);
+      assert.ok(publicidad.json.error.endsWith(final), publicidad.json.error);
+      assert.equal(llamadas.length, 0);
+    }),
+  );
+});
+
+test("valida correos con dos puntos seguidos o punto al inicio o final de la parte local", async () => {
+  await conEntorno(ENV, () =>
+    conFetchFalso(respuestaResendOk, async (llamadas) => {
+      const invalidos = ["ana..perez@example.com", "ana@example..com", ".ana@example.com", "ana.@example.com"];
+      for (const correo of invalidos) {
+        const r = await invocar({ body: datosValidos({ correo }) });
+        assert.equal(r.status, 400, correo);
+        assert.equal(r.json.campos.correo, "Escribe un correo electrónico válido.", correo);
+      }
+      const valido = await invocar({ body: datosValidos({ correo: `ana.perez${++contadorCorreo}@example.com` }) });
+      assert.equal(valido.status, 200);
+      assert.equal(llamadas.length, 1);
+    }),
+  );
+});
+
+test("los insultos directos se rechazan aunque el modelo dude, incluso si hablan de empleo", () => {
+  for (const mensaje of [
+    "vete a la mierda payaso",
+    "gilipollas, no sabes nada de datos",
+    "eres un inútil y un imbécil",
+    "Oferta de empleo para ti, gilipollas",
+  ]) {
+    const analisis = analizarMensaje({ asunto: "hola", mensaje });
+    assert.equal(analisis.clase, "inapropiado", mensaje);
+    assert.equal(analisis.rechazar, true, mensaje);
+  }
+});
+
+test("las palabrotas sueltas en mensajes amables o quejas no se rechazan", () => {
+  for (const mensaje of [
+    "Qué pasada de portfolio, joder, enhorabuena.",
+    "Me parece una mierda cómo mide la atribución mi agencia actual y busco ayuda.",
+  ]) {
+    assert.equal(analizarMensaje({ asunto: "Consulta", mensaje }).rechazar, false, mensaje);
+  }
 });

@@ -1,12 +1,12 @@
 /* ════════════════════════════════════════════════════════════════════════
    v18 · Páginas interiores en la línea de la portada (Perfil y Proyectos)
 
-   Paleta corporativa única (azul #1F3D6B + azul de interacción #2F6BB0 +
+   Paleta corporativa única (azul #2C527F + azul de interacción #35699F +
    neutros y gris claro #F6F7F9), simétrica en todas las páginas:
    - Cabecera de página: misma imagen de fondo con degradado que el hero
      (public/img/hero-fondo.jpg) con velo blanco degradado a la izquierda.
    - Cuerpo esquemático y encuadrado: fondo blanco, filetes finos, títulos
-     con palito rectangular azul y cajas gris claro puntiagudas.
+     con filete inferior y cajas gris claro puntiagudas.
    ════════════════════════════════════════════════════════════════════════ */
 
 /* ── Cabecera de página (CabeceraPagina): imagen con degradado ─────────── */
@@ -35,7 +35,7 @@
   letter-spacing: -.025em;
   color: var(--tinta);
 }
-.banda:not(.tono-inicio) .h1-acento { color: #1F3D6B; }
+.banda:not(.tono-inicio) .h1-acento { color: #2C527F; }
 .banda:not(.tono-inicio) .banda-dentro > p {
   margin: 0 !important;
   padding: 0 !important;
@@ -66,44 +66,9 @@ body.tono-perfil main { background: #FFFFFF; }
 .pagina-perfil .seccion::after { content: none !important; display: none !important; }
 .contenedor.pagina-perfil { padding-left: var(--pad-l); padding-right: var(--pad-r); }
 
-/* Títulos de sección: palito rectangular azul y tipografía, sin barras ni degradados */
-.pagina-perfil .bloque-cabecera {
-  display: block;
-  margin: 0 0 1rem;
-  padding: 0;
-}
-.pagina-perfil .bloque-cabecera::before,
-.pagina-perfil .bloque-cabecera::after { content: none !important; display: none !important; }
-.pagina-perfil .bloque-cabecera h2 {
-  display: flex;
-  align-items: center;
-  gap: .6rem;
-  margin: 0;
-  font-size: 1.28rem;
-  color: var(--tinta);
-}
-.pagina-perfil .bloque-cabecera h2::before {
-  content: "";
-  flex: none;
-  width: 4px;
-  height: 1.05em;
-  border-radius: 0;
-  background: #1F3D6B;
-  box-shadow: none;
-}
-.pagina-perfil .bloque-cabecera h2 > span { display: inline; transform: none; }
-.pagina-perfil .bloque-cabecera .bloque-sub {
-  margin: .35rem 0 0;
-  color: var(--tenue);
-  font-size: .93rem;
-}
-
 /* Bloques y secciones */
-.pagina-perfil .bloque-sobre { padding: 0 0 clamp(1.8rem, 3vw, 2.4rem); }
-.pagina-perfil .seccion {
-  padding: clamp(1.8rem, 3vw, 2.4rem) 0;
-  border-top: 1px solid var(--linea);
-}
+.pagina-perfil .bloque-sobre { padding: 0 0 clamp(1.25rem, 2vw, 1.75rem); }
+.pagina-perfil .seccion { padding: clamp(1.25rem, 2vw, 1.75rem) 0; }
 .pagina-perfil .seccion:last-child { padding-bottom: clamp(2.2rem, 4vw, 3.2rem); }
 
 /* Índice de secciones: pestañas rectangulares */
@@ -116,8 +81,8 @@ body.tono-perfil .indice a {
 body.tono-perfil .indice a:hover { color: var(--tinta); background: var(--fondo); }
 body.tono-perfil .indice a[aria-current="true"] {
   color: #FFFFFF;
-  background: #1F3D6B;
-  border-color: #1F3D6B;
+  background: #2C527F;
+  border-color: #2C527F;
 }
 
 /* Cajas gris claro puntiagudas, iguales en todo el sitio */
@@ -132,8 +97,8 @@ body.tono-perfil .indice a[aria-current="true"] {
   border: 1px solid var(--linea);
   border-radius: 0;
 }
-.pagina-perfil .sobre-intro .prosa { padding: 1.35rem 1.5rem; }
-.pagina-perfil .sobre-intro .prosa p { font-size: 1.02rem; line-height: 1.68; }
+.pagina-perfil .sobre-intro .prosa { padding: 1.35rem 1.5rem; max-width: none; }
+.pagina-perfil .sobre-intro .prosa p { font-family: var(--sans); font-size: 1rem; line-height: 1.68; }
 .pagina-perfil .certs li { padding: 1.15rem 1.25rem; }
 .pagina-perfil .certs-otras { padding: 0 1.3rem; }
 .pagina-perfil .herramientas { padding: .3rem 1.3rem; }
@@ -150,21 +115,18 @@ body.tono-perfil .indice a[aria-current="true"] {
   border: 1px solid var(--borde-campo);
   border-radius: 0;
   background: var(--superficie);
-  color: #1F3D6B;
+  color: #2C527F;
   font: 500 .85rem/1.25 var(--sans);
   text-decoration: none;
   transition: background-color .15s, border-color .15s, color .15s;
 }
 .pagina-perfil .cron-doc:hover,
 .pagina-perfil .cron-doc:focus-visible {
-  border-color: #1F3D6B;
+  border-color: #2C527F;
   background: #EAF0F7;
 }
 
 @media (max-width: 760px) {
-  .pagina-perfil .bloque-cabecera { margin-bottom: .9rem; }
-  .pagina-perfil .bloque-cabecera h2 { font-size: 1.15rem; }
-  .pagina-perfil .bloque-cabecera .bloque-sub { font-size: .9rem; }
   .pagina-perfil .sobre-intro .prosa { padding: 1.1rem 1.1rem; }
   .pagina-perfil .sobre-intro .prosa p { font-size: .98rem; line-height: 1.6; }
   .pagina-perfil .certs li { padding: 1rem 1.05rem; }
@@ -189,7 +151,8 @@ body.tono-portfolio main { background: #FFFFFF; }
 .pagina-proyectos .tarjeta .etiquetas li,
 .articulo-proyecto .pagina-cabecera .etiquetas li { background: var(--superficie); }
 .pagina-proyectos .tarjeta-tipo,
-.articulo-proyecto .tarjeta-tipo { color: #1F3D6B; background: #DCE8F6; }
+.articulo-proyecto .tarjeta-tipo,
+.articulo-proyecto[data-visual] .tarjeta-tipo { color: #2C527F; background: #DCE8F6; }
 .pagina-proyectos .tarjeta:hover {
   border-color: #C3CEDC;
   box-shadow: 0 10px 24px -18px rgba(21, 32, 51, .28);
@@ -206,20 +169,42 @@ body.tono-portfolio main { background: #FFFFFF; }
   border: 1px solid var(--linea);
   border-radius: 0;
 }
-.articulo-proyecto .ficha-tecnica h2::before {
-  width: 4px;
-  height: 1.05em;
-  border-radius: 0;
-  background: #1F3D6B;
-}
-.articulo-proyecto .prosa-proyecto h2::before { background: #1F3D6B; border-radius: 0; }
-.articulo-proyecto .proy-lateral .repo .boton { background: #1F3D6B; border-color: #1F3D6B; }
+.articulo-proyecto .proy-lateral .repo .boton { background: #2C527F; border-color: #2C527F; }
 .articulo-proyecto .proy-lateral .repo .boton:hover,
-.articulo-proyecto .proy-lateral .repo .boton:focus-visible { background: #172F55; border-color: #172F55; }
-.articulo-proyecto .fin-siguiente { border-left: 3px solid #1F3D6B; }
-.articulo-proyecto .fin-siguiente strong { color: #1F3D6B; }
+.articulo-proyecto .proy-lateral .repo .boton:focus-visible { background: #23436A; border-color: #23436A; }
+.articulo-proyecto .fin-siguiente { border-left: 3px solid #2C527F; }
+.articulo-proyecto .fin-siguiente strong { color: #2C527F; }
 @media (max-width: 760px) {
   body.tono-perfil .indice a { min-height: 44px; }
   .pagina-perfil .cron-doc { min-height: 44px; }
   .articulo-proyecto .pagina-cabecera { padding: 1.1rem 1.05rem 1.05rem; }
+}
+
+/* Tarjetas de proyecto: las filas (insignia, contexto, título, resumen, etiquetas y pie) se alinean
+   entre las tarjetas de una misma fila con subcuadrícula; etiquetas y pie quedan a la misma altura.
+   En tablet la última tarjeta impar ocupa toda la fila con su propia maqueta (tablet.css). */
+@media (min-width: 1200px) {
+  .rejilla-tarjetas > .tarjeta-proyecto { display: grid; grid-row: span 7; grid-template-rows: subgrid; row-gap: .65rem; }
+  .rejilla-tarjetas > .tarjeta-proyecto > .tarjeta-visual { grid-row: 1; }
+  .rejilla-tarjetas > .tarjeta-proyecto > .tarjeta-meta { grid-row: 2; }
+  .rejilla-tarjetas > .tarjeta-proyecto > .tarjeta-contexto { grid-row: 3; }
+  .rejilla-tarjetas > .tarjeta-proyecto > h3 { grid-row: 4; }
+  .rejilla-tarjetas > .tarjeta-proyecto > .tarjeta-resumen { grid-row: 5; }
+  .rejilla-tarjetas > .tarjeta-proyecto > .etiquetas { grid-row: 6; margin-top: 0; align-self: start; }
+  .rejilla-tarjetas > .tarjeta-proyecto > .tarjeta-pie { grid-row: 7; }
+}
+@media (min-width: 761px) and (max-width: 1199px) {
+  .rejilla-tarjetas > .tarjeta-proyecto:not(:last-child:nth-child(odd)) { display: grid; grid-row: span 7; grid-template-rows: subgrid; row-gap: .65rem; }
+  .rejilla-tarjetas > .tarjeta-proyecto:not(:last-child:nth-child(odd)) > .tarjeta-visual { grid-row: 1; }
+  .rejilla-tarjetas > .tarjeta-proyecto:not(:last-child:nth-child(odd)) > .tarjeta-meta { grid-row: 2; }
+  .rejilla-tarjetas > .tarjeta-proyecto:not(:last-child:nth-child(odd)) > .tarjeta-contexto { grid-row: 3; }
+  .rejilla-tarjetas > .tarjeta-proyecto:not(:last-child:nth-child(odd)) > h3 { grid-row: 4; }
+  .rejilla-tarjetas > .tarjeta-proyecto:not(:last-child:nth-child(odd)) > .tarjeta-resumen { grid-row: 5; }
+  .rejilla-tarjetas > .tarjeta-proyecto:not(:last-child:nth-child(odd)) > .etiquetas { grid-row: 6; margin-top: 0; align-self: start; }
+  .rejilla-tarjetas > .tarjeta-proyecto:not(:last-child:nth-child(odd)) > .tarjeta-pie { grid-row: 7; }
+}
+
+/* Perfil: el texto breve de «Sobre mí» llena la altura de la ficha lateral */
+@media (min-width: 1200px) {
+  .pagina-perfil .sobre-intro .prosa { display: flex; flex-direction: column; justify-content: center; padding: 1.35rem 1.75rem; }
 }

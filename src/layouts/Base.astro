@@ -11,6 +11,7 @@ import "../styles/pantallas/fullhd.css";
 import "../styles/pantallas/qhd.css";
 /* Línea de diseño de la portada aplicada a las páginas interiores (Perfil y Proyectos) */
 import "../styles/paginas.css";
+import "../styles/encabezados.css";
 import { ClientRouter } from "astro:transitions";
 import Icono from "../components/Icono.astro";
 import ContactDialog from "../components/ContactDialog.astro";
@@ -51,7 +52,7 @@ const jsonLd = {
   url: canonical,
   image: new URL(perfil.foto, sitio + "/").toString(),
   sameAs: [perfil.enlaces.linkedin, perfil.enlaces.github],
-  knowsAbout: ["Marketing Science", "Medición de marketing", "Inferencia causal", "Marketing Mix Modeling", "Ciencia de datos"],
+  knowsAbout: ["Marketing Science", "Medición de marketing", "Inferencia causal", "Ciencia de datos"],
   worksFor: { "@type": "Organization", name: "t2ó" },
   alumniOf: { "@type": "CollegeOrUniversity", name: "Universidad Miguel Hernández de Elche" },
 };
@@ -121,6 +122,7 @@ const jsonLd = {
         {/* En la portada los enlaces de contacto ya están en la sección Contacto: aquí solo un acceso para volver arriba */}
         {ruta === "/" ? (
           <ul>
+            <li><a href="/privacidad">Privacidad</a></li>
             <li><a href="#contenido">Volver arriba ↑</a></li>
           </ul>
         ) : (
@@ -128,7 +130,7 @@ const jsonLd = {
             <li><a href={perfil.enlaces.linkedin} rel="noopener" target="_blank">LinkedIn</a></li>
             <li><a href={perfil.enlaces.github} rel="noopener" target="_blank">GitHub</a></li>
             {perfil.enlaces.email && <li><button type="button" class="enlace-boton" data-contacto>Email</button></li>}
-            <li><a href="/#contacto-seccion">Contacto</a></li>
+            <li><a href="/privacidad">Privacidad</a></li>
           </ul>
         )}
       </div>

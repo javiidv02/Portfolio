@@ -11,7 +11,7 @@
 .vp-eje-n { font: 500 12.5px var(--sans); fill: var(--tenue); }
 .vp-region { fill: color-mix(in srgb, #1D7A62 16%, transparent); stroke: #1D7A62; stroke-width: 1.6; stroke-linejoin: round; }
 .vp-lim { stroke: #8A96A8; stroke-width: 1.3; }
-.vp-iso { stroke: #1F3D6B; stroke-width: 1.4; stroke-dasharray: 2 4; }
+.vp-iso { stroke: #2C527F; stroke-width: 1.4; stroke-dasharray: 2 4; }
 .vp-pert { stroke: #C27C0E; stroke-width: 1.6; stroke-dasharray: 7 5; }
 .vp-pert-p { fill: #fff; stroke: #C27C0E; stroke-width: 2.4; }
 .vp-flecha { stroke: #C27C0E; stroke-width: 2; }
@@ -221,12 +221,12 @@
 .sencillo, .prosa-proyecto blockquote { background: #FBF6EC; border-left-color: #E0B45C; color: #3A3324; }
 .sencillo b, .prosa-proyecto blockquote strong { color: #8C5B0E; }
 /* Cáncer: ROC en azul e importancias con el acento de la página */
-.vp-roc { stroke: #2F6BB0; }
-.vp-roc-area { fill: color-mix(in srgb, #2F6BB0 12%, transparent); }
+.vp-roc { stroke: #35699F; }
+.vp-roc-area { fill: color-mix(in srgb, #35699F 12%, transparent); }
 .vp-barras i { background: linear-gradient(90deg, var(--tono-2) var(--w), transparent var(--w)); }
 /* Tarjetas: cada proyecto con su propio color en la miniatura y el enlace */
 .tarjeta[data-visual="tfg"] { --vc: #1D7A62; }
-.tarjeta[data-visual="cancer"] { --vc: #2F6BB0; }
+.tarjeta[data-visual="cancer"] { --vc: #35699F; }
 .tarjeta[data-visual="rag"] { --vc: #5B4BB7; }
 .tarjeta[data-visual] .tarjeta-visual { background: color-mix(in srgb, var(--vc) 7%, #fff); }
 .tarjeta-visual .vp-opt { fill: var(--vc, #1D7A62); }
@@ -240,7 +240,7 @@
    ════════════════════════════════════════════════════════════════════════ */
 
 /* Tarjetas de proyecto: miniatura con el azul corporativo */
-.tarjeta[data-visual="tfg"], .tarjeta[data-visual="cancer"], .tarjeta[data-visual="rag"] { --vc: #1F3D6B; }
+.tarjeta[data-visual="tfg"], .tarjeta[data-visual="cancer"], .tarjeta[data-visual="rag"] { --vc: #2C527F; }
 .tarjeta[data-visual] .tarjeta-visual { background: #F4F6FA; }
 .tarjeta-visual .vp-opt { fill: var(--acento); }
 .tarjeta-visual .vp-region { fill: color-mix(in srgb, var(--acento) 12%, transparent); stroke: var(--acento); }
@@ -262,31 +262,31 @@
 .vp-panel { background: #fff; border-color: var(--linea); }
 
 /* TFG: región factible en azul claro, óptimo en azul corporativo y perturbación en naranja apagado */
-.vp-region { fill: color-mix(in srgb, #2F6BB0 10%, transparent); stroke: #1F3D6B; }
+.vp-region { fill: color-mix(in srgb, #35699F 10%, transparent); stroke: #2C527F; }
 .vp-lim { stroke: #8A96A8; }
-.vp-iso { stroke: #1F3D6B; }
+.vp-iso { stroke: #2C527F; }
 .vp-pert, .vp-pert-p, .vp-flecha { stroke: #B4531F; }
 .vp-nota-pert { fill: #8A3F16; }
-.vp-opt { fill: #1F3D6B; }
+.vp-opt { fill: #2C527F; }
 .vp-opt-t { fill: #152033; }
 .vp-palo { stroke: #CBD3DE; }
-.vp-fila-mejor .vp-palo { stroke: #1F3D6B; }
-.vp-roc { stroke: #1F3D6B; }
-.vp-roc-area { fill: color-mix(in srgb, #1F3D6B 9%, transparent); }
+.vp-fila-mejor .vp-palo { stroke: #2C527F; }
+.vp-roc { stroke: #2C527F; }
+.vp-roc-area { fill: color-mix(in srgb, #2C527F 9%, transparent); }
 .vp-barras i { background: linear-gradient(90deg, var(--acento) var(--w), transparent var(--w)); }
 .vp-azar { stroke: #A9B3C2; }
 
 /* Matriz de confusión: acierto en azul corporativo y error en rojo semántico apagado */
-.cm-ok { background: color-mix(in srgb, #1F3D6B calc(8% + var(--a) * 30%), #fff); color: #10233D; }
+.cm-ok { background: color-mix(in srgb, #2C527F calc(8% + var(--a) * 30%), #fff); color: #10233D; }
 .cm-ok[style*="--a:0."] { color: #10233D; }
 .cm-mal { background: color-mix(in srgb, #B42318 calc(6% + var(--a) * 90%), #fff); color: #7A1E17; }
-.cm-i-ok { background: color-mix(in srgb, #1F3D6B 24%, #fff); }
+.cm-i-ok { background: color-mix(in srgb, #2C527F 24%, #fff); }
 .cm-i-mal { background: color-mix(in srgb, #B42318 24%, #fff); }
 
 /* Comparativa de modelos */
 .vp-comp i { background: linear-gradient(90deg, #A9B3C2 var(--w), #EEF1F5 var(--w)); }
-.vp-comp-mejor, .vp-comp-mejor b { color: #1F3D6B !important; }
-.vp-comp-mejor i { background: linear-gradient(90deg, #1F3D6B var(--w), #EEF1F5 var(--w)); }
+.vp-comp-mejor, .vp-comp-mejor b { color: #2C527F !important; }
+.vp-comp-mejor i { background: linear-gradient(90deg, #2C527F var(--w), #EEF1F5 var(--w)); }
 
 /* Notas explicativas: caja neutra, sin prefijos ni tonos pastel */
 .sencillo, .prosa-proyecto blockquote { background: #F6F8FA; border-left: 3px solid #A9B6C7; color: #334155; border-radius: 0 6px 6px 0; font-size: .9rem; line-height: 1.6; }

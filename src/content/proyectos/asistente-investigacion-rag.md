@@ -1,6 +1,6 @@
 ---
 titulo: "Un asistente que investiga por ti"
-resumen: "Le das un tema; busca noticias y webs, prepara un informe y te deja hacerle preguntas sobre él."
+resumen: "Automatizo la investigación de un tema: el asistente busca fuentes, redacta un informe y responde preguntas sobre él."
 fecha: 2024-06-14
 etiquetas: ["Python", "IA generativa", "RAG", "Web scraping"]
 tipo: "Académico"
@@ -18,7 +18,7 @@ borrador: false
 
 ## La idea
 
-Hoy encontrar información fiable sobre un tema lleva su tiempo: demasiadas fuentes, anuncios, muros de pago y titulares que prometen más de lo que dan. Este proyecto nació como trabajo final del curso de automatización con Python IA4LEGOS (2024), con total libertad para elegir el tema. Yo quería comprobar si un ordenador podía hacer ese trabajo de investigación en un par de consultas.
+Encontrar información fiable sobre un tema lleva tiempo: hay demasiadas fuentes, anuncios y muros de pago. En el trabajo final del curso de automatización con Python IA4LEGOS (2024) quise comprobar si un programa podía hacer esa investigación en un par de consultas.
 
 ## Qué hice
 
@@ -41,7 +41,7 @@ El asistente funciona en tres pasos:
 
 ## Qué descubrí
 
-Funciona muy bien para «chatear» con un documento concreto. Cuando se cargan muchos a la vez, la búsqueda a veces trae el documento equivocado, porque medir lo «parecido» que es un texto a una pregunta no es lo mismo que entender de qué trata. Fue mi primera experiencia práctica con este tipo de sistemas y lo que me enganchó a la IA aplicada.
+Funciona bien para hacer preguntas sobre un documento concreto. Cuando se cargan muchos a la vez, la búsqueda a veces trae el documento equivocado, porque medir lo «parecido» que es un texto a una pregunta no es lo mismo que entender de qué trata. Fue mi primera experiencia práctica con este tipo de sistemas y el origen de mi interés por la IA aplicada.
 
 ## Qué aporta a Marketing Science
 

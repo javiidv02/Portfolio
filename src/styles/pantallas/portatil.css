@@ -3,6 +3,4 @@
    rejilla de escritorio con contenedor de 72rem y los márgenes fluidos. */
 @media (min-width: 1200px) and (max-width: 1679px) {
   html { font-size: 100%; }
-  /* Perfil: introducción y lateral (algo más ancha para el resumen rápido) */
-  .sobre-intro { grid-template-columns: minmax(0, 42rem) 20rem; gap: 2.5rem; }
 }

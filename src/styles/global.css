@@ -6,8 +6,8 @@
   --tenue: #5A6577;
   --linea: #E1E5EB;
   --rejilla: #D9DEE6;
-  --acento: #1F3D6B;        /* azul corporativo */
-  --acento-2: #2F6BB0;      /* azul de interacción */
+  --acento: #2C527F;        /* azul corporativo */
+  --acento-2: #35699F;      /* azul de interacción */
   --acento-suave: #EAF0F7;
   --borde-campo: #76889F;   /* bordes de controles (3,6:1 sobre blanco; 3,4:1 sobre --fondo) */
 
@@ -21,10 +21,10 @@
   --c-calido: #B4531F;  --c-calido-t: #9A3D15;  --c-calido-f: #FBEFE7;
 
   /* Indicadores por tipo (una sola familia azul; sin fondos pastel) */
-  --c-post: #1F3D6B;        --c-post-f: #EAF0F7;
-  --c-proyecto: #1F3D6B;    --c-proyecto-f: #EAF0F7;
-  --c-perfil: #1F3D6B;      --c-perfil-f: #EAF0F7;
-  --c-trayectoria: #1F3D6B; --c-trayectoria-f: #EAF0F7;
+  --c-post: #2C527F;        --c-post-f: #EAF0F7;
+  --c-proyecto: #2C527F;    --c-proyecto-f: #EAF0F7;
+  --c-perfil: #2C527F;      --c-perfil-f: #EAF0F7;
+  --c-trayectoria: #2C527F; --c-trayectoria-f: #EAF0F7;
 
   /* Tipografía: IBM Plex si está instalada en el sistema; si no, alternativa local */
   --sans: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
@@ -79,7 +79,7 @@ h1, h2, h3 { font-weight: 600; letter-spacing: -0.015em; }
    posts: violeta, ideas y reflexión · novedades: ámbar, actividad y novedad
    perfil: cian, claridad y trayectoria profesional */
 /* --tono: color de la cabecera de cada sección · --tono-2: acento del cuerpo, que la acompaña sin repetirla */
-.tono-inicio, .tono-portfolio, .tono-posts, .tono-novedades, .tono-perfil { --tono: #1F3D6B; --tono-2: #2F6BB0; }
+.tono-inicio, .tono-portfolio, .tono-posts, .tono-novedades, .tono-perfil { --tono: #2C527F; --tono-2: #35699F; }
 .hero, .banda { background-image: radial-gradient(ellipse 70% 120% at 100% 100%, color-mix(in srgb, var(--tono) 14%, transparent), transparent 70%), radial-gradient(var(--rejilla) 1px, transparent 1px) !important; background-size: 100% 100%, 22px 22px !important; }
 .hero-rol { color: var(--tono) !important; }
 /* Puntos azules que se funden con los grises desde la esquina inferior derecha */
@@ -100,7 +100,7 @@ h1, h2, h3 { font-weight: 600; letter-spacing: -0.015em; }
   background: var(--acento); color: #fff; text-decoration: none; font-weight: 500; font-size: .95rem;
   border: 1px solid var(--acento);
 }
-.boton:hover { background: #162E52; }
+.boton:hover { background: #23436A; }
 .boton-secundario { background: var(--superficie); color: var(--acento); border-color: #C9D3E1; }
 .boton-secundario:hover { background: var(--acento-suave); }
 
@@ -533,7 +533,7 @@ html, body { overflow-x: clip; }
 .hero .h1-acento { color: color-mix(in srgb, var(--tono) 80%, var(--tinta)); }
 
 /* Estado activo con el color de la sección */
-body { --tono: #1F3D6B; --tono-2: #2F6BB0; }
+body { --tono: #2C527F; --tono-2: #35699F; }
 .cabecera nav a[aria-current="page"] { color: color-mix(in srgb, var(--tono) 85%, var(--tinta)); background: color-mix(in srgb, var(--tono) 12%, white); }
 .tabbar a[aria-current="page"] { color: color-mix(in srgb, var(--tono) 85%, var(--tinta)) !important; }
 .tabbar a[aria-current="page"] .icono { background: color-mix(in srgb, var(--tono) 14%, white) !important; }
@@ -577,7 +577,8 @@ body { --tono: #1F3D6B; --tono-2: #2F6BB0; }
 .boton-con-icono .icono { width: 18px; height: 18px; }
 
 /* Sobre mí: introducción con panel lateral */
-.sobre-intro { display: grid; grid-template-columns: minmax(0, 42rem) 17rem; gap: 3rem; align-items: start; justify-content: space-between; }
+.sobre-intro { display: grid; grid-template-columns: minmax(0, 1fr) 18rem; gap: 1.25rem; align-items: start; }
+@media (min-width: 1200px) { .sobre-intro { grid-template-columns: minmax(0, 1fr) 24rem; } }
 .sobre-intro .prosa { padding-bottom: 2rem; }
 .sobre-lateral { background: var(--superficie); border: 1px solid var(--linea); border-radius: 12px; padding: 1.5rem; text-align: center; position: sticky; top: 8rem; }
 .sobre-lateral img { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 4px color-mix(in srgb, var(--tono) 15%, white); }
@@ -830,7 +831,7 @@ main { background: var(--fondo); }
 
 /* ════ Gama ampliada: cada bloque con su color, la cabecera con el de la sección ════ */
 .bloque-cabecera h2::before { background: var(--marca, var(--acento-2)); box-shadow: 4px 4px 0 var(--marca-f, var(--c-proyecto-f)); }
-[aria-labelledby="t-port"], [aria-labelledby="t-posts"], [aria-labelledby="t-act"], [aria-labelledby="t-ahora"] { --marca: #1F3D6B; --marca-f: #EAF0F7; }
+[aria-labelledby="t-port"], [aria-labelledby="t-posts"], [aria-labelledby="t-act"], [aria-labelledby="t-ahora"] { --marca: #2C527F; --marca-f: #EAF0F7; }
 /* Sobre mí: cada apartado con su marca de color */
 .seccion > h2 { display: flex; align-items: center; gap: .6rem; }
 .seccion > h2::before { content: ""; width: 10px; height: 10px; border-radius: 3px; background: var(--marca, var(--tono-2)); box-shadow: 4px 4px 0 var(--marca-f, #EEF1F5); }
@@ -880,7 +881,7 @@ main { background: var(--fondo); }
 /* ── Botones, enlaces y foco ── */
 .boton { font-family: var(--sans); text-align: center; cursor: pointer; border-radius: var(--radio); transition: background .15s, border-color .15s, color .15s; }
 button.boton { display: inline-flex; align-items: center; justify-content: center; }
-.boton:hover { background: #172F55; border-color: #172F55; }
+.boton:hover { background: #23436A; border-color: #23436A; }
 .boton-secundario { background: var(--superficie); color: var(--acento); border-color: var(--borde-campo); }
 .boton-secundario:hover { background: var(--acento-suave); border-color: #6F8198; }
 .volver { color: var(--acento); }
@@ -924,7 +925,7 @@ button.boton { display: inline-flex; align-items: center; justify-content: cente
 .articulo .repo { background: var(--superficie); border: 1px solid var(--linea); border-radius: 10px; padding: 1.25rem 1.4rem; }
 .articulo .repo p { font-size: .92rem; line-height: 1.55; color: var(--tenue); }
 .articulo .repo .boton { background: var(--acento); border-color: var(--acento); }
-.articulo .repo .boton:hover { background: #172F55; }
+.articulo .repo .boton:hover { background: #23436A; }
 
 /* ── Cabecera de artículo (proyectos e ideas): tarjeta blanca sobria ── */
 .articulo .pagina-cabecera { background: var(--superficie); border: 1px solid var(--linea); border-radius: 12px; box-shadow: none; }
@@ -938,7 +939,7 @@ button.boton { display: inline-flex; align-items: center; justify-content: cente
 .sobre-lateral { display: flex; flex-direction: column; align-items: center; position: static; padding: 1.6rem 1.5rem; border-radius: 12px; }
 .sobre-lateral img { box-shadow: 0 0 0 3px #EDF0F4; }
 .sobre-lateral .sobre-lugar { margin-bottom: 1rem; }
-/* Resumen rápido para reclutadores: formación, certificaciones e idiomas */
+/* Resumen rápido: formación, certificaciones e idiomas */
 .sobre-datos { width: 100%; margin: 0 0 1.1rem; padding-top: .9rem; border-top: 1px solid var(--linea); display: grid; gap: .45rem; text-align: left; }
 .sobre-datos div { margin: 0; }
 .sobre-datos dt { display: inline; font: 600 .82rem var(--sans); color: var(--acento); }
@@ -977,7 +978,7 @@ a.herramienta:hover::after { color: var(--acento); }
   .articulo-proyecto .proy-lateral { display: contents; }
   .articulo-proyecto .articulo-barra { order: 1; }
   .articulo-proyecto .pagina-cabecera { order: 2; }
-  .articulo-proyecto .ficha-tecnica { order: 3; }
+  .articulo-proyecto .ficha-tecnica { order: 5; } /* en móvil y tablet, la ficha técnica va después de la explicación */
   .articulo-proyecto .vp { order: 4; }
   .articulo-proyecto .proy-cuerpo { order: 5; }
   .articulo-proyecto .repo { order: 6; margin-bottom: 1.25rem; }
@@ -1026,7 +1027,8 @@ a.herramienta:hover::after { color: var(--acento); }
 .pie ul { align-items: center; flex-wrap: wrap; gap: .3rem 1.3rem; }
 .pie a { text-decoration: none; font-weight: 500; color: var(--acento-2); }
 .pie a:hover { text-decoration: underline; }
-.pie .enlace-boton { font-weight: 500; }
+.pie .enlace-boton { font-weight: 500; color: var(--acento-2); text-decoration: none; }
+.pie .enlace-boton:hover { text-decoration: underline; }
 
 /* ════════════════════════════════════════════════════════════════════════
    v11 · Gráfico de portada: construcción progresiva y sincronizada

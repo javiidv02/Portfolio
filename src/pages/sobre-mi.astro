@@ -4,9 +4,11 @@ import CabeceraPagina from "../components/CabeceraPagina.astro";
 import { perfil, sobreMi, experiencia, formacion, certificaciones, herramientas } from "../data/perfil";
 const certsDestacadas = certificaciones.filter((c) => c.credencial || c.documento);
 const certsOtras = certificaciones.filter((c) => !c.credencial && !c.documento);
+// «Meta, Expedida en…»: tras la coma, la inicial va en minúscula
+const minuscula = (t: string) => t.charAt(0).toLowerCase() + t.slice(1);
 ---
-<Base tono="perfil" titulo="Perfil" descripcion="Trayectoria profesional, formación, certificaciones y herramientas de Javier Maciá Davó.">
-  <CabeceraPagina tono="perfil" titulo="Perfil" texto="Trayectoria profesional, formación, certificaciones y herramientas." />
+<Base tono="perfil" titulo="Perfil" descripcion="Javier Maciá Davó, analista de medición de marketing en t2ó: experiencia, formación, certificaciones y herramientas.">
+  <CabeceraPagina tono="perfil" titulo="Perfil" texto="Experiencia, formación, certificaciones y herramientas." />
   <nav class="indice" aria-label="Secciones de la página">
     <div class="contenedor">
       <a href="#experiencia">Experiencia</a>
@@ -44,6 +46,7 @@ const certsOtras = certificaciones.filter((c) => !c.credencial && !c.documento);
       <p class="sobre-lugar">{perfil.ubicacion}</p>
       <dl class="sobre-datos">
         <div><dt>Formación</dt><dd>Grado en Estadística Empresarial (UMH, 2025) y Máster en Ciencia de Datos (UOC, en curso).</dd></div>
+        <div><dt>Certificaciones</dt><dd>Marketing Science Professional (Meta, 2026) y Causal Diagrams (HarvardX, 2026).</dd></div>
         <div><dt>Idiomas</dt><dd>Español (nativo), valenciano (C1) e inglés (B2).</dd></div>
       </dl>
       <div class="sobre-enlaces">
@@ -121,7 +124,7 @@ const certsOtras = certificaciones.filter((c) => !c.credencial && !c.documento);
     </ul>
     {certsOtras.length > 0 && (
       <ul class="certs-otras">
-        {certsOtras.map((c) => <li><strong>{c.nombre}</strong><span>{c.emisor}{c.fechas && `, ${c.fechas}`}</span></li>)}
+        {certsOtras.map((c) => <li><strong>{c.nombre}</strong><span>{c.emisor}{c.fechas && `, ${minuscula(c.fechas)}`}</span></li>)}
       </ul>
     )}
   </section>
@@ -129,7 +132,7 @@ const certsOtras = certificaciones.filter((c) => !c.credencial && !c.documento);
   <section class="seccion" id="herramientas" aria-labelledby="t-herr">
     <div class="bloque-cabecera">
       <h2 id="t-herr"><span>Herramientas y métodos</span></h2>
-      <p class="bloque-sub">Cada método o herramienta enlaza a documentación de referencia para ampliar información.</p>
+      <p class="bloque-sub">Cada elemento enlaza a su documentación de referencia.</p>
     </div>
     <dl class="herramientas">
       {herramientas.map((h) => (

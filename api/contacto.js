@@ -9,6 +9,7 @@
 //   CONTACTO_REMITENTE  opcional    · remitente verificado ("Nombre <correo>");
 //                                     por defecto: "Portfolio <onboarding@resend.dev>"
 
+import { createHmac, randomBytes } from "node:crypto";
 import { MODELO } from "./contacto-modelo.js";
 
 const RESEND_URL = "https://api.resend.com/emails";
@@ -22,11 +23,14 @@ const LIMITE_POR_CORREO = 3;
 const VENTANA_CORREO_MS = 24 * 60 * 60 * 1000;
 const LIMITE_POR_IP = 10;
 const VENTANA_IP_MS = 10 * 60 * 1000;
+const LIMITE_INTENTOS_IP = 30;
+const MAX_CLAVES = 5000;
 
 // Clasificador multiclase (TF-IDF + regresión logística, scripts/entrenar-modelo.py).
 // `probabilidad` es la probabilidad de que el mensaje NO sea legítimo.
 const UMBRAL_SPAM = 0.9; // a partir de aquí se rechaza el mensaje
 const UMBRAL_AVISO = 0.6; // entre ambos umbrales se envía marcado como posible spam
+const UMBRAL_INAPROPIADO = 0.7; // los insultos se rechazan antes: clase inapropiado con esta probabilidad
 const UMBRAL_SIN_SENTIDO = 0.6; // probabilidad de la clase sin_sentido para rechazar
 
 const RE_CORREO = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -34,7 +38,73 @@ const MIN = { nombre: 2, mensaje: 10 };
 const MAX = { nombre: 80, correo: 254, asunto: 120, mensaje: 3000 };
 
 // Límites básicos en memoria por instancia (no son contadores globales distribuidos).
+// Cada clave es un HMAC-SHA256 con una sal aleatoria: nunca guarda correos ni IPs en claro.
+// Valor: { ventana, marcas: [{ t, id }] }, con la ventana propia de cada clave.
 const envios = new Map();
+const SAL_LIMITES = randomBytes(32);
+let siguienteMarcaId = 1;
+
+function claveLimite(texto) {
+  return createHmac("sha256", SAL_LIMITES).update(texto).digest("hex");
+}
+
+// Normaliza un correo SOLO para contar envíos (nunca para el reply_to):
+// minúsculas, sin "+etiqueta" en la parte local y, en Gmail, sin puntos y con
+// googlemail.com unificado a gmail.com.
+function normalizarCorreo(correo) {
+  const limpio = String(correo || "").trim().toLowerCase();
+  const arroba = limpio.lastIndexOf("@");
+  if (arroba <= 0) return limpio;
+  let local = limpio.slice(0, arroba);
+  let dominio = limpio.slice(arroba + 1);
+  const mas = local.indexOf("+");
+  if (mas !== -1) local = local.slice(0, mas);
+  if (dominio === "gmail.com" || dominio === "googlemail.com") {
+    local = local.replace(/\./g, "");
+    dominio = "gmail.com";
+  }
+  return `${local}@${dominio}`;
+}
+
+// Normaliza una IP para contar: IPv4 tal cual; IPv6 al prefijo /64 (expandiendo
+// "::"); las IPv4 mapeadas (::ffff:1.2.3.4) cuentan como la IPv4.
+function normalizarIp(ip) {
+  let valor = String(ip || "").trim().toLowerCase();
+  if (valor.startsWith("[") && valor.endsWith("]")) valor = valor.slice(1, -1);
+  if (!valor.includes(":")) return valor;
+
+  // Convierte una IPv4 embebida al final (p. ej. ::ffff:1.2.3.4) en dos grupos hex.
+  const embebida = valor.match(/^(.*:)(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})$/);
+  if (embebida) {
+    const octetos = embebida[2].split(".").map(Number);
+    if (octetos.some((o) => !Number.isInteger(o) || o < 0 || o > 255)) return valor;
+    const alto = ((octetos[0] << 8) | octetos[1]).toString(16);
+    const bajo = ((octetos[2] << 8) | octetos[3]).toString(16);
+    valor = `${embebida[1]}${alto}:${bajo}`;
+  }
+
+  const partes = valor.split("::");
+  if (partes.length > 2) return valor;
+  const izquierda = partes[0] ? partes[0].split(":") : [];
+  const derecha = partes.length === 2 && partes[1] ? partes[1].split(":") : [];
+  let grupos;
+  if (partes.length === 2) {
+    const relleno = 8 - izquierda.length - derecha.length;
+    if (relleno < 0) return valor;
+    grupos = [...izquierda, ...new Array(relleno).fill("0"), ...derecha];
+  } else {
+    grupos = izquierda;
+  }
+  if (grupos.length !== 8 || grupos.some((g) => !/^[0-9a-f]{1,4}$/.test(g))) return valor;
+  const numeros = grupos.map((g) => parseInt(g, 16));
+
+  // IPv4 mapeada (::ffff:a.b.c.d): cuenta como la IPv4.
+  if (numeros.slice(0, 5).every((n) => n === 0) && numeros[5] === 0xffff) {
+    return [numeros[6] >> 8, numeros[6] & 0xff, numeros[7] >> 8, numeros[7] & 0xff].join(".");
+  }
+  const prefijo = numeros.slice(0, 4).map((n) => n.toString(16).padStart(4, "0"));
+  return `${prefijo.join(":")}::/64`;
+}
 
 function responder(res, estado, cuerpo, cabeceras = {}) {
   res.statusCode = estado;
@@ -103,6 +173,14 @@ function limpiarMensaje(valor) {
     .trim();
 }
 
+function correoValido(correo) {
+  if (!RE_CORREO.test(correo)) return false;
+  if (correo.includes("..")) return false;
+  const arroba = correo.lastIndexOf("@");
+  const local = correo.slice(0, arroba);
+  return local.length > 0 && !local.startsWith(".") && !local.endsWith(".");
+}
+
 function validar(cuerpo) {
   const datos = {
     nombre: limpiarLinea(cuerpo.nombre),
@@ -117,7 +195,7 @@ function validar(cuerpo) {
   else if (datos.nombre.length > MAX.nombre) errores.nombre = "El nombre no puede superar los 80 caracteres.";
 
   if (datos.correo.length === 0) errores.correo = "Escribe tu correo electrónico.";
-  else if (datos.correo.length > MAX.correo || !RE_CORREO.test(datos.correo)) {
+  else if (datos.correo.length > MAX.correo || !correoValido(datos.correo)) {
     errores.correo = "Escribe un correo electrónico válido.";
   }
 
@@ -237,6 +315,27 @@ function probabilidadesModelo(texto) {
   return probabilidades;
 }
 
+// Vocabulario (ES/EN, normalizado sin tildes y con límites de palabra) que evita
+// rechazar ofertas de empleo legítimas o solicitudes de derechos de protección
+// de datos cuando el modelo las confunde con spam o publicidad.
+const RE_EMPLEO =
+  /\b(?:vacantes?|vacanc(?:y|ies)|ofertas? (?:de empleo|de trabajo|laborales?)|contratos? (?:indefinidos?|temporales?|laborales?)|procesos? de seleccion|seleccion de personal|reclutador(?:a|as|es)?|recruiters?|recruitment|entrevistas? de trabajo|puestos? de|hiring|job openings?|job opportunit(?:y|ies)|job offers?|job positions?|open positions?)\b/;
+
+const RE_PROTECCION_DATOS =
+  /\b(?:rgpd|gdpr|proteccion de datos|supresion de (?:mis )?datos|eliminacion de (?:mis )?datos|derechos? de (?:acceso|rectificacion|supresion|oposicion|limitacion|portabilidad)|derecho al olvido|derechos arco|data protection|right to erasure|right of access|right to be forgotten|subject access request|delete my data)\b/;
+
+// Insultos inequívocos (ES/EN): se rechazan aunque el modelo dude. Las palabrotas
+// sueltas quedan fuera a propósito, porque aparecen en mensajes amables o quejas.
+const RE_INSULTO =
+  /\b(?:gilipollas|imbecil(?:es)?|subnormal(?:es)?|hij[oa]s? de (?:la gran )?puta|vete a la mierda|que te (?:jodan|follen)|come ?mierda|fuck you|go fuck yourself|asshole|motherfucker|son of a bitch)\b/;
+
+function textoNormalizado(texto) {
+  return String(texto || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "");
+}
+
 /**
  * Analiza un mensaje antes de enviarlo.
  * @returns {{ clase: string, probabilidad: number, probabilidades: Record<string, number>, sinSentido: boolean, rechazar: boolean, avisar: boolean }}
@@ -256,13 +355,26 @@ export function analizarMensaje(datos) {
   }
   const sinSentido = heuristicoSinSentido || (probs.sin_sentido ?? 0) >= UMBRAL_SIN_SENTIDO;
   const probabilidad = 1 - (probs.legit ?? 0);
-  const rechazar = sinSentido || probabilidad >= UMBRAL_SPAM;
-  const avisar = !rechazar && probabilidad >= UMBRAL_AVISO;
+
+  // Excepción solo para spam/publicidad que en realidad es una oferta de empleo
+  // o una solicitud RGPD/GDPR: se avisa, no se rechaza. Nunca para inapropiado
+  // ni sin_sentido.
+  const texto = textoNormalizado(`${asunto} ${mensaje}`);
+  const excepcion =
+    !sinSentido &&
+    !RE_INSULTO.test(texto) &&
+    (claseModelo === "spam" || claseModelo === "publicidad") &&
+    (RE_EMPLEO.test(texto) || RE_PROTECCION_DATOS.test(texto));
+
+  const insulto =
+    RE_INSULTO.test(texto) || (claseModelo === "inapropiado" && (probs.inapropiado ?? 0) >= UMBRAL_INAPROPIADO);
+  const rechazar = !excepcion && (sinSentido || insulto || probabilidad >= UMBRAL_SPAM);
+  const avisar = excepcion || (!rechazar && probabilidad >= UMBRAL_AVISO);
   const redondear = (valor) => Math.round(valor * 1000) / 1000;
   const probabilidades = {};
   for (const clase of CLASES_MODELO) probabilidades[clase] = redondear(probs[clase]);
   return {
-    clase: sinSentido ? "sin_sentido" : claseModelo,
+    clase: sinSentido ? "sin_sentido" : insulto ? "inapropiado" : claseModelo,
     probabilidad: redondear(probabilidad),
     probabilidades,
     sinSentido,
@@ -279,24 +391,70 @@ function ipDe(req) {
   return primera.trim() || req.socket?.remoteAddress || "desconocida";
 }
 
-function marcasRecientes(clave, ventana, ahora) {
-  const marcas = envios.get(clave);
-  if (!marcas) return [];
-  const vigentes = marcas.filter((marca) => ahora - marca < ventana);
-  if (vigentes.length > 0) envios.set(clave, vigentes);
-  else envios.delete(clave);
+function asegurarRegistro(clave, ventana) {
+  let registro = envios.get(clave);
+  if (!registro) {
+    registro = { ventana, marcas: [] };
+    envios.set(clave, registro);
+  }
+  return registro;
+}
+
+function recortarClaves() {
+  if (envios.size <= MAX_CLAVES) return;
+  const orden = [];
+  for (const [clave, registro] of envios) {
+    let ultima = 0;
+    for (const marca of registro.marcas) if (marca.t > ultima) ultima = marca.t;
+    orden.push([clave, ultima]);
+  }
+  orden.sort((a, b) => a[1] - b[1]);
+  const sobra = envios.size - MAX_CLAVES;
+  for (let i = 0; i < sobra && i < orden.length; i++) envios.delete(orden[i][0]);
+}
+
+// Purga todas las marcas caducadas de todas las claves con la ventana propia de
+// cada una: no se conserva nada más allá de su ventana.
+function purgarCaducadas(ahora) {
+  for (const [clave, registro] of envios) {
+    const vigentes = registro.marcas.filter((marca) => ahora - marca.t < registro.ventana);
+    if (vigentes.length === 0) envios.delete(clave);
+    else registro.marcas = vigentes;
+  }
+  recortarClaves();
+}
+
+function marcasVigentes(clave, ventana, ahora) {
+  const registro = envios.get(clave);
+  if (!registro) return [];
+  const vigentes = registro.marcas.filter((marca) => ahora - marca.t < ventana);
+  if (vigentes.length === 0) envios.delete(clave);
+  else registro.marcas = vigentes;
   return vigentes;
 }
 
-function registrarEnvio(clave, ahora) {
-  const marcas = envios.get(clave);
-  if (marcas) marcas.push(ahora);
-  else envios.set(clave, [ahora]);
-  if (envios.size > 1000) {
-    for (const [k, ms] of envios) {
-      if (!ms.some((marca) => ahora - marca < VENTANA_CORREO_MS)) envios.delete(k);
-    }
-  }
+function crearMarca(ahora) {
+  return { t: ahora, id: siguienteMarcaId++ };
+}
+
+function insertarMarca(clave, ventana, marca) {
+  asegurarRegistro(clave, ventana).marcas.push(marca);
+  recortarClaves();
+}
+
+function quitarMarca(clave, marca) {
+  const registro = envios.get(clave);
+  if (!registro) return;
+  registro.marcas = registro.marcas.filter((actual) => actual.id !== marca.id);
+  if (registro.marcas.length === 0) envios.delete(clave);
+}
+
+// Segundos reales hasta que caduque la marca vigente más antigua (mínimo 1).
+function segundosReintento(marcas, ventana, ahora) {
+  let masAntigua = Infinity;
+  for (const marca of marcas) if (marca.t < masAntigua) masAntigua = marca.t;
+  if (!Number.isFinite(masAntigua)) return 1;
+  return Math.max(1, Math.ceil((masAntigua + ventana - ahora) / 1000));
 }
 
 export default async function handler(req, res) {
@@ -310,6 +468,23 @@ export default async function handler(req, res) {
   if (!tipo.startsWith("application/json")) {
     return responder(res, 415, { ok: false, error: "Formato no admitido." });
   }
+
+  // Límite de intentos por IP: 30 peticiones cada 10 minutos, antes de leer el cuerpo.
+  const ipNormalizada = normalizarIp(ipDe(req));
+  const ahoraIntento = Date.now();
+  purgarCaducadas(ahoraIntento);
+  const claveIntento = `intento:${claveLimite(`intento:ip:${ipNormalizada}`)}`;
+  const intentos = marcasVigentes(claveIntento, VENTANA_IP_MS, ahoraIntento);
+  if (intentos.length >= LIMITE_INTENTOS_IP) {
+    return responder(
+      res,
+      429,
+      { ok: false, error: "Demasiados mensajes desde esta conexión. Espera unos minutos antes de volver a intentarlo." },
+      { "Retry-After": String(segundosReintento(intentos, VENTANA_IP_MS, ahoraIntento)) },
+    );
+  }
+  insertarMarca(claveIntento, VENTANA_IP_MS, crearMarca(ahoraIntento));
+
   const longitud = Number(req.headers["content-length"] || 0);
   if (Number.isFinite(longitud) && longitud > MAX_CUERPO) {
     return responder(res, 413, { ok: false, error: "El mensaje es demasiado largo." });
@@ -348,8 +523,8 @@ export default async function handler(req, res) {
       sin_sentido: "El mensaje no parece un mensaje de contacto válido. Revisa el texto e inténtalo de nuevo.",
       inapropiado: "El mensaje contiene lenguaje inapropiado y no se ha enviado.",
       publicidad:
-        "El mensaje se ha detectado como publicidad no solicitada y no se ha enviado. Si crees que es un error, cambia la redacción o inténtalo más tarde.",
-      spam: "El mensaje se ha detectado como spam y no se ha enviado. Si crees que es un error, cambia la redacción o inténtalo más tarde.",
+        "El mensaje se ha detectado como publicidad no solicitada y no se ha enviado. Si crees que es un error, cambia la redacción o escríbeme por LinkedIn.",
+      spam: "El mensaje se ha detectado como spam y no se ha enviado. Si crees que es un error, cambia la redacción o escríbeme por LinkedIn.",
     };
     const motivo = analisis.sinSentido ? "sin_sentido" : analisis.clase;
     return responder(res, 422, { ok: false, error: errores[motivo] || errores.spam });
@@ -366,27 +541,34 @@ export default async function handler(req, res) {
   }
 
   // Límite por persona: 3 mensajes por correo electrónico y día (más red de seguridad por IP).
+  // Las claves son HMAC: ni el correo ni la IP se guardan en claro.
   const ahora = Date.now();
-  const claveCorreo = `correo:${datos.correo.toLowerCase()}`;
-  const claveIp = `ip:${ipDe(req)}`;
-  if (marcasRecientes(claveCorreo, VENTANA_CORREO_MS, ahora).length >= LIMITE_POR_CORREO) {
+  purgarCaducadas(ahora);
+  const claveCorreo = `correo:${claveLimite(`correo:${normalizarCorreo(datos.correo)}`)}`;
+  const claveIp = `ip:${claveLimite(`ip:${ipNormalizada}`)}`;
+  const marcasCorreo = marcasVigentes(claveCorreo, VENTANA_CORREO_MS, ahora);
+  if (marcasCorreo.length >= LIMITE_POR_CORREO) {
     return responder(
       res,
       429,
       { ok: false, error: "Has alcanzado el límite de 3 mensajes con este correo. Inténtalo de nuevo más tarde." },
-      { "Retry-After": String(Math.ceil(VENTANA_CORREO_MS / 1000)) },
+      { "Retry-After": String(segundosReintento(marcasCorreo, VENTANA_CORREO_MS, ahora)) },
     );
   }
-  if (marcasRecientes(claveIp, VENTANA_IP_MS, ahora).length >= LIMITE_POR_IP) {
+  const marcasIp = marcasVigentes(claveIp, VENTANA_IP_MS, ahora);
+  if (marcasIp.length >= LIMITE_POR_IP) {
     return responder(
       res,
       429,
       { ok: false, error: "Demasiados mensajes desde esta conexión. Espera unos minutos antes de volver a intentarlo." },
-      { "Retry-After": String(Math.ceil(VENTANA_IP_MS / 1000)) },
+      { "Retry-After": String(segundosReintento(marcasIp, VENTANA_IP_MS, ahora)) },
     );
   }
-  registrarEnvio(claveCorreo, ahora);
-  registrarEnvio(claveIp, ahora);
+  // La marca se registra antes del await para que las peticiones simultáneas
+  // no se salten el límite; si Resend falla se retira exactamente esta marca.
+  const marca = crearMarca(ahora);
+  insertarMarca(claveCorreo, VENTANA_CORREO_MS, marca);
+  insertarMarca(claveIp, VENTANA_IP_MS, marca);
 
   const remitente = (process.env.CONTACTO_REMITENTE || "").trim() || "Portfolio <onboarding@resend.dev>";
   const etiqueta = analisis.avisar ? "[Web][¿Spam?]" : "[Web]";
@@ -410,6 +592,8 @@ export default async function handler(req, res) {
       signal: AbortSignal.timeout(RESEND_TIMEOUT_MS),
     });
     if (!respuesta.ok) {
+      quitarMarca(claveCorreo, marca);
+      quitarMarca(claveIp, marca);
       console.error(`[contacto] Resend respondió con estado ${respuesta.status}.`);
       return responder(res, 502, {
         ok: false,
@@ -418,6 +602,8 @@ export default async function handler(req, res) {
     }
     return responder(res, 200, { ok: true });
   } catch (error) {
+    quitarMarca(claveCorreo, marca);
+    quitarMarca(claveIp, marca);
     const motivo = error && error.name === "TimeoutError" ? "tiempo de espera agotado" : "error de red";
     console.error(`[contacto] Fallo al contactar con Resend: ${motivo}.`);
     return responder(res, 502, {

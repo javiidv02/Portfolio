@@ -3,13 +3,20 @@ import Base from "../layouts/Base.astro";
 import GraficoImpacto from "../components/GraficoImpacto.astro";
 import Tarjeta from "../components/Tarjeta.astro";
 import { getCollection } from "astro:content";
-import { perfil, capacidades, experiencia, formacion, certificaciones, ahora } from "../data/perfil";
+import { perfil, capacidades, experiencia, formacion, certificaciones, ahora, herramientas } from "../data/perfil";
 import { publicados } from "../data/util";
 
 const proyectos = publicados(await getCollection("proyectos"));
 const posts = publicados(await getCollection("posts"));
 const certsDestacadas = certificaciones.filter((c) => c.credencial || c.documento);
 const certsOtras = certificaciones.filter((c) => !c.credencial && !c.documento);
+// Idiomas: se leen del grupo "Idiomas" de herramientas; "Inglés (B2 …)" se divide en nombre y nivel
+const idiomas = (herramientas.find((h) => h.grupo === "Idiomas")?.items ?? []).map((i) => {
+  const m = i.nombre.match(/^(.*?)\s*\((.*)\)$/);
+  return { nombre: m ? m[1] : i.nombre, nivel: m ? m[2] : "" };
+});
+// «Meta, Expedida en…»: tras la coma, la inicial va en minúscula
+const minuscula = (t: string) => t.charAt(0).toLowerCase() + t.slice(1);
 ---
 <Base>
   <section class="hero tono-inicio portada">
@@ -38,7 +45,7 @@ const certsOtras = certificaciones.filter((c) => !c.credencial && !c.documento);
     <div class="contenedor">
       <div class="bloque-cabecera">
         <h2 id="t-caps"><span>Capacidades</span></h2>
-        <p class="bloque-sub">Áreas de trabajo y desarrollo, con el nivel de uso o desarrollo de cada una.</p>
+        <p class="bloque-sub">Qué hago, para qué sirve y con qué nivel de experiencia.</p>
       </div>
       <div class="caps-grid">
         {capacidades.map((c) => (
@@ -56,7 +63,7 @@ const certsOtras = certificaciones.filter((c) => !c.credencial && !c.documento);
     <div class="contenedor">
       <div class="bloque-cabecera">
         <h2 id="t-port"><span>Proyectos</span></h2>
-        <p class="bloque-sub">Trabajos académicos y personales en los que aplico estadística, modelización y automatización. Cada ficha explica el problema, la metodología y los límites.</p>
+        <p class="bloque-sub">Aplico optimización, clasificación e IA generativa en trabajos académicos. Cada ficha explica el problema y la metodología.</p>
         {proyectos.length > 0 && <a href="/portfolio">Ver todos</a>}
       </div>
       {proyectos.length ? (
@@ -87,7 +94,7 @@ const certsOtras = certificaciones.filter((c) => !c.credencial && !c.documento);
           </ol>
         </article>
         <article class="tray-card tray-form">
-          <h3>Formación</h3>
+          <h3>Formación e idiomas</h3>
           <ol class="tray-lista">
             {formacion.map((f) => (
               <li>
@@ -96,13 +103,23 @@ const certsOtras = certificaciones.filter((c) => !c.credencial && !c.documento);
               </li>
             ))}
           </ol>
+          {idiomas.length > 0 && (
+            <div class="tray-sub">
+              <h4>Idiomas</h4>
+              <ul class="tray-lista">
+                {idiomas.map((i) => (
+                  <li><div><strong>{i.nombre}</strong>{i.nivel && <span>{i.nivel}</span>}</div></li>
+                ))}
+              </ul>
+            </div>
+          )}
         </article>
         <article class="tray-card tray-certs">
           <h3>Certificaciones</h3>
           <ol class="tray-lista">
             {certsDestacadas.map((c) => (
               <li>
-                <div><strong>{c.nombre}</strong><span>{c.emisor}{c.fechas && `, ${c.fechas}`}</span></div>
+                <div><strong>{c.nombre}</strong><span>{c.emisor}{c.fechas && `, ${minuscula(c.fechas)}`}</span></div>
                 {(c.credencial || c.documento) && (
                   <p class="tray-enlaces">
                     {c.credencial && <a href={c.credencial} target="_blank" rel="noopener">Verificar credencial</a>}
@@ -138,8 +155,9 @@ const certsOtras = certificaciones.filter((c) => !c.credencial && !c.documento);
 
   <section class="home-seccion home-contacto" id="contacto-seccion" aria-labelledby="t-actualmente">
     <div class="contenedor">
-      <div class="contacto-cabecera">
+      <div class="bloque-cabecera">
         <h2 id="t-actualmente">Actualmente</h2>
+        <p class="bloque-sub">En qué trabajo, qué estudio y en qué tengo interés</p>
         <ul class="contacto-enlaces">
           {perfil.enlaces.email && <li><button type="button" class="enlace-contacto" data-contacto>Email</button></li>}
           <li><a class="enlace-contacto" href={perfil.enlaces.linkedin} target="_blank" rel="noopener">LinkedIn</a></li>
