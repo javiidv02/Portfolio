@@ -85,7 +85,7 @@ El módulo es **0,2** días por cada 1.000 impactos. Si se piden 5.000 más, el 
 
 Los módulos de ejemplos distintos no se comparan entre sí, porque cada uno tiene sus unidades. Sirven para saber, dentro de cada plan, cuánto puede costar un cambio.
 
-**¿Y en un caso más completo?** En [¿Cuánto aguanta un presupuesto de medios?](/portfolio/caso-presupuesto-medios) aplico la misma idea a cinco canales y cuatro trimestres.
+**¿Y en un caso más completo?** En [¿Cómo repartir un presupuesto de medios?](/portfolio/caso-presupuesto-medios) optimizo el reparto entre cinco canales y calculo qué hacer si lo recortan. Para algo más técnico, en GitHub hay un [caso con 8 canales y 23 restricciones](https://github.com/javiidv02/modulo-lipschitz/tree/main/casos/plan-medios-audiencias) y la [segunda parte del trabajo](https://github.com/javiidv02/modulo-lipschitz/tree/main/segunda-parte), todavía en borrador.
 
 > **¿Prefieres la versión técnica?** El código en MATLAB de los tres ejemplos, las comprobaciones y la memoria completa están en [GitHub](https://github.com/javiidv02/modulo-lipschitz).
 
