@@ -1,170 +1,610 @@
 #!/usr/bin/env python3
-"""Genera api/contacto-modelo.js: pesos de un clasificador Naive Bayes multinomial
-(spam vs. mensaje legítimo) entrenado con un corpus breve en español.
+"""Entrena el filtro multiclase del formulario de contacto y exporta api/contacto-modelo.js.
 
-Uso:  python scripts/entrenar-modelo.py
-El modelo resultante es un objeto JS con el sesgo (log-ratio de priors) y el
-log-ratio de verosimilitud de cada palabra; no requiere dependencias en tiempo
-de ejecución y se usa dentro de la función serverless api/contacto.js.
+Clases: legit, spam, publicidad, inapropiado y sin_sentido (mensajes incompletos
+o sin sentido). El corpus combina:
+  - mensajes sintéticos deterministas (scripts/generar_sinteticos.py, ES + EN),
+  - corpus reales opcionales en --raw (SMS EN/ES, SpamAssassin y Tanaos ES).
+
+Metodología:
+  1. Limpieza y deduplicación exacta (se descartan textos con etiquetas en conflicto).
+  2. Validación cruzada estratificada (5 folds) de varios candidatos TF-IDF +
+     regresión logística; se guarda la matriz de confusión out-of-fold de cada uno.
+  3. La decisión final se toma con la matriz de confusión: se minimiza una
+     penalización operativa en la que un falso positivo en legit (rechazar o
+     avisar un mensaje legítimo) pesa más que dejar pasar spam/publicidad.
+  4. Se reentrena el candidato elegido con todos los datos y se exporta un modelo
+     compacto (términos + idf + pesos cuantizados) ejecutable en Node sin dependencias.
+
+Uso:
+  python scripts/entrenar-modelo.py --raw "%TEMP%\\opencode\\portfolio-check\\ml\\raw"
+  python scripts/entrenar-modelo.py                 # solo sintéticos si no hay --raw
 """
 
-import math
+import argparse
+import collections
+import csv
+import email
+import json
 import os
+import random
 import re
+import sys
+import tarfile
+import time
 import unicodedata
+from email import policy
+from html.parser import HTMLParser
+
+import numpy as np
+from scipy.special import softmax
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import accuracy_score, f1_score, precision_recall_fscore_support
+from sklearn.model_selection import StratifiedKFold
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DESTINO = os.path.join(RAIZ, "api", "contacto-modelo.js")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-# ── Corpus de entrenamiento (español) ────────────────────────────────────────
-# Mensajes legítimos habituales en un portfolio (reclutadores, colegas, estudiantes)
-HAM = [
-    "Hola Javier, he visto tu portfolio y me gustaria hablar contigo sobre una oportunidad de analista de datos.",
-    "Buenas, soy reclutadora de una consultora y buscamos perfiles de marketing science. Podriamos agendar una llamada?",
-    "Hola, me interesa tu proyecto de inferencia causal, podrias compartir mas detalles sobre la metodologia?",
-    "Buenos dias, queria comentarte una posible colaboracion en un proyecto de medicion de audiencias.",
-    "Hola Javier, te escribo porque estamos buscando un analista de marketing mix modeling para nuestro equipo.",
-    "Me gusto mucho tu TFG sobre el modulo de Lipschitz, has publicado el codigo?",
-    "Hola, tengo una duda sobre el articulo de correlacion y causalidad, lo has aplicado en algun proyecto real?",
-    "Buenas tardes, soy estudiante de estadistica y me gustaria preguntarte por el master en ciencia de datos.",
-    "Hola, estarias disponible para una entrevista breve sobre marketing analytics?",
-    "Buenas, contactamos desde el equipo de datos para proponerte una charla en un meetup.",
-    "Hola Javier, enhorabuena por la web. Queria consultarte por una colaboracion freelance.",
-    "Buenos dias, me llamo Laura y trabajo en una agencia de medios; nos interesa tu perfil para un proyecto.",
-    "Hola, queria pedirte informacion sobre tus servicios de medicion de campanas.",
-    "Buenas, vi tu perfil en LinkedIn y me gustaria conocer tu disponibilidad.",
-    "Hola, soy profesor de la universidad y queria invitarte a una charla sobre geo-experimentos.",
-    "Hola Javier, trabajamos en el sector retail y nos gustaria mejorar la medicion de nuestras promociones.",
-    "Buenas, he leido tu articulo sobre marketing mix modeling y tengo varias preguntas tecnicas.",
-    "Hola, soy analista de datos en una startup y me encantaria intercambiar impresiones sobre atribucion.",
-    "Buenas tardes, te escribo para preguntarte si realizas proyectos de consultoria de analitica web.",
-    "Hola Javier, me ha gustado mucho como explicas los conceptos de causalidad, tienes algun libro recomendado?",
-    "Buenas, organizamos un webinar sobre analitica digital y nos gustaria contar contigo como ponente.",
-    "Hola, soy director de marketing y queria saber si puedes ayudarnos con un test de incrementalidad.",
-    "Buenos dias Javier, te contacto porque una companera me ha hablado muy bien de tu trabajo.",
-    "Hola, estoy preparando una tesis sobre geo-experimentos y me gustaria citar tu proyecto, que opinas?",
-    "Buenas, nos gustaria enviarte una propuesta de colaboracion para un articulo conjunto.",
-    "Hola Javier, queria agradecerte la claridad de tu web y preguntarte por tu disponibilidad para un proyecto.",
-    "Buenos dias, escribo desde una editorial para proponerte participar en un libro sobre ciencia de datos.",
-    "Hola, soy consultor y buscamos un especialista en medicion publicitaria para un cliente del sector alimentacion.",
-    "Hola, me llamo Carlos y trabajo en banca; estamos evaluando proveedores de atribucion y me gustaria conocer tu enfoque.",
-    "Buenas, he visto que has trabajado con Causal Impact y GeoLift; podriamos hablar de un posible proyecto?",
-    "Hola Javier, tengo una oferta de empleo como data scientist junior, te interesa que te cuente los detalles?",
-    "Buenos dias, escribo para pedirte permiso y citar tu articulo sobre causalidad en mi trabajo de fin de master.",
-    "Hola, me ha encantado tu web y queria saber si haces mentorias sobre estadistica aplicada.",
-    "Buenas, soy periodista y estoy preparando un reportaje sobre marketing science, te importaria responder unas preguntas?",
-    "Hola Javier, una amiga me recomendo tu portfolio y me gustaria hablar contigo por si encajas en una vacante.",
-    "Hola, te escribo por la web para preguntarte una duda sobre tu articulo de atribucion.",
-    "Buenas, queria hacerte una consulta sobre la medicion de campanas y el uso de grupos de control.",
-    "Hola Javier, gracias por compartir tus proyectos. Te dejo aqui mi mensaje por si podemos colaborar.",
-    "Buenos dias, me gustaria pedirte informacion sobre tus tarifas y disponibilidad para un proyecto.",
-    "Hola, enhorabuena por el articulo. Una pregunta breve: que libreria de Python usas para los modelos?",
-    "Buenas tardes, hemos leido tu web y nos gustaria proponerte una entrevista para nuestra seccion de datos.",
-    "Hola, mi nombre es Pablo y estudio Estadistica; me gustaria resolver una duda sobre tu TFG.",
-    "Buenos dias, queremos pedirte un presupuesto para un analisis de incrementalidad de nuestras campanas.",
-    "Hola, solo paso para darte las gracias por los articulos y preguntarte por bibliografia recomendada.",
+from generar_sinteticos import CLASES, SEMILLA_POR_DEFECTO, generar_todos  # noqa: E402
+
+DESTINO_MODELO = os.path.join(RAIZ, "api", "contacto-modelo.js")
+DESTINO_METRICAS = os.path.join(RAIZ, "datos", "evaluacion-modelo.json")
+
+SEMILLA = 42
+FOLDS = 5
+ESCALA_PESOS = 10000
+
+# Penalización operativa (sobre la matriz de confusión y las decisiones reales):
+# rechazar un legítimo es lo más grave; avisarlo es molesto pero se entrega;
+# dejar pasar spam/publicidad/inapropiado sin aviso es un falso negativo.
+PESO_LEGIT_RECHAZADO = 10.0
+PESO_LEGIT_AVISADO = 1.5
+PESO_NONLEGIT_ENVIADO = 1.0
+PESO_NONLEGIT_AVISADO = 0.25
+
+# Tanaos es un corpus sintético ruidoso: se limita su peso y se filtra su clase 0
+# (ham) para retirar anuncios, noticias promocionales y avisos que no son legítimos.
+TANAOS_SPAM_MAX = 1500
+TANAOS_HAM_MAX = 1000
+TANAOS_HAM_EXCLUIR = [
+    "gratis", "descuento", "oferta", "compra", "gana", "premio", "haz clic", "sigue nuestra",
+    "suscr", "promoción", "promocion", "rebaja", "$", "€", "gratuito", "cupón", "cupon",
+    "casino", "apuesta", "hack", "virus", "estafa", "phishing", "contraseña", "seguridad",
+    "alerta", "curso", "concurso", "sorteo", "regalo", "bono", "invierte", "inversión",
+    "inversion", "cripto", "dinero", "euros", "http", "www.", ".com", ".org", ".net",
+    "anuncio", "publicidad", "banco", "tarjeta", "paquete", "newsletter", "reclama",
+    "urgente", "atención", "atencion", "factura", "crédito", "credito", "hipoteca",
+    "seguro", "viaje", "hotel", "vuelo", "vende", "rebajas", "lotería", "loteria",
 ]
 
-SPAM = [
-    "Gana dinero facil desde casa con criptomonedas, visita nuestro sitio web y solicita tu bono.",
-    "Hola, ofrecemos posicionamiento SEO barato y backlinks de calidad para tu web. Contactanos ahora.",
-    "Enhorabuena! Has ganado un premio de 1000 euros, reclama tu premio aqui.",
-    "Compre seguidores baratos para Instagram y likes automaticos, envio rapido y garantizado.",
-    "Hola, soy de una agencia de marketing digital, podemos multiplicar tus ventas con nuestra formula secreta.",
-    "Prestamo rapido sin avales ni intereses, solicitalo por WhatsApp.",
-    "Invierte en criptomonedas y consigue rentabilidad garantizada 500% mensual.",
-    "Visita mi perfil y descubre como trabajo desde casa ganando miles de euros al mes.",
-    "Oferta limitada: descuento en viagra online sin receta medica, envio discreto.",
-    "Hola amigo, te ofrezco un trabajo facil desde casa por internet, gana 3000 euros al mes sin experiencia.",
-    "Casino online bono de bienvenida gratis tragamonedas y apuestas deportivas.",
-    "Compro tu web, te pago en cripto, responde rapido.",
-    "Quiero ofrecerte publicidad para tu web con enlaces patrocinados, precio especial.",
-    "Hola, queremos vender seguidores, visitas y bots para tus redes sociales barato.",
-    "Necesitas un prestamo personal? Te lo concedemos sin nomina ni papeleo.",
-    "Gana hasta 500 euros al dia con nuestro sistema automatico de afiliacion, plazas limitadas.",
-    "Ofrecemos servicios de hacking de cuentas y recuperacion de datos, escribenos por Telegram.",
-    "Compra criptomonedas ahora y obten beneficios diarios sin riesgo, unete a nuestro grupo VIP.",
-    "Haz crecer tu Instagram con seguidores reales y likes baratos, pide tu prueba gratis.",
-    "Farmacia online sin receta: viagra, cialis y otros medicamentos con descuento.",
-    "Trabaja desde casa solo con tu movil, ingresos pasivos ilimitados, apuntate ya.",
-    "Tu web no aparece en Google? Te posicionamos en primera pagina con garantia, precio especial.",
-    "Sorteo exclusivo de iPhone, pulsa el enlace y reclama tu regalo antes de que acabe.",
-    "Ofrecemos prestamos al instante sin papeleo y sin intereses ocultos, contacta por WhatsApp.",
-    "Multiplica tus ventas con nuestro marketing digital agresivo, resultados garantizados en una semana.",
-    "Vende tus fotos y gana dinero facil, registrate gratis en nuestra plataforma.",
-    "Compramos tu base de datos de clientes, pagamos en efectivo, responde pronto.",
-    "Descarga gratis nuestro software espia para moviles, oferta por tiempo limitado.",
-    "Inversion segura en forex con retornos diarios, sin experiencia, empieza hoy con poco capital.",
-    "Hola, tengo un sistema probado para ganar dinero en internet, te paso el enlace de mi curso.",
-    "Compre visualizaciones y suscriptores baratos para YouTube, entrega inmediata.",
-    "Oferta exclusiva: descuentos en zapatillas y ropa de marca hasta 80%, entra ahora.",
-    "Hola, soy reclutador internacional y tengo una oferta de trabajo remota muy bien pagada, escribeme por Telegram.",
-    "Felicidades cliente seleccionado, accede a tu premio gratuito reclamando el enlace.",
-    "Te recomendamos nuestro casino online con bonos sin deposito y giros gratis.",
-]
+# Candidatos que se comparan por validación cruzada. `topk` guarda solo las
+# características con mayor peso absoluto (selección hecha dentro de cada fold
+# y reentrenando después la regresión logística con ese subconjunto).
+CANDIDATOS = {
+    "char_bal_full": {"feat": "word_char", "min_df": 3, "C": 4.0, "cw": "balanced", "topk": None},
+    "char_none_full": {"feat": "word_char", "min_df": 3, "C": 4.0, "cw": "none", "topk": None},
+    "char_semi_full": {"feat": "word_char", "min_df": 3, "C": 4.0, "cw": "semi", "topk": None},
+    "char_semi_top8000": {"feat": "word_char", "min_df": 3, "C": 4.0, "cw": "semi", "topk": 8000},
+    "char_semi_top12000": {"feat": "word_char", "min_df": 3, "C": 4.0, "cw": "semi", "topk": 12000},
+    "char_semi_top16000": {"feat": "word_char", "min_df": 3, "C": 4.0, "cw": "semi", "topk": 16000},
+    "char_semi_top20000": {"feat": "word_char", "min_df": 3, "C": 4.0, "cw": "semi", "topk": 20000},
+}
 
-VOCAB_MIN = 2
-ALFA_LAPLACE = 1.0
-RECORTE = 3.0
-
-# Palabras vacías del español: no aportan señal y evitan que una sola preposición
-# o artículo desconocido incline el resultado.
-IRRELEVANTES = set(
-    """
-    de la el en y a los las un una unos unas del al que se su sus por para con sin sobre entre hasta desde
-    como cuando donde muy mas pero sino porque pues tambien tampoco ya aun asi solo todo toda todos todas
-    este esta estos estas ese esa esos esas aquel aquella esto eso aquello mi mis tu tus nuestro nuestra
-    nuestros nuestras vuestro vuestra yo ella nosotras vosotros vosotras ellos ellas me te nos os les lo le
-    es son era eran fue fueron ser estar estoy estas estamos estan he has ha hemos han haber hay tengo
-    tienes tiene tenemos tienen hacer hago hace hacemos hacen poder puedo puedes puede podemos pueden quiero
-    quieres quiere queremos quieren gustaria encantaria si ni o u e mucho mucha muchos muchas poco poca pocos
-    pocas algo nada alguien nadie algun alguna algunos algunas ningun ninguna cada otro otra otros otras mismo
-    misma tanto tanta tan menos aqui alli ahora despues antes hoy manana ayer siempre nunca quizas tal vez
-    vamos voy vas va van soy eres somos estaba estaban estado sido siendo habia habian hubo
-    """.split()
-)
+RE_URL = re.compile(r"https?://\S+|www\.\S+")
+RE_TOKEN = re.compile(r"[a-z0-9]{2,}")
 
 
-def tokens(texto: str):
-    t = unicodedata.normalize("NFD", texto.lower())
+# ── Vectorización (debe coincidir con api/contacto.js) ───────────────────────
+
+def normalizar(texto):
+    t = unicodedata.normalize("NFD", str(texto).lower())
     t = "".join(c for c in t if unicodedata.category(c) != "Mn")
-    return [w for w in re.findall(r"[a-z0-9]{2,}", t) if w not in IRRELEVANTES]
+    return RE_URL.sub(" url ", t)
+
+
+def tokens(texto):
+    return RE_TOKEN.findall(normalizar(texto))
+
+
+def features_word(texto):
+    ts = tokens(texto)
+    fs = ["w:" + t for t in ts]
+    fs.extend("b:" + ts[i] + "_" + ts[i + 1] for i in range(len(ts) - 1))
+    return fs
+
+
+def features_word_char(texto):
+    ts = tokens(texto)
+    fs = ["w:" + t for t in ts]
+    fs.extend("b:" + ts[i] + "_" + ts[i + 1] for i in range(len(ts) - 1))
+    for t in ts:
+        p = "<" + t + ">"
+        for n in (3, 4, 5):
+            fs.extend("c:" + p[i:i + n] for i in range(len(p) - n + 1))
+    return fs
+
+
+def extraer_features(texto, feat):
+    return features_word(texto) if feat == "word" else features_word_char(texto)
+
+
+# ── Carga de corpus reales ───────────────────────────────────────────────────
+
+class _TextoHTML(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.partes = []
+        self.saltar = 0
+
+    def handle_starttag(self, tag, attrs):
+        if tag in ("script", "style"):
+            self.saltar += 1
+        elif tag in ("br", "p", "div", "tr", "li", "h1", "h2", "h3", "h4"):
+            self.partes.append(" ")
+
+    def handle_endtag(self, tag):
+        if tag in ("script", "style") and self.saltar:
+            self.saltar -= 1
+        elif tag in ("p", "div", "tr", "li", "h1", "h2", "h3", "h4"):
+            self.partes.append(" ")
+
+    def handle_data(self, data):
+        if not self.saltar:
+            self.partes.append(data)
+
+
+def html_a_texto(html):
+    parser = _TextoHTML()
+    try:
+        parser.feed(html)
+    except Exception:
+        return ""
+    return "".join(parser.partes)
+
+
+def limpiar(texto):
+    texto = str(texto or "").replace("\r\n", "\n").replace("\r", "\n")
+    texto = re.sub(r"[ \t\u00a0]+", " ", texto)
+    texto = re.sub(r"\n\s*\n+", "\n", texto)
+    return texto.strip()
+
+
+def _contenido_parte(part):
+    try:
+        return part.get_content()
+    except Exception:
+        payload = part.get_payload(decode=True) or b""
+        return payload.decode("latin-1", "replace")
+
+
+def extraer_correo(raw_bytes):
+    """Asunto + cuerpo de texto plano (o HTML convertido a texto) de un correo."""
+    try:
+        msg = email.message_from_bytes(raw_bytes, policy=policy.default)
+    except Exception:
+        return ""
+    partes = []
+    try:
+        asunto = msg.get("Subject")
+        if asunto:
+            partes.append(str(asunto))
+    except Exception:
+        pass
+    try:
+        if msg.is_multipart():
+            for part in msg.walk():
+                if part.is_multipart():
+                    continue
+                ctype = part.get_content_type()
+                if ctype == "text/plain":
+                    partes.append(_contenido_parte(part))
+                elif ctype == "text/html":
+                    html_partes = [html_a_texto(_contenido_parte(part))]
+                    if not any(p.strip() for p in partes[1:] if isinstance(p, str)):
+                        partes.extend(html_partes)
+        elif msg.get_content_type() == "text/html":
+            partes.append(html_a_texto(_contenido_parte(msg)))
+        else:
+            partes.append(_contenido_parte(msg))
+    except Exception:
+        pass
+    return limpiar("\n".join(str(p) for p in partes if p))
+
+
+def cargar_spamassassin(raw_dir, nombre_tar, etiqueta):
+    filas = []
+    ruta = os.path.join(raw_dir, nombre_tar)
+    if not os.path.exists(ruta):
+        return filas
+    with tarfile.open(ruta, "r:bz2") as tf:
+        for miembro in tf.getmembers():
+            if not miembro.isfile():
+                continue
+            f = tf.extractfile(miembro)
+            if f is None:
+                continue
+            texto = extraer_correo(f.read())
+            if len(texto) >= 15:
+                filas.append({"text": texto[:3000], "label": etiqueta, "source": nombre_tar.replace(".tar.bz2", "")})
+    return filas
+
+
+def cargar_reales(raw_dir):
+    filas = []
+    if not raw_dir or not os.path.isdir(raw_dir):
+        return filas
+    ruta_sms = os.path.join(raw_dir, "sms.tsv")
+    if os.path.exists(ruta_sms):
+        with open(ruta_sms, encoding="utf-8", errors="replace") as f:
+            lector = csv.reader(f, delimiter="\t")
+            next(lector, None)
+            for partes in lector:
+                if len(partes) >= 2:
+                    lab = partes[0].strip().lower()
+                    if lab in ("ham", "spam") and partes[1].strip():
+                        filas.append({"text": partes[1].strip(), "label": "legit" if lab == "ham" else "spam", "source": "sms_en"})
+    for fn in ("spam_ham_es_train.csv", "spam_ham_es_test.csv"):
+        ruta = os.path.join(raw_dir, fn)
+        if not os.path.exists(ruta):
+            continue
+        with open(ruta, encoding="utf-8", errors="replace", newline="") as f:
+            for row in csv.DictReader(f):
+                claves = {k.strip().lower(): (v or "") for k, v in row.items() if k}
+                lab = claves.get("tipo", "").strip().lower()
+                txt = claves.get("mensaje", "").strip()
+                if lab in ("ham", "spam") and txt:
+                    filas.append({"text": txt, "label": "legit" if lab == "ham" else "spam", "source": "sms_es"})
+    for fn, lab in (("easy_ham.tar.bz2", "legit"), ("easy_ham_2.tar.bz2", "legit"), ("spam.tar.bz2", "spam"), ("spam_2.tar.bz2", "spam")):
+        filas.extend(cargar_spamassassin(raw_dir, fn, lab))
+    ruta_tanaos = os.path.join(raw_dir, "tanaos_es.csv")
+    if os.path.exists(ruta_tanaos):
+        spam_tanaos, ham_tanaos = [], []
+        with open(ruta_tanaos, encoding="utf-8", errors="replace", newline="") as f:
+            for row in csv.DictReader(f):
+                txt = (row.get("text") or "").strip()
+                lab = (row.get("labels") or "").strip()
+                if not txt:
+                    continue
+                if lab == "1":
+                    spam_tanaos.append({"text": txt, "label": "spam", "source": "tanaos_spam"})
+                elif lab == "0" and len(txt) >= 12 and "!" not in txt:
+                    bajo = txt.lower()
+                    if not any(k in bajo for k in TANAOS_HAM_EXCLUIR):
+                        ham_tanaos.append({"text": txt, "label": "legit", "source": "tanaos_ham"})
+        rng = random.Random(11)
+        filas.extend(rng.sample(spam_tanaos, min(TANAOS_SPAM_MAX, len(spam_tanaos))))
+        filas.extend(rng.sample(ham_tanaos, min(TANAOS_HAM_MAX, len(ham_tanaos))))
+    return filas
+
+
+def cargar_dataset(raw_dir, usar_tanaos=True):
+    filas = [{"text": r["text"], "label": r["label"], "source": "sintetico"} for r in generar_todos(SEMILLA_POR_DEFECTO)]
+    if raw_dir and os.path.isdir(raw_dir):
+        reales = cargar_reales(raw_dir)
+        if not usar_tanaos:
+            reales = [r for r in reales if not r["source"].startswith("tanaos")]
+        filas.extend(reales)
+    por_clave = {}
+    for r in filas:
+        txt = re.sub(r"\s+", " ", str(r["text"])).strip()
+        if len(txt) < 3:
+            continue
+        por_clave.setdefault(txt.lower(), []).append((txt, r["label"], r["source"]))
+    salida, conflictos = [], 0
+    for items in por_clave.values():
+        if len({x[1] for x in items}) > 1:
+            conflictos += 1
+            continue
+        txt, lab, src = items[0]
+        salida.append({"text": txt, "label": lab, "source": src})
+    return salida, conflictos
+
+
+# ── Validación cruzada y selección por matriz de confusión ───────────────────
+
+def seleccionar_top(coef, k):
+    importancia = np.abs(coef).max(axis=0)
+    return np.sort(np.argsort(-importancia)[:k])
+
+
+def pesos_clase(modo, y_train):
+    """Pesos de clase con media ponderada 1 (no alteran la escala de C).
+
+    balanced = N/(K*n_c) (equilibrio completo); semi = raíz cuadrada de lo
+    anterior (equilibrio parcial); none = sin pesos.
+    """
+    if modo == "none":
+        return None
+    if modo == "balanced":
+        alfa = 1.0
+    elif modo == "semi":
+        alfa = 0.5
+    else:
+        raise ValueError(f"modo de class_weight desconocido: {modo}")
+    conteo = collections.Counter(y_train)
+    n = sum(conteo.values())
+    k = len(conteo)
+    crudos = {c: (n / (k * conteo[c])) ** alfa for c in conteo}
+    media = sum(conteo[c] * crudos[c] for c in conteo) / n
+    return {c: crudos[c] / media for c in conteo}
+
+
+def crear_lr(cfg, y_train):
+    return LogisticRegression(
+        C=cfg["C"],
+        max_iter=1500,
+        class_weight=pesos_clase(cfg["cw"], y_train),
+        solver="lbfgs",
+        random_state=SEMILLA,
+    )
+
+
+def alinear_proba(clf, proba):
+    alineada = np.zeros((proba.shape[0], len(CLASES)))
+    for j, clase in enumerate(clf.classes_):
+        alineada[:, CLASES.index(clase)] = proba[:, j]
+    return alineada
+
+
+def resumir_candidato(nombre, y_true, proba, filas):
+    idx = {c: i for i, c in enumerate(CLASES)}
+    pred = [CLASES[i] for i in proba.argmax(axis=1)]
+    cm = np.zeros((len(CLASES), len(CLASES)), dtype=int)
+    for real, estimada in zip(y_true, pred):
+        cm[idx[real], idx[estimada]] += 1
+    prec, rec, f1, sup = precision_recall_fscore_support(y_true, pred, labels=CLASES, zero_division=0)
+    pnl = 1.0 - proba[:, idx["legit"]]
+    prob_true = np.clip(proba[np.arange(len(y_true)), [idx[y] for y in y_true]], 1e-15, 1.0)
+    logloss = -float(np.mean(np.log(prob_true)))
+    es_legit = np.array([y == "legit" for y in y_true])
+    rechazar = pnl >= 0.9
+    avisar = (pnl >= 0.6) & ~rechazar
+    legit_rech = int((es_legit & rechazar).sum())
+    legit_avis = int((es_legit & avisar).sum())
+    coste = PESO_LEGIT_RECHAZADO * legit_rech + PESO_LEGIT_AVISADO * legit_avis
+    no_legit = {}
+    for clase in CLASES[1:]:
+        m = np.array([y == clase for y in y_true])
+        enviado = int((m & ~rechazar & ~avisar).sum())
+        avisado = int((m & avisar).sum())
+        coste += PESO_NONLEGIT_ENVIADO * enviado + PESO_NONLEGIT_AVISADO * avisado
+        if m.any():
+            no_legit[clase] = {
+                "n": int(m.sum()),
+                "recall_argmax": round(float((np.array(pred)[m] == clase).mean()), 4),
+                "rechazar_0.9": round(float((pnl[m] >= 0.9).mean()), 4),
+                "avisar_0.6_0.9": round(float(((pnl[m] >= 0.6) & (pnl[m] < 0.9)).mean()), 4),
+                "enviar_limpio": round(float((pnl[m] < 0.6).mean()), 4),
+            }
+    por_fuente = {}
+    fuentes = collections.defaultdict(list)
+    for i, r in enumerate(filas):
+        if r["label"] == "legit":
+            fuentes[r["source"]].append(i)
+    pred_arr = np.array(pred)
+    for src, ids in sorted(fuentes.items()):
+        ids = np.array(ids)
+        por_fuente[src] = {
+            "n": int(len(ids)),
+            "argmax_no_legit": round(float((pred_arr[ids] != "legit").mean()), 4),
+            "avisar": round(float((pnl[ids] >= 0.6).mean()), 4),
+            "rechazar": round(float((pnl[ids] >= 0.9).mean()), 4),
+        }
+    return {
+        "accuracy": round(float(accuracy_score(y_true, pred)), 4),
+        "macro_f1": round(float(f1_score(y_true, pred, average="macro")), 4),
+        "logloss": round(logloss, 4),
+        "coste": round(float(coste), 2),
+        "matriz_confusion": cm.tolist(),
+        "por_clase": {
+            c: {
+                "precision": round(float(prec[i]), 4),
+                "recall": round(float(rec[i]), 4),
+                "f1": round(float(f1[i]), 4),
+                "support": int(sup[i]),
+            }
+            for i, c in enumerate(CLASES)
+        },
+        "legit": {
+            "n": int(es_legit.sum()),
+            "argmax_no_legit": int((pred_arr[es_legit] != "legit").sum()),
+            "avisar_0.6": legit_avis,
+            "rechazar_0.9": legit_rech,
+        },
+        "por_fuente_legit": por_fuente,
+        "no_legit": no_legit,
+    }
+
+
+def validacion_cruzada(filas, candidatos, folds):
+    y = np.array([r["label"] for r in filas])
+    tipos = sorted({cfg["feat"] for cfg in candidatos.values()})
+    t0 = time.time()
+    features = {}
+    for tipo in tipos:
+        features[tipo] = [extraer_features(r["text"], tipo) for r in filas]
+    print(f"Features precomputadas ({', '.join(tipos)}) en {time.time() - t0:.1f}s", flush=True)
+    oof = {n: np.zeros((len(filas), len(CLASES))) for n in candidatos}
+    skf = StratifiedKFold(n_splits=folds, shuffle=True, random_state=SEMILLA)
+    for fold, (tr, va) in enumerate(skf.split(np.zeros(len(y)), y), 1):
+        tf = time.time()
+        matrices = {}
+        for cfg in candidatos.values():
+            clave = (cfg["feat"], cfg["min_df"])
+            if clave in matrices:
+                continue
+            vec = TfidfVectorizer(analyzer=lambda x: x, lowercase=False, token_pattern=None, min_df=cfg["min_df"], dtype=np.float32)
+            Xtr = vec.fit_transform([features[cfg["feat"]][i] for i in tr])
+            Xva = vec.transform([features[cfg["feat"]][i] for i in va])
+            matrices[clave] = (Xtr, Xva)
+        fulls = {}
+        for nombre, cfg in candidatos.items():
+            Xtr, Xva = matrices[(cfg["feat"], cfg["min_df"])]
+            clave_full = (cfg["feat"], cfg["min_df"], cfg["C"], cfg["cw"])
+            if clave_full not in fulls:
+                clf = crear_lr(cfg, y[tr])
+                clf.fit(Xtr, y[tr])
+                fulls[clave_full] = clf
+            if cfg["topk"]:
+                keep = seleccionar_top(fulls[clave_full].coef_, cfg["topk"])
+                clf = crear_lr(cfg, y[tr])
+                clf.fit(Xtr[:, keep], y[tr])
+                proba = clf.predict_proba(Xva[:, keep])
+            else:
+                clf = fulls[clave_full]
+                proba = clf.predict_proba(Xva)
+            oof[nombre][va] = alinear_proba(clf, proba)
+        print(f"Fold {fold}/{folds} ({len(tr)} train, {len(va)} val) en {time.time() - tf:.1f}s", flush=True)
+    resumen = {}
+    for nombre, cfg in candidatos.items():
+        r = resumir_candidato(nombre, list(y), oof[nombre], filas)
+        r["config"] = dict(cfg)
+        resumen[nombre] = r
+    return resumen, oof
+
+
+def imprimir_resumen(nombre, r):
+    print(f"\n=== {nombre} ===")
+    print(f"accuracy={r['accuracy']}  macro_f1={r['macro_f1']}  logloss={r['logloss']}  coste={r['coste']}")
+    print("matriz de confusión (filas = real, columnas = predicha): " + " | ".join(CLASES))
+    for clase, fila in zip(CLASES, r["matriz_confusion"]):
+        print(f"  {clase:<12} " + " ".join(f"{v:6d}" for v in fila))
+    print("legit: " + json.dumps(r["legit"], ensure_ascii=False))
+    print("no legit: " + json.dumps(r["no_legit"], ensure_ascii=False))
+
+
+# ── Entrenamiento final y exportación a JS ───────────────────────────────────
+
+def redondear_lista(valores, decimales):
+    return [round(float(v), decimales) for v in valores]
+
+
+def exportar_modelo(filas, cfg, destino):
+    y = np.array([r["label"] for r in filas])
+    feats = [extraer_features(r["text"], cfg["feat"]) for r in filas]
+    vec = TfidfVectorizer(analyzer=lambda x: x, lowercase=False, token_pattern=None, min_df=cfg["min_df"], dtype=np.float32)
+    X = vec.fit_transform(feats)
+    clf = crear_lr(cfg, y)
+    clf.fit(X, y)
+    if cfg["topk"]:
+        keep = seleccionar_top(clf.coef_, cfg["topk"])
+        clf = crear_lr(cfg, y)
+        clf.fit(X[:, keep], y)
+        terminos = vec.get_feature_names_out()[keep]
+        idf = vec.idf_[keep]
+    else:
+        keep = np.arange(X.shape[1])
+        terminos = vec.get_feature_names_out()
+        idf = vec.idf_
+    orden = [list(clf.classes_).index(c) for c in CLASES]
+    coef = clf.coef_[orden]
+    sesgos = [round(float(clf.intercept_[i]), 5) for i in orden]
+    pesos_int = [[int(round(float(w) * ESCALA_PESOS)) for w in fila] for fila in coef]
+    terminos_txt = " ".join(str(t) for t in terminos)
+    if any(any(c.isspace() for c in str(t)) for t in terminos):
+        raise ValueError("Los términos no pueden contener espacios")
+    lineas = [
+        "// Clasificador multiclase del formulario de contacto: legit, spam, publicidad,",
+        "// inapropiado y sin_sentido (mensajes incompletos o sin sentido).",
+        "// Generado por scripts/entrenar-modelo.py con validación cruzada estratificada;",
+        "// TF-IDF (palabras 1-2 y, si caracteres=true, n-gramas de caracteres 3-5) +",
+        "// regresión logística multinomial. Pesos cuantizados a 1/escala. Sin dependencias.",
+        "export const MODELO = {",
+        f"  clases: {json.dumps(CLASES)},",
+        f"  caracteres: {'true' if cfg['feat'] == 'word_char' else 'false'},",
+        f"  escala: {ESCALA_PESOS},",
+        f"  sesgos: {json.dumps(sesgos, separators=(',', ':'))},",
+        f"  terminos: {json.dumps(terminos_txt, ensure_ascii=False)},",
+        f"  idf: {json.dumps(redondear_lista(idf, 4), separators=(',', ':'))},",
+        "  pesos: [",
+    ]
+    for i, fila in enumerate(pesos_int):
+        sufijo = "," if i < len(pesos_int) - 1 else ""
+        lineas.append("    " + json.dumps(fila, separators=(",", ":")) + sufijo)
+    lineas += ["  ],", "};", ""]
+    os.makedirs(os.path.dirname(os.path.abspath(destino)), exist_ok=True)
+    with open(destino, "w", encoding="utf-8", newline="\n") as f:
+        f.write("\n".join(lineas))
+    tam = os.path.getsize(destino)
+    return {
+        "archivo": os.path.relpath(destino, RAIZ).replace("\\", "/"),
+        "bytes": tam,
+        "caracteristicas": int(len(terminos)),
+        "caracteres": cfg["feat"] == "word_char",
+        "topk": cfg["topk"],
+        "clase_pesos": dict(collections.Counter(r["label"] for r in filas)),
+        "escala_pesos": ESCALA_PESOS,
+    }
 
 
 def main():
-    docs = [(tokens(x), 0) for x in HAM] + [(tokens(x), 1) for x in SPAM]
-    vocab = sorted({w for d, _ in docs for w in d})
-    total = {0: 0, 1: 0}
-    cuenta = {0: {}, 1: {}}
-    for d, y in docs:
-        total[y] += len(d)
-        for w in d:
-            cuenta[y][w] = cuenta[y].get(w, 0) + 1
+    parser = argparse.ArgumentParser(description="Entrena y exporta el filtro multiclase de contacto.")
+    parser.add_argument("--raw", default=os.environ.get("PORTFOLIO_ML_RAW", os.path.join(RAIZ, "datos", "raw")), help="carpeta con corpus reales opcionales")
+    parser.add_argument("--folds", type=int, default=FOLDS)
+    parser.add_argument("--sin-tanaos", action="store_true", help="no usar tanaos_es.csv")
+    parser.add_argument("--candidatos", default="", help="lista separada por comas de CANDIDATOS a comparar")
+    parser.add_argument("--salida-modelo", default=DESTINO_MODELO)
+    parser.add_argument("--salida-metricas", default=DESTINO_METRICAS)
+    args = parser.parse_args()
 
-    n0 = sum(1 for _, y in docs if y == 0)
-    n1 = sum(1 for _, y in docs if y == 1)
-    sesgo = math.log(n1 / n0)
-    pesos = {}
-    for w in vocab:
-        p0 = (cuenta[0].get(w, 0) + ALFA_LAPLACE) / (total[0] + ALFA_LAPLACE * len(vocab))
-        p1 = (cuenta[1].get(w, 0) + ALFA_LAPLACE) / (total[1] + ALFA_LAPLACE * len(vocab))
-        pesos[w] = round(max(-RECORTE, min(RECORTE, math.log(p1 / p0))), 3)
+    t0 = time.time()
+    raw_dir = args.raw if args.raw and os.path.isdir(args.raw) else None
+    if raw_dir is None:
+        print("Aviso: no se encontró la carpeta de corpus reales; se entrena solo con sintéticos.", flush=True)
+    filas, conflictos = cargar_dataset(raw_dir, usar_tanaos=not args.sin_tanaos)
+    print(f"Dataset: {len(filas)} ejemplos ({conflictos} conflictos de etiqueta descartados)", flush=True)
+    print("  clases:", dict(collections.Counter(r["label"] for r in filas)), flush=True)
+    print("  fuentes:", dict(collections.Counter(r["source"] for r in filas)), flush=True)
 
-    lineas = [
-        "// Modelo Naive Bayes multinomial (spam vs. mensaje legítimo) del formulario de contacto.",
-        "// Generado por scripts/entrenar-modelo.py (corpus breve de ejemplos en español).",
-        "// sesgo = log P(spam) - log P(legítimo); pesos = log P(palabra | spam) - log P(palabra | legítimo).",
-        "// Pesos con suavizado de Laplace y recorte ±4. Sin dependencias ni servicios externos.",
-        "export const MODELO = {",
-        f"  sesgo: {round(sesgo, 4)},",
-        "  pesos: {",
-    ]
-    for w in vocab:
-        lineas.append(f"    {w}: {pesos[w]},")
-    lineas += ["  },", "};", ""]
-    with open(DESTINO, "w", encoding="utf-8", newline="\n") as f:
-        f.write("\n".join(lineas))
-    print(f"Modelo escrito en {DESTINO}: {len(docs)} ejemplos, {len(vocab)} palabras, sesgo={sesgo:.3f}")
+    nombres = [n.strip() for n in args.candidatos.split(",") if n.strip()] or list(CANDIDATOS)
+    candidatos = {n: CANDIDATOS[n] for n in nombres}
+    resumen, _ = validacion_cruzada(filas, candidatos, args.folds)
+    for nombre in nombres:
+        imprimir_resumen(nombre, resumen[nombre])
+
+    # Los candidatos sin `topk` son solo referencias de techo de rendimiento:
+    # el modelo que se exporta debe ser compacto (subconjunto de características).
+    elegibles = [n for n in nombres if CANDIDATOS[n].get("topk")] or nombres
+    elegido = min(elegibles, key=lambda n: (resumen[n]["coste"], -resumen[n]["macro_f1"], resumen[n]["logloss"]))
+    print(f"\nCandidato elegido por menor coste en la matriz de confusión OOF (entre compactos): {elegido}")
+    print(f"  coste={resumen[elegido]['coste']} macro_f1={resumen[elegido]['macro_f1']} "
+          f"legit_rechazados={resumen[elegido]['legit']['rechazar_0.9']} "
+          f"legit_avisados={resumen[elegido]['legit']['avisar_0.6']}", flush=True)
+
+    info_modelo = exportar_modelo(filas, CANDIDATOS[elegido], args.salida_modelo)
+    print(f"Modelo exportado en {args.salida_modelo}: {info_modelo['bytes']} bytes, "
+          f"{info_modelo['caracteristicas']} características ({elegido})", flush=True)
+
+    metricas = {
+        "clases": CLASES,
+        "dataset": {
+            "total": len(filas),
+            "conflictos_descartados": conflictos,
+            "por_clase": dict(collections.Counter(r["label"] for r in filas)),
+            "por_fuente": dict(collections.Counter(r["source"] for r in filas)),
+            "raw_usado": bool(raw_dir),
+        },
+        "validacion_cruzada": {
+            "folds": args.folds,
+            "semilla": SEMILLA,
+            "penalizacion": {
+                "legit_rechazado": PESO_LEGIT_RECHAZADO,
+                "legit_avisado": PESO_LEGIT_AVISADO,
+                "no_legit_enviado": PESO_NONLEGIT_ENVIADO,
+                "no_legit_avisado": PESO_NONLEGIT_AVISADO,
+            },
+            "criterio": "menor coste; desempate por mayor macro_f1 y menor logloss",
+            "candidatos": resumen,
+            "elegido": elegido,
+        },
+        "modelo": info_modelo,
+    }
+    os.makedirs(os.path.dirname(os.path.abspath(args.salida_metricas)), exist_ok=True)
+    with open(args.salida_metricas, "w", encoding="utf-8", newline="\n") as f:
+        json.dump(metricas, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+    print(f"Métricas guardadas en {args.salida_metricas} (total {time.time() - t0:.1f}s)")
 
 
 if __name__ == "__main__":

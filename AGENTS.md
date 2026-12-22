@@ -19,7 +19,7 @@ Web personal de **Javier Maciá** (Marketing Science · Medición · Ciencia de 
 ```text
 api/
   contacto.js                   Función serverless (Vercel): valida, filtra spam/sinsentido, limita envíos y manda el correo con Resend
-  contacto-modelo.js            Pesos del clasificador Naive Bayes (generado por scripts/entrenar-modelo.py)
+  contacto-modelo.js            Modelo multiclase compacto (TF-IDF + regresión logística) generado por scripts/entrenar-modelo.py
 src/
   layouts/Base.astro            Layout único: <head>, SEO/JSON-LD, cabecera sticky de escritorio (navegación segmentada centrada + Compartir en artículos, sin repetir el nombre), footer, tabbar móvil (Inicio, Perfil, Proyectos), scripts globales
   components/
@@ -54,7 +54,12 @@ public/
 tests/
   contacto.test.mjs             Pruebas de api/contacto.js, límites y clasificador con `npm test` (sin red)
 scripts/
-  entrenar-modelo.py            Entrena el Naive Bayes del filtro antispam y regenera api/contacto-modelo.js
+  generar_sinteticos.py         Genera datos sintéticos deterministas ES/EN (sin LLM) del filtro multiclase
+  sinteticos_*.py               Plantillas y motor de composición usados por generar_sinteticos.py
+  entrenar-modelo.py            Valida candidatos con CV, entrena el filtro multiclase y regenera api/contacto-modelo.js
+datos/
+  sinteticos.jsonl              Corpus sintético etiquetado {text,label} (generado por scripts/generar_sinteticos.py)
+  evaluacion-modelo.json        Matrices de confusión y métricas de la validación cruzada del modelo elegido
 .opencode/agents/*.md           Agentes especialistas V2 del proyecto
 opencode.jsonc                  Configuración V2: orchestrator, permisos y políticas duras
 ```
@@ -84,7 +89,7 @@ Abrir en Chrome: `Start-Process "C:\Program Files\Google\Chrome\Application\chro
   - **Recursos sociales**: `public/og-image.png` (1200×630) tipográfica y propia, declarada con URL absoluta en `og:image`, `og:image:width/height/alt` y `twitter:image`.
 - **Tipografía**: IBM Plex Sans (texto y titulares), IBM Plex Mono (metadatos, fechas, etiquetas), IBM Plex Serif (solo prosa editorial) con alternativa local del sistema; sin peticiones externas.
 - **Espaciado**: múltiplos de 4/8 px; contenedor único `--ancho: 72rem`; radios 8–12 px; pies de tarjeta con `margin-top: auto`; rejillas `minmax(0, 1fr)`; sin scroll horizontal.
-- **Breakpoints**: móvil ≤760 px (1 columna, cabecera compacta + tabbar inferior) · tablet 761–1199 px (2 columnas) · escritorio ≥1200 px (12 columnas de referencia, proyecto con lateral de 20rem) · Full HD 1680–2199 px y 2K/4K ≥2200 px (escala tipográfica, mismo contenedor).
+- **Breakpoints**: móvil ≤760 px (1 columna, cabecera compacta + tabbar inferior) · tablet 761–1199 px (2 columnas) · escritorio ≥1200 px (12 columnas de referencia, proyecto con lateral de 20rem) · Full HD 1680–2199 px y 2K/4K ≥2200 px (escala tipográfica, mismo contenedor). El hero pasa a una columna y a la gráfica compacta (`.g-compacto`) en ≤960 px, con aire propio arriba (32–44 px) y abajo (33–52 px) para que la foto y el gráfico nunca toquen los bordes; en ≤400 px la trama de disolución se acorta a 68 px (`public/img/trama-disolucion-mini.svg`) y el título de barra baja a 1,1 rem para que «Trayectoria y formación» quepa entero en la zona sólida; en ≤380 px los botones del hero se apilan a ancho completo. El centrado vertical del título en las barras usa `--texto-y` en `em` con ajustes por rango (móvil, Full HD y 2K/4K). Controles táctiles principales (botones, pestañas del índice del Perfil, «Ver carta de recomendación») con ≥44 px de alto en móvil.
 - **Accesibilidad**: WCAG 2.2 AA (texto ≥4,5:1; componentes ≥3:1), foco visible, semántica y jerarquía de encabezados, `prefers-reduced-motion`.
 
 ## Contacto por correo (diálogo nativo + función serverless)
@@ -93,7 +98,7 @@ Abrir en Chrome: `Start-Process "C:\Program Files\Google\Chrome\Application\chro
 - `src/scripts/contacto.ts`: delegación en `document` (idempotente, sobrevive a ClientRouter), apertura con `showModal()`, cierre con botón/Escape/clic en fondo y retorno de foco; validación accesible en cliente espejo de la del servidor; el envío hace `POST` same-origin a `/api/contacto` con `fetch` (JSON), deshabilita el botón con «Enviando…», usa timeout de 15 s y muestra estados honestos («Mensaje enviado…», errores del servidor o de conexión). No usa `mailto:` ni portapapeles.
 - La sección «Actualmente» (cuarta de la portada, ancla `#contacto-seccion`) es una banda azul corporativo con los enlaces Email, LinkedIn y GitHub en la cabecera y, debajo, una tarjeta blanca a todo el ancho con Trabajo, Estudio y Exploro (3 columnas en escritorio, sin título interno). Sin textos persuasivos.
 - El listener de `submit` va en **fase de captura** y corta la propagación para que `ClientRouter` (Astro) no intercepte el envío del formulario.
-- `api/contacto.js`: solo `POST`; exige `Content-Type: application/json`, mismo origen (`Origin`/`Sec-Fetch-Site`) y cuerpo ≤ 16 KB; validación y límites en servidor (2–80 nombre, correo válido ≤ 254, 1–120 asunto, 10–3000 mensaje); descarta en silencio bots (campo trampa relleno o `_espera` < 1200 ms medido en cliente); filtro antispam local: Naive Bayes multinomial (`api/contacto-modelo.js`, entrenado con `scripts/entrenar-modelo.py`) sobre asunto + mensaje más heurísticas de sinsentido (palabras sin vocales, repeticiones, ratio de vocales): probabilidad ≥ 0,9 o sinsentido → 422 sin enviar; 0,6–0,9 → se envía con asunto `[Web][¿Spam?] …` y aviso al principio del cuerpo; límite en memoria de 3 mensajes por correo electrónico y 24 h y 10 mensajes por IP y 10 min (al superarlo, 429 con `Retry-After`; los rechazos y errores de validación no consumen cuota); llamada a Resend con `reply_to` del visitante, asunto `[Web] …`, cuerpo en texto plano y timeout de 8 s; respuestas genéricas sin detalles internos; logs solo con estado HTTP o tipo de error.
+- `api/contacto.js`: solo `POST`; exige `Content-Type: application/json`, mismo origen (`Origin`/`Sec-Fetch-Site`) y cuerpo ≤ 16 KB; validación y límites en servidor (2–80 nombre, correo válido ≤ 254, 1–120 asunto, 10–3000 mensaje); descarta en silencio bots (campo trampa relleno o `_espera` < 1200 ms medido en cliente); filtro local multiclase (`legit`, `spam`, `publicidad`, `inapropiado`, `sin_sentido`): TF-IDF + regresión logística multinomial (`api/contacto-modelo.js`, entrenado y comparado con validación cruzada por `scripts/entrenar-modelo.py` sobre datos sintéticos deterministas de `scripts/generar_sinteticos.py` más corpus reales) sobre asunto + mensaje, más heurísticas de sinsentido (palabras sin vocales, repeticiones, ratio de vocales): probabilidad de no ser legítimo ≥ 0,9 o sinsentido (heurística o clase `sin_sentido` ≥ 0,6) → 422 sin enviar (con mensaje específico según spam, publicidad, inapropiado o sinsentido); 0,6–0,9 → se envía con asunto `[Web][¿Spam?] …` y aviso al principio del cuerpo; límite en memoria de 3 mensajes por correo electrónico y 24 h y 10 mensajes por IP y 10 min (al superarlo, 429 con `Retry-After`; los rechazos y errores de validación no consumen cuota); llamada a Resend con `reply_to` del visitante, asunto `[Web] …`, cuerpo en texto plano y timeout de 8 s; respuestas genéricas sin detalles internos; logs solo con estado HTTP o tipo de error.
 - Variables de entorno del servidor: `RESEND_API_KEY` y `CONTACTO_PARA` (obligatorias) y `CONTACTO_REMITENTE` (opcional; por defecto `Portfolio <onboarding@resend.dev>`, válido para enviar a la dirección de la cuenta de Resend; para otros remitentes, verificar dominio). Si faltan, la función responde 503 sin revelar configuración.
 
 ## Orquestación de agentes (OpenCode V2)
@@ -103,5 +108,5 @@ Abrir en Chrome: `Start-Process "C:\Program Files\Google\Chrome\Application\chro
 - **Verificación**: el CLI `opencode` instalado en esta máquina es V1 (1.19.6) y no puede validar un proyecto V2 (`opencode debug config` falla por incompatibilidad de su base de datos/global V2); la configuración del proyecto se validó con un analizador JSONC y contraste con la documentación V2 vigente.
 
 ## Privacidad y edición local
-- No hay cookies, analítica ni recursos de terceros en el cliente. El formulario de contacto envía el mensaje por HTTPS a la propia web (`/api/contacto`), que lo reenvía a Resend para entregarlo por correo; la web no almacena el mensaje en base de datos ni en logs. El correo de destino y la clave de API solo existen como variables de entorno en Vercel. El clasificador bayesiano se ejecuta dentro de la propia función: el mensaje no se envía a ningún servicio de IA externo ni se entrena con datos de visitantes.
+- No hay cookies, analítica ni recursos de terceros en el cliente. El formulario de contacto envía el mensaje por HTTPS a la propia web (`/api/contacto`), que lo reenvía a Resend para entregarlo por correo; la web no almacena el mensaje en base de datos ni en logs. El correo de destino y la clave de API solo existen como variables de entorno en Vercel. El clasificador multiclase se ejecuta dentro de la propia función: el mensaje no se envía a ningún servicio de IA externo ni se entrena con datos de visitantes (los datos sintéticos se generan por plantillas locales sin LLM y los reales son corpus públicos de entrenamiento).
 - Antes de editar: `git status --short --branch`; preservar cambios locales ajenos. No hacer commits ni cambios remotos sin autorización.

@@ -1,7 +1,7 @@
 // Función serverless de Vercel (Node): recibe el formulario de contacto, filtra
-// spam y mensajes sin sentido con un modelo bayesiano local + heurísticas, aplica
-// límites de envío y manda el correo con Resend. No almacena los mensajes ni
-// registra datos personales en los logs.
+// spam, publicidad, mensajes inapropiados y mensajes sin sentido con un modelo
+// multiclase local + heurísticas, aplica límites de envío y manda el correo con
+// Resend. No almacena los mensajes ni registra datos personales en los logs.
 //
 // Variables de entorno (configurar en Vercel, nunca en el repositorio):
 //   RESEND_API_KEY      obligatoria · clave de API de Resend
@@ -23,9 +23,11 @@ const VENTANA_CORREO_MS = 24 * 60 * 60 * 1000;
 const LIMITE_POR_IP = 10;
 const VENTANA_IP_MS = 10 * 60 * 1000;
 
-// Clasificador bayesiano (Naive Bayes multinomial entrenado en scripts/entrenar-modelo.py)
+// Clasificador multiclase (TF-IDF + regresión logística, scripts/entrenar-modelo.py).
+// `probabilidad` es la probabilidad de que el mensaje NO sea legítimo.
 const UMBRAL_SPAM = 0.9; // a partir de aquí se rechaza el mensaje
 const UMBRAL_AVISO = 0.6; // entre ambos umbrales se envía marcado como posible spam
+const UMBRAL_SIN_SENTIDO = 0.6; // probabilidad de la clase sin_sentido para rechazar
 
 const RE_CORREO = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const MIN = { nombre: 2, mensaje: 10 };
@@ -170,30 +172,102 @@ function esSinSentido(texto) {
   return false;
 }
 
-function probabilidadSpam(texto) {
-  let puntuacion = MODELO.sesgo;
-  for (const palabra of palabrasDe(texto)) {
-    if (Object.prototype.hasOwnProperty.call(MODELO.pesos, palabra)) {
-      puntuacion += MODELO.pesos[palabra];
+const CLASES_MODELO = MODELO.clases;
+const N_CLASES = CLASES_MODELO.length;
+const INDICE_TERMINOS = new Map(MODELO.terminos.split(" ").map((termino, indice) => [termino, indice]));
+const RE_URL = /https?:\/\/\S+|www\.\S+/g;
+const RE_TOKEN = /[a-z0-9]{2,}/g;
+
+function normalizarParaModelo(texto) {
+  return String(texto || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(RE_URL, " url ");
+}
+
+function caracteristicasDe(texto) {
+  const tokens = normalizarParaModelo(texto).match(RE_TOKEN) || [];
+  const salida = [];
+  for (const token of tokens) salida.push(`w:${token}`);
+  for (let i = 0; i + 1 < tokens.length; i++) salida.push(`b:${tokens[i]}_${tokens[i + 1]}`);
+  if (MODELO.caracteres) {
+    for (const token of tokens) {
+      const relleno = `<${token}>`;
+      for (let n = 3; n <= 5; n++) {
+        for (let i = 0; i + n <= relleno.length; i++) salida.push(`c:${relleno.slice(i, i + n)}`);
+      }
     }
   }
-  return Math.round((1 / (1 + Math.exp(-puntuacion))) * 1000) / 1000;
+  return salida;
+}
+
+function probabilidadesModelo(texto) {
+  const cuentas = new Map();
+  for (const caracteristica of caracteristicasDe(texto)) {
+    const indice = INDICE_TERMINOS.get(caracteristica);
+    if (indice !== undefined) cuentas.set(indice, (cuentas.get(indice) || 0) + 1);
+  }
+  let norma = 0;
+  const activos = [];
+  for (const [indice, cuenta] of cuentas) {
+    const valor = cuenta * MODELO.idf[indice];
+    activos.push([indice, valor]);
+    norma += valor * valor;
+  }
+  norma = Math.sqrt(norma) || 1;
+  const z = new Array(N_CLASES).fill(0);
+  for (const [indice, valor] of activos) {
+    const v = valor / norma;
+    for (let c = 0; c < N_CLASES; c++) z[c] += v * MODELO.pesos[c][indice];
+  }
+  let maximo = -Infinity;
+  for (let c = 0; c < N_CLASES; c++) {
+    z[c] = z[c] / MODELO.escala + MODELO.sesgos[c];
+    if (z[c] > maximo) maximo = z[c];
+  }
+  let suma = 0;
+  const exponenciales = z.map((valor) => {
+    const e = Math.exp(valor - maximo);
+    suma += e;
+    return e;
+  });
+  const probabilidades = {};
+  for (let c = 0; c < N_CLASES; c++) probabilidades[CLASES_MODELO[c]] = exponenciales[c] / suma;
+  return probabilidades;
 }
 
 /**
  * Analiza un mensaje antes de enviarlo.
- * @returns {{ probabilidad: number, sinSentido: boolean, rechazar: boolean, avisar: boolean }}
+ * @returns {{ clase: string, probabilidad: number, probabilidades: Record<string, number>, sinSentido: boolean, rechazar: boolean, avisar: boolean }}
  */
 export function analizarMensaje(datos) {
   const mensaje = typeof datos?.mensaje === "string" ? datos.mensaje : "";
   const asunto = typeof datos?.asunto === "string" ? datos.asunto : "";
-  const sinSentido = esSinSentido(mensaje);
-  const probabilidad = sinSentido ? 1 : probabilidadSpam(`${asunto} ${mensaje}`);
+  const heuristicoSinSentido = esSinSentido(mensaje);
+  const probs = probabilidadesModelo(`${asunto} ${mensaje}`);
+  let claseModelo = CLASES_MODELO[0];
+  let mejor = -Infinity;
+  for (const clase of CLASES_MODELO) {
+    if (probs[clase] > mejor) {
+      mejor = probs[clase];
+      claseModelo = clase;
+    }
+  }
+  const sinSentido = heuristicoSinSentido || (probs.sin_sentido ?? 0) >= UMBRAL_SIN_SENTIDO;
+  const probabilidad = 1 - (probs.legit ?? 0);
+  const rechazar = sinSentido || probabilidad >= UMBRAL_SPAM;
+  const avisar = !rechazar && probabilidad >= UMBRAL_AVISO;
+  const redondear = (valor) => Math.round(valor * 1000) / 1000;
+  const probabilidades = {};
+  for (const clase of CLASES_MODELO) probabilidades[clase] = redondear(probs[clase]);
   return {
-    probabilidad,
+    clase: sinSentido ? "sin_sentido" : claseModelo,
+    probabilidad: redondear(probabilidad),
+    probabilidades,
     sinSentido,
-    rechazar: sinSentido || probabilidad >= UMBRAL_SPAM,
-    avisar: !sinSentido && probabilidad >= UMBRAL_AVISO && probabilidad < UMBRAL_SPAM,
+    rechazar,
+    avisar,
   };
 }
 
@@ -267,15 +341,18 @@ export default async function handler(req, res) {
   }
   const datos = resultado.datos;
 
-  // Filtro bayesiano + heurísticas de sinsentido (antes de consumir cuota ni llamar a Resend).
+  // Filtro multiclase + heurísticas de sinsentido (antes de consumir cuota ni llamar a Resend).
   const analisis = analizarMensaje(datos);
   if (analisis.rechazar) {
-    return responder(res, 422, {
-      ok: false,
-      error: analisis.sinSentido
-        ? "El mensaje no parece un mensaje de contacto válido. Revisa el texto e inténtalo de nuevo."
-        : "El mensaje se ha detectado como spam y no se ha enviado. Si crees que es un error, cambia la redacción o inténtalo más tarde.",
-    });
+    const errores = {
+      sin_sentido: "El mensaje no parece un mensaje de contacto válido. Revisa el texto e inténtalo de nuevo.",
+      inapropiado: "El mensaje contiene lenguaje inapropiado y no se ha enviado.",
+      publicidad:
+        "El mensaje se ha detectado como publicidad no solicitada y no se ha enviado. Si crees que es un error, cambia la redacción o inténtalo más tarde.",
+      spam: "El mensaje se ha detectado como spam y no se ha enviado. Si crees que es un error, cambia la redacción o inténtalo más tarde.",
+    };
+    const motivo = analisis.sinSentido ? "sin_sentido" : analisis.clase;
+    return responder(res, 422, { ok: false, error: errores[motivo] || errores.spam });
   }
 
   const apiKey = (process.env.RESEND_API_KEY || "").trim();
@@ -315,7 +392,7 @@ export default async function handler(req, res) {
   const etiqueta = analisis.avisar ? "[Web][¿Spam?]" : "[Web]";
   const asunto = `${etiqueta} ${datos.asunto}`.slice(0, 160);
   const aviso = analisis.avisar
-    ? `Aviso del filtro antispam: posible spam (probabilidad ${Math.round(analisis.probabilidad * 100)}%). Revísalo con cuidado.\n\n`
+    ? `Aviso del filtro antispam: posible spam (probabilidad ${Math.round(analisis.probabilidad * 100)}%, clase ${analisis.clase}). Revísalo con cuidado.\n\n`
     : "";
   const texto = `${aviso}Nombre: ${datos.nombre}\nCorreo: ${datos.correo}\n\nMensaje:\n${datos.mensaje}`;
 

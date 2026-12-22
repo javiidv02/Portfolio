@@ -1,0 +1,1153 @@
+{
+  "clases": [
+    "legit",
+    "spam",
+    "publicidad",
+    "inapropiado",
+    "sin_sentido"
+  ],
+  "dataset": {
+    "total": 20283,
+    "conflictos_descartados": 1,
+    "por_clase": {
+      "legit": 11662,
+      "spam": 5786,
+      "publicidad": 1100,
+      "inapropiado": 750,
+      "sin_sentido": 985
+    },
+    "por_fuente": {
+      "sintetico": 5935,
+      "sms_en": 5154,
+      "sms_es": 1057,
+      "easy_ham": 2473,
+      "easy_ham_2": 1389,
+      "spam": 479,
+      "spam_2": 1318,
+      "tanaos_spam": 1499,
+      "tanaos_ham": 979
+    },
+    "raw_usado": true
+  },
+  "validacion_cruzada": {
+    "folds": 5,
+    "semilla": 42,
+    "penalizacion": {
+      "legit_rechazado": 10.0,
+      "legit_avisado": 1.5,
+      "no_legit_enviado": 1.0,
+      "no_legit_avisado": 0.25
+    },
+    "criterio": "menor coste; desempate por mayor macro_f1 y menor logloss",
+    "candidatos": {
+      "char_bal_full": {
+        "accuracy": 0.976,
+        "macro_f1": 0.9813,
+        "logloss": 0.1191,
+        "coste": 1019.5,
+        "matriz_confusion": [
+          [
+            11419,
+            198,
+            2,
+            7,
+            36
+          ],
+          [
+            219,
+            5557,
+            2,
+            0,
+            8
+          ],
+          [
+            0,
+            0,
+            1099,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            750,
+            0
+          ],
+          [
+            12,
+            1,
+            0,
+            0,
+            972
+          ]
+        ],
+        "por_clase": {
+          "legit": {
+            "precision": 0.9802,
+            "recall": 0.9792,
+            "f1": 0.9797,
+            "support": 11662
+          },
+          "spam": {
+            "precision": 0.9654,
+            "recall": 0.9604,
+            "f1": 0.9629,
+            "support": 5786
+          },
+          "publicidad": {
+            "precision": 0.9964,
+            "recall": 0.9991,
+            "f1": 0.9977,
+            "support": 1100
+          },
+          "inapropiado": {
+            "precision": 0.9894,
+            "recall": 1.0,
+            "f1": 0.9947,
+            "support": 750
+          },
+          "sin_sentido": {
+            "precision": 0.9567,
+            "recall": 0.9868,
+            "f1": 0.9715,
+            "support": 985
+          }
+        },
+        "legit": {
+          "n": 11662,
+          "argmax_no_legit": 243,
+          "avisar_0.6": 172,
+          "rechazar_0.9": 26
+        },
+        "por_fuente_legit": {
+          "easy_ham": {
+            "n": 2473,
+            "argmax_no_legit": 0.0073,
+            "avisar": 0.0044,
+            "rechazar": 0.0004
+          },
+          "easy_ham_2": {
+            "n": 1389,
+            "argmax_no_legit": 0.0108,
+            "avisar": 0.0065,
+            "rechazar": 0.0022
+          },
+          "sintetico": {
+            "n": 1800,
+            "argmax_no_legit": 0.0028,
+            "avisar": 0.0022,
+            "rechazar": 0.0
+          },
+          "sms_en": {
+            "n": 4512,
+            "argmax_no_legit": 0.0137,
+            "avisar": 0.0106,
+            "rechazar": 0.0009
+          },
+          "sms_es": {
+            "n": 509,
+            "argmax_no_legit": 0.165,
+            "avisar": 0.1434,
+            "rechazar": 0.0157
+          },
+          "tanaos_ham": {
+            "n": 979,
+            "argmax_no_legit": 0.0603,
+            "avisar": 0.0541,
+            "rechazar": 0.0102
+          }
+        },
+        "no_legit": {
+          "spam": {
+            "n": 5786,
+            "recall_argmax": 0.9604,
+            "rechazar_0.9": 0.8151,
+            "avisar_0.6_0.9": 0.1379,
+            "enviar_limpio": 0.047
+          },
+          "publicidad": {
+            "n": 1100,
+            "recall_argmax": 0.9991,
+            "rechazar_0.9": 0.9964,
+            "avisar_0.6_0.9": 0.0036,
+            "enviar_limpio": 0.0
+          },
+          "inapropiado": {
+            "n": 750,
+            "recall_argmax": 1.0,
+            "rechazar_0.9": 0.9867,
+            "avisar_0.6_0.9": 0.0133,
+            "enviar_limpio": 0.0
+          },
+          "sin_sentido": {
+            "n": 985,
+            "recall_argmax": 0.9868,
+            "rechazar_0.9": 0.935,
+            "avisar_0.6_0.9": 0.0508,
+            "enviar_limpio": 0.0142
+          }
+        },
+        "config": {
+          "feat": "word_char",
+          "min_df": 3,
+          "C": 4.0,
+          "cw": "balanced",
+          "topk": null
+        }
+      },
+      "char_none_full": {
+        "accuracy": 0.9774,
+        "macro_f1": 0.983,
+        "logloss": 0.0982,
+        "coste": 1015.5,
+        "matriz_confusion": [
+          [
+            11541,
+            114,
+            0,
+            0,
+            7
+          ],
+          [
+            286,
+            5497,
+            1,
+            0,
+            2
+          ],
+          [
+            2,
+            1,
+            1097,
+            0,
+            0
+          ],
+          [
+            5,
+            0,
+            0,
+            745,
+            0
+          ],
+          [
+            39,
+            1,
+            0,
+            0,
+            945
+          ]
+        ],
+        "por_clase": {
+          "legit": {
+            "precision": 0.972,
+            "recall": 0.9896,
+            "f1": 0.9808,
+            "support": 11662
+          },
+          "spam": {
+            "precision": 0.9793,
+            "recall": 0.9501,
+            "f1": 0.9645,
+            "support": 5786
+          },
+          "publicidad": {
+            "precision": 0.9991,
+            "recall": 0.9973,
+            "f1": 0.9982,
+            "support": 1100
+          },
+          "inapropiado": {
+            "precision": 1.0,
+            "recall": 0.9933,
+            "f1": 0.9967,
+            "support": 750
+          },
+          "sin_sentido": {
+            "precision": 0.9906,
+            "recall": 0.9594,
+            "f1": 0.9747,
+            "support": 985
+          }
+        },
+        "legit": {
+          "n": 11662,
+          "argmax_no_legit": 121,
+          "avisar_0.6": 82,
+          "rechazar_0.9": 16
+        },
+        "por_fuente_legit": {
+          "easy_ham": {
+            "n": 2473,
+            "argmax_no_legit": 0.0032,
+            "avisar": 0.0012,
+            "rechazar": 0.0
+          },
+          "easy_ham_2": {
+            "n": 1389,
+            "argmax_no_legit": 0.0065,
+            "avisar": 0.0058,
+            "rechazar": 0.0014
+          },
+          "sintetico": {
+            "n": 1800,
+            "argmax_no_legit": 0.0,
+            "avisar": 0.0,
+            "rechazar": 0.0
+          },
+          "sms_en": {
+            "n": 4512,
+            "argmax_no_legit": 0.0042,
+            "avisar": 0.0033,
+            "rechazar": 0.0002
+          },
+          "sms_es": {
+            "n": 509,
+            "argmax_no_legit": 0.0923,
+            "avisar": 0.0747,
+            "rechazar": 0.0098
+          },
+          "tanaos_ham": {
+            "n": 979,
+            "argmax_no_legit": 0.0388,
+            "avisar": 0.0347,
+            "rechazar": 0.0082
+          }
+        },
+        "no_legit": {
+          "spam": {
+            "n": 5786,
+            "recall_argmax": 0.9501,
+            "rechazar_0.9": 0.8068,
+            "avisar_0.6_0.9": 0.1326,
+            "enviar_limpio": 0.0607
+          },
+          "publicidad": {
+            "n": 1100,
+            "recall_argmax": 0.9973,
+            "rechazar_0.9": 0.9464,
+            "avisar_0.6_0.9": 0.0518,
+            "enviar_limpio": 0.0018
+          },
+          "inapropiado": {
+            "n": 750,
+            "recall_argmax": 0.9933,
+            "rechazar_0.9": 0.812,
+            "avisar_0.6_0.9": 0.1773,
+            "enviar_limpio": 0.0107
+          },
+          "sin_sentido": {
+            "n": 985,
+            "recall_argmax": 0.9594,
+            "rechazar_0.9": 0.6122,
+            "avisar_0.6_0.9": 0.3381,
+            "enviar_limpio": 0.0497
+          }
+        },
+        "config": {
+          "feat": "word_char",
+          "min_df": 3,
+          "C": 4.0,
+          "cw": "none",
+          "topk": null
+        }
+      },
+      "char_semi_full": {
+        "accuracy": 0.9785,
+        "macro_f1": 0.9847,
+        "logloss": 0.0989,
+        "coste": 916.25,
+        "matriz_confusion": [
+          [
+            11507,
+            137,
+            1,
+            2,
+            15
+          ],
+          [
+            255,
+            5528,
+            1,
+            0,
+            2
+          ],
+          [
+            1,
+            1,
+            1098,
+            0,
+            0
+          ],
+          [
+            2,
+            0,
+            0,
+            748,
+            0
+          ],
+          [
+            19,
+            1,
+            0,
+            0,
+            965
+          ]
+        ],
+        "por_clase": {
+          "legit": {
+            "precision": 0.9765,
+            "recall": 0.9867,
+            "f1": 0.9816,
+            "support": 11662
+          },
+          "spam": {
+            "precision": 0.9755,
+            "recall": 0.9554,
+            "f1": 0.9653,
+            "support": 5786
+          },
+          "publicidad": {
+            "precision": 0.9982,
+            "recall": 0.9982,
+            "f1": 0.9982,
+            "support": 1100
+          },
+          "inapropiado": {
+            "precision": 0.9973,
+            "recall": 0.9973,
+            "f1": 0.9973,
+            "support": 750
+          },
+          "sin_sentido": {
+            "precision": 0.9827,
+            "recall": 0.9797,
+            "f1": 0.9812,
+            "support": 985
+          }
+        },
+        "legit": {
+          "n": 11662,
+          "argmax_no_legit": 155,
+          "avisar_0.6": 113,
+          "rechazar_0.9": 18
+        },
+        "por_fuente_legit": {
+          "easy_ham": {
+            "n": 2473,
+            "argmax_no_legit": 0.0044,
+            "avisar": 0.0032,
+            "rechazar": 0.0
+          },
+          "easy_ham_2": {
+            "n": 1389,
+            "argmax_no_legit": 0.0065,
+            "avisar": 0.0058,
+            "rechazar": 0.0007
+          },
+          "sintetico": {
+            "n": 1800,
+            "argmax_no_legit": 0.0011,
+            "avisar": 0.0017,
+            "rechazar": 0.0
+          },
+          "sms_en": {
+            "n": 4512,
+            "argmax_no_legit": 0.0071,
+            "avisar": 0.0053,
+            "rechazar": 0.0004
+          },
+          "sms_es": {
+            "n": 509,
+            "argmax_no_legit": 0.1139,
+            "avisar": 0.0982,
+            "rechazar": 0.0118
+          },
+          "tanaos_ham": {
+            "n": 979,
+            "argmax_no_legit": 0.0439,
+            "avisar": 0.0388,
+            "rechazar": 0.0092
+          }
+        },
+        "no_legit": {
+          "spam": {
+            "n": 5786,
+            "recall_argmax": 0.9554,
+            "rechazar_0.9": 0.8168,
+            "avisar_0.6_0.9": 0.1296,
+            "enviar_limpio": 0.0536
+          },
+          "publicidad": {
+            "n": 1100,
+            "recall_argmax": 0.9982,
+            "rechazar_0.9": 0.99,
+            "avisar_0.6_0.9": 0.0091,
+            "enviar_limpio": 0.0009
+          },
+          "inapropiado": {
+            "n": 750,
+            "recall_argmax": 0.9973,
+            "rechazar_0.9": 0.956,
+            "avisar_0.6_0.9": 0.0413,
+            "enviar_limpio": 0.0027
+          },
+          "sin_sentido": {
+            "n": 985,
+            "recall_argmax": 0.9797,
+            "rechazar_0.9": 0.8487,
+            "avisar_0.6_0.9": 0.1259,
+            "enviar_limpio": 0.0254
+          }
+        },
+        "config": {
+          "feat": "word_char",
+          "min_df": 3,
+          "C": 4.0,
+          "cw": "semi",
+          "topk": null
+        }
+      },
+      "char_semi_top8000": {
+        "accuracy": 0.973,
+        "macro_f1": 0.9803,
+        "logloss": 0.1163,
+        "coste": 1138.25,
+        "matriz_confusion": [
+          [
+            11450,
+            192,
+            2,
+            5,
+            13
+          ],
+          [
+            295,
+            5487,
+            2,
+            0,
+            2
+          ],
+          [
+            0,
+            1,
+            1098,
+            1,
+            0
+          ],
+          [
+            4,
+            0,
+            0,
+            746,
+            0
+          ],
+          [
+            29,
+            1,
+            0,
+            0,
+            955
+          ]
+        ],
+        "por_clase": {
+          "legit": {
+            "precision": 0.9722,
+            "recall": 0.9818,
+            "f1": 0.977,
+            "support": 11662
+          },
+          "spam": {
+            "precision": 0.9659,
+            "recall": 0.9483,
+            "f1": 0.957,
+            "support": 5786
+          },
+          "publicidad": {
+            "precision": 0.9964,
+            "recall": 0.9982,
+            "f1": 0.9973,
+            "support": 1100
+          },
+          "inapropiado": {
+            "precision": 0.992,
+            "recall": 0.9947,
+            "f1": 0.9933,
+            "support": 750
+          },
+          "sin_sentido": {
+            "precision": 0.9845,
+            "recall": 0.9695,
+            "f1": 0.977,
+            "support": 985
+          }
+        },
+        "legit": {
+          "n": 11662,
+          "argmax_no_legit": 212,
+          "avisar_0.6": 126,
+          "rechazar_0.9": 28
+        },
+        "por_fuente_legit": {
+          "easy_ham": {
+            "n": 2473,
+            "argmax_no_legit": 0.0073,
+            "avisar": 0.0049,
+            "rechazar": 0.0
+          },
+          "easy_ham_2": {
+            "n": 1389,
+            "argmax_no_legit": 0.0108,
+            "avisar": 0.0072,
+            "rechazar": 0.0014
+          },
+          "sintetico": {
+            "n": 1800,
+            "argmax_no_legit": 0.0017,
+            "avisar": 0.0017,
+            "rechazar": 0.0
+          },
+          "sms_en": {
+            "n": 4512,
+            "argmax_no_legit": 0.0109,
+            "avisar": 0.0075,
+            "rechazar": 0.0011
+          },
+          "sms_es": {
+            "n": 509,
+            "argmax_no_legit": 0.1434,
+            "avisar": 0.1061,
+            "rechazar": 0.0196
+          },
+          "tanaos_ham": {
+            "n": 979,
+            "argmax_no_legit": 0.0552,
+            "avisar": 0.0419,
+            "rechazar": 0.0112
+          }
+        },
+        "no_legit": {
+          "spam": {
+            "n": 5786,
+            "recall_argmax": 0.9483,
+            "rechazar_0.9": 0.7959,
+            "avisar_0.6_0.9": 0.1412,
+            "enviar_limpio": 0.0629
+          },
+          "publicidad": {
+            "n": 1100,
+            "recall_argmax": 0.9982,
+            "rechazar_0.9": 0.9791,
+            "avisar_0.6_0.9": 0.0209,
+            "enviar_limpio": 0.0
+          },
+          "inapropiado": {
+            "n": 750,
+            "recall_argmax": 0.9947,
+            "rechazar_0.9": 0.9253,
+            "avisar_0.6_0.9": 0.0667,
+            "enviar_limpio": 0.008
+          },
+          "sin_sentido": {
+            "n": 985,
+            "recall_argmax": 0.9695,
+            "rechazar_0.9": 0.7919,
+            "avisar_0.6_0.9": 0.1736,
+            "enviar_limpio": 0.0345
+          }
+        },
+        "config": {
+          "feat": "word_char",
+          "min_df": 3,
+          "C": 4.0,
+          "cw": "semi",
+          "topk": 8000
+        }
+      },
+      "char_semi_top12000": {
+        "accuracy": 0.9751,
+        "macro_f1": 0.9821,
+        "logloss": 0.1092,
+        "coste": 1059.5,
+        "matriz_confusion": [
+          [
+            11463,
+            180,
+            2,
+            3,
+            14
+          ],
+          [
+            273,
+            5510,
+            1,
+            0,
+            2
+          ],
+          [
+            1,
+            0,
+            1099,
+            0,
+            0
+          ],
+          [
+            5,
+            0,
+            0,
+            745,
+            0
+          ],
+          [
+            24,
+            1,
+            0,
+            0,
+            960
+          ]
+        ],
+        "por_clase": {
+          "legit": {
+            "precision": 0.9742,
+            "recall": 0.9829,
+            "f1": 0.9786,
+            "support": 11662
+          },
+          "spam": {
+            "precision": 0.9682,
+            "recall": 0.9523,
+            "f1": 0.9602,
+            "support": 5786
+          },
+          "publicidad": {
+            "precision": 0.9973,
+            "recall": 0.9991,
+            "f1": 0.9982,
+            "support": 1100
+          },
+          "inapropiado": {
+            "precision": 0.996,
+            "recall": 0.9933,
+            "f1": 0.9947,
+            "support": 750
+          },
+          "sin_sentido": {
+            "precision": 0.9836,
+            "recall": 0.9746,
+            "f1": 0.9791,
+            "support": 985
+          }
+        },
+        "legit": {
+          "n": 11662,
+          "argmax_no_legit": 199,
+          "avisar_0.6": 118,
+          "rechazar_0.9": 25
+        },
+        "por_fuente_legit": {
+          "easy_ham": {
+            "n": 2473,
+            "argmax_no_legit": 0.0069,
+            "avisar": 0.0044,
+            "rechazar": 0.0
+          },
+          "easy_ham_2": {
+            "n": 1389,
+            "argmax_no_legit": 0.0108,
+            "avisar": 0.0072,
+            "rechazar": 0.0014
+          },
+          "sintetico": {
+            "n": 1800,
+            "argmax_no_legit": 0.0017,
+            "avisar": 0.0017,
+            "rechazar": 0.0
+          },
+          "sms_en": {
+            "n": 4512,
+            "argmax_no_legit": 0.0095,
+            "avisar": 0.0066,
+            "rechazar": 0.0009
+          },
+          "sms_es": {
+            "n": 509,
+            "argmax_no_legit": 0.1336,
+            "avisar": 0.1022,
+            "rechazar": 0.0157
+          },
+          "tanaos_ham": {
+            "n": 979,
+            "argmax_no_legit": 0.0541,
+            "avisar": 0.0378,
+            "rechazar": 0.0112
+          }
+        },
+        "no_legit": {
+          "spam": {
+            "n": 5786,
+            "recall_argmax": 0.9523,
+            "rechazar_0.9": 0.8028,
+            "avisar_0.6_0.9": 0.1379,
+            "enviar_limpio": 0.0593
+          },
+          "publicidad": {
+            "n": 1100,
+            "recall_argmax": 0.9991,
+            "rechazar_0.9": 0.9864,
+            "avisar_0.6_0.9": 0.0136,
+            "enviar_limpio": 0.0
+          },
+          "inapropiado": {
+            "n": 750,
+            "recall_argmax": 0.9933,
+            "rechazar_0.9": 0.928,
+            "avisar_0.6_0.9": 0.0653,
+            "enviar_limpio": 0.0067
+          },
+          "sin_sentido": {
+            "n": 985,
+            "recall_argmax": 0.9746,
+            "rechazar_0.9": 0.8112,
+            "avisar_0.6_0.9": 0.1584,
+            "enviar_limpio": 0.0305
+          }
+        },
+        "config": {
+          "feat": "word_char",
+          "min_df": 3,
+          "C": 4.0,
+          "cw": "semi",
+          "topk": 12000
+        }
+      },
+      "char_semi_top16000": {
+        "accuracy": 0.9761,
+        "macro_f1": 0.9832,
+        "logloss": 0.1048,
+        "coste": 1022.0,
+        "matriz_confusion": [
+          [
+            11478,
+            167,
+            2,
+            2,
+            13
+          ],
+          [
+            269,
+            5514,
+            1,
+            0,
+            2
+          ],
+          [
+            1,
+            0,
+            1099,
+            0,
+            0
+          ],
+          [
+            4,
+            0,
+            0,
+            746,
+            0
+          ],
+          [
+            22,
+            1,
+            0,
+            0,
+            962
+          ]
+        ],
+        "por_clase": {
+          "legit": {
+            "precision": 0.9749,
+            "recall": 0.9842,
+            "f1": 0.9795,
+            "support": 11662
+          },
+          "spam": {
+            "precision": 0.9704,
+            "recall": 0.953,
+            "f1": 0.9616,
+            "support": 5786
+          },
+          "publicidad": {
+            "precision": 0.9973,
+            "recall": 0.9991,
+            "f1": 0.9982,
+            "support": 1100
+          },
+          "inapropiado": {
+            "precision": 0.9973,
+            "recall": 0.9947,
+            "f1": 0.996,
+            "support": 750
+          },
+          "sin_sentido": {
+            "precision": 0.9846,
+            "recall": 0.9766,
+            "f1": 0.9806,
+            "support": 985
+          }
+        },
+        "legit": {
+          "n": 11662,
+          "argmax_no_legit": 184,
+          "avisar_0.6": 119,
+          "rechazar_0.9": 23
+        },
+        "por_fuente_legit": {
+          "easy_ham": {
+            "n": 2473,
+            "argmax_no_legit": 0.0069,
+            "avisar": 0.0044,
+            "rechazar": 0.0
+          },
+          "easy_ham_2": {
+            "n": 1389,
+            "argmax_no_legit": 0.0115,
+            "avisar": 0.0086,
+            "rechazar": 0.0014
+          },
+          "sintetico": {
+            "n": 1800,
+            "argmax_no_legit": 0.0011,
+            "avisar": 0.0017,
+            "rechazar": 0.0
+          },
+          "sms_en": {
+            "n": 4512,
+            "argmax_no_legit": 0.0086,
+            "avisar": 0.0058,
+            "rechazar": 0.0007
+          },
+          "sms_es": {
+            "n": 509,
+            "argmax_no_legit": 0.1238,
+            "avisar": 0.0943,
+            "rechazar": 0.0138
+          },
+          "tanaos_ham": {
+            "n": 979,
+            "argmax_no_legit": 0.048,
+            "avisar": 0.0429,
+            "rechazar": 0.0112
+          }
+        },
+        "no_legit": {
+          "spam": {
+            "n": 5786,
+            "recall_argmax": 0.953,
+            "rechazar_0.9": 0.8047,
+            "avisar_0.6_0.9": 0.1384,
+            "enviar_limpio": 0.0569
+          },
+          "publicidad": {
+            "n": 1100,
+            "recall_argmax": 0.9991,
+            "rechazar_0.9": 0.9891,
+            "avisar_0.6_0.9": 0.01,
+            "enviar_limpio": 0.0009
+          },
+          "inapropiado": {
+            "n": 750,
+            "recall_argmax": 0.9947,
+            "rechazar_0.9": 0.9427,
+            "avisar_0.6_0.9": 0.0507,
+            "enviar_limpio": 0.0067
+          },
+          "sin_sentido": {
+            "n": 985,
+            "recall_argmax": 0.9766,
+            "rechazar_0.9": 0.8203,
+            "avisar_0.6_0.9": 0.1503,
+            "enviar_limpio": 0.0294
+          }
+        },
+        "config": {
+          "feat": "word_char",
+          "min_df": 3,
+          "C": 4.0,
+          "cw": "semi",
+          "topk": 16000
+        }
+      },
+      "char_semi_top20000": {
+        "accuracy": 0.9763,
+        "macro_f1": 0.9834,
+        "logloss": 0.1026,
+        "coste": 973.25,
+        "matriz_confusion": [
+          [
+            11482,
+            161,
+            2,
+            0,
+            17
+          ],
+          [
+            272,
+            5511,
+            1,
+            0,
+            2
+          ],
+          [
+            1,
+            1,
+            1098,
+            0,
+            0
+          ],
+          [
+            3,
+            0,
+            0,
+            747,
+            0
+          ],
+          [
+            20,
+            1,
+            0,
+            0,
+            964
+          ]
+        ],
+        "por_clase": {
+          "legit": {
+            "precision": 0.9749,
+            "recall": 0.9846,
+            "f1": 0.9797,
+            "support": 11662
+          },
+          "spam": {
+            "precision": 0.9713,
+            "recall": 0.9525,
+            "f1": 0.9618,
+            "support": 5786
+          },
+          "publicidad": {
+            "precision": 0.9973,
+            "recall": 0.9982,
+            "f1": 0.9977,
+            "support": 1100
+          },
+          "inapropiado": {
+            "precision": 1.0,
+            "recall": 0.996,
+            "f1": 0.998,
+            "support": 750
+          },
+          "sin_sentido": {
+            "precision": 0.9807,
+            "recall": 0.9787,
+            "f1": 0.9797,
+            "support": 985
+          }
+        },
+        "legit": {
+          "n": 11662,
+          "argmax_no_legit": 180,
+          "avisar_0.6": 109,
+          "rechazar_0.9": 21
+        },
+        "por_fuente_legit": {
+          "easy_ham": {
+            "n": 2473,
+            "argmax_no_legit": 0.0057,
+            "avisar": 0.004,
+            "rechazar": 0.0
+          },
+          "easy_ham_2": {
+            "n": 1389,
+            "argmax_no_legit": 0.0115,
+            "avisar": 0.0079,
+            "rechazar": 0.0014
+          },
+          "sintetico": {
+            "n": 1800,
+            "argmax_no_legit": 0.0006,
+            "avisar": 0.0011,
+            "rechazar": 0.0
+          },
+          "sms_en": {
+            "n": 4512,
+            "argmax_no_legit": 0.0084,
+            "avisar": 0.0047,
+            "rechazar": 0.0007
+          },
+          "sms_es": {
+            "n": 509,
+            "argmax_no_legit": 0.1277,
+            "avisar": 0.0923,
+            "rechazar": 0.0118
+          },
+          "tanaos_ham": {
+            "n": 979,
+            "argmax_no_legit": 0.047,
+            "avisar": 0.0398,
+            "rechazar": 0.0102
+          }
+        },
+        "no_legit": {
+          "spam": {
+            "n": 5786,
+            "recall_argmax": 0.9525,
+            "rechazar_0.9": 0.8118,
+            "avisar_0.6_0.9": 0.1312,
+            "enviar_limpio": 0.057
+          },
+          "publicidad": {
+            "n": 1100,
+            "recall_argmax": 0.9982,
+            "rechazar_0.9": 0.9909,
+            "avisar_0.6_0.9": 0.0082,
+            "enviar_limpio": 0.0009
+          },
+          "inapropiado": {
+            "n": 750,
+            "recall_argmax": 0.996,
+            "rechazar_0.9": 0.948,
+            "avisar_0.6_0.9": 0.0453,
+            "enviar_limpio": 0.0067
+          },
+          "sin_sentido": {
+            "n": 985,
+            "recall_argmax": 0.9787,
+            "rechazar_0.9": 0.8315,
+            "avisar_0.6_0.9": 0.1391,
+            "enviar_limpio": 0.0294
+          }
+        },
+        "config": {
+          "feat": "word_char",
+          "min_df": 3,
+          "C": 4.0,
+          "cw": "semi",
+          "topk": 20000
+        }
+      }
+    },
+    "elegido": "char_semi_top20000"
+  },
+  "modelo": {
+    "archivo": "api/contacto-modelo.js",
+    "bytes": 831157,
+    "caracteristicas": 20000,
+    "caracteres": true,
+    "topk": 20000,
+    "clase_pesos": {
+      "legit": 11662,
+      "spam": 5786,
+      "publicidad": 1100,
+      "inapropiado": 750,
+      "sin_sentido": 985
+    },
+    "escala_pesos": 10000
+  }
+}

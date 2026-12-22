@@ -363,50 +363,87 @@ test("gestiona errores de Resend sin filtrar datos personales en los logs", asyn
   });
 });
 
-test("el clasificador bayesiano acepta mensajes legítimos variados", () => {
+test("el clasificador multiclase acepta mensajes legítimos variados (ES/EN)", () => {
   const legitimos = [
     "Hola Javier, he visto tu portfolio y me gustaría hablar contigo sobre una oportunidad de analista de datos.",
     "Buenas, soy estudiante y tengo una duda sobre tu artículo de correlación y causalidad.",
     "Buenos días, organizamos un webinar de analítica y nos gustaría contar contigo como ponente.",
     "Hola, quería preguntarte por el máster en ciencia de datos y por tu experiencia.",
     "Buenas, somos una empresa de tecnología y buscamos un analista de datos para nuestro equipo.",
+    "Trabajo en una agencia de marketing y me gustaría preguntarte por tu experiencia midiendo campañas.",
+    "Hola Javier, ¿das formación a equipos de marketing? Nuestra empresa está interesada.",
+    "Hi Javier, I came across your portfolio and would love to discuss a data analyst role at our company.",
+    "Hello, I'm a student working on my thesis about causal inference and I have a quick question about your article.",
+    "Hi, we're looking for a measurement consultant for a project next quarter. Would you be open to a call?",
   ];
   for (const mensaje of legitimos) {
     const analisis = analizarMensaje({ asunto: "Consulta", mensaje });
+    assert.equal(analisis.clase, "legit", mensaje);
     assert.equal(analisis.rechazar, false, mensaje);
     assert.equal(analisis.avisar, false, mensaje);
     assert.ok(analisis.probabilidad < 0.6, `${analisis.probabilidad} · ${mensaje}`);
+    const suma = Object.values(analisis.probabilidades).reduce((a, b) => a + b, 0);
+    assert.ok(Math.abs(suma - 1) <= 0.003, `probabilidades suman ${suma}`);
   }
 });
 
-test("el clasificador detecta spam evidente y mensajes sin sentido", () => {
+test("el clasificador detecta spam, publicidad, inapropiado y sinsentido", () => {
   const spam = analizarMensaje({
     asunto: "Oferta",
     mensaje: "Gana dinero fácil desde casa con criptomonedas, visita nuestro sitio web y solicita tu bono.",
   });
+  assert.equal(spam.clase, "spam");
   assert.equal(spam.rechazar, true);
   assert.equal(spam.sinSentido, false);
   assert.ok(spam.probabilidad >= 0.9);
 
-  for (const mensaje of ["asdasd qwerty xdxd jjjj asdfasdf", "aaaaaaaaaaaaaaaaaaaa", "xdxd xdxd xdxd xdxd xdxd"]) {
-    const sinsentido = analizarMensaje({ asunto: "Hola", mensaje });
-    assert.equal(sinsentido.sinSentido, true, mensaje);
-    assert.equal(sinsentido.rechazar, true, mensaje);
+  const publicidad = analizarMensaje({
+    asunto: "Servicios",
+    mensaje: "Hola, ofrezco servicios de marketing digital y posicionamiento SEO para tu web.",
+  });
+  assert.equal(publicidad.clase, "publicidad");
+  assert.equal(publicidad.rechazar, true);
+  assert.equal(publicidad.sinSentido, false);
+  assert.ok(publicidad.probabilidad >= 0.9);
+
+  const inapropiado = analizarMensaje({
+    asunto: "Hola",
+    mensaje: "Eres un imbécil, tu web es una basura.",
+  });
+  assert.equal(inapropiado.clase, "inapropiado");
+  assert.equal(inapropiado.rechazar, true);
+  assert.equal(inapropiado.sinSentido, false);
+  assert.ok(inapropiado.probabilidad >= 0.9);
+
+  const sinsentido = [
+    "asdasd qwerty xdxd jjjj asdfasdf",
+    "aaaaaaaaaaaaaaaaaaaa",
+    "xdxd xdxd xdxd xdxd xdxd",
+    "Hola, quería preguntarte una cosa.",
+    "Hola Javier, te escribo porque",
+    "mesa silla lámpara coche lluvia",
+  ];
+  for (const mensaje of sinsentido) {
+    const analisis = analizarMensaje({ asunto: "Hola", mensaje });
+    assert.equal(analisis.sinSentido, true, mensaje);
+    assert.equal(analisis.rechazar, true, mensaje);
+    assert.equal(analisis.clase, "sin_sentido", mensaje);
   }
 });
 
 test("un mensaje dudoso se marca como posible spam sin rechazarse", () => {
   const dudoso = analizarMensaje({
     asunto: "Servicios",
-    mensaje: "Hola, ofrezco servicios de marketing digital y posicionamiento SEO para tu web.",
+    mensaje: "Hola, soy diseñador web y me gustaría enseñarte mi portfolio por si te interesa trabajar conmigo.",
   });
+  assert.equal(dudoso.clase, "publicidad");
   assert.equal(dudoso.sinSentido, false);
   assert.equal(dudoso.rechazar, false);
   assert.equal(dudoso.avisar, true);
   assert.ok(dudoso.probabilidad >= 0.6 && dudoso.probabilidad < 0.9);
 });
 
-test("rechaza spam y sinsentido con 422 sin llamar a Resend", async () => {
+test("rechaza spam, publicidad, inapropiado y sinsentido con 422 sin llamar a Resend", async () => {
   await conEntorno(ENV, () =>
     conFetchFalso(respuestaResendOk, async (llamadas) => {
       const spam = await invocar({
@@ -419,9 +456,26 @@ test("rechaza spam y sinsentido con 422 sin llamar a Resend", async () => {
       assert.equal(spam.json.ok, false);
       assert.match(spam.json.error, /spam/i);
 
-      const sinsentido = await invocar({ body: datosValidos({ mensaje: "asdasd qwerty xdxd jjjj asdfasdf" }) });
-      assert.equal(sinsentido.status, 422);
-      assert.match(sinsentido.json.error, /no parece un mensaje/i);
+      const publicidad = await invocar({
+        body: datosValidos({
+          asunto: "Servicios",
+          mensaje: "Hola, ofrezco servicios de marketing digital y posicionamiento SEO para tu web.",
+        }),
+      });
+      assert.equal(publicidad.status, 422);
+      assert.match(publicidad.json.error, /publicidad no solicitada/i);
+
+      const inapropiado = await invocar({
+        body: datosValidos({ asunto: "Hola", mensaje: "Eres un imbécil, tu web es una basura." }),
+      });
+      assert.equal(inapropiado.status, 422);
+      assert.match(inapropiado.json.error, /lenguaje inapropiado/i);
+
+      for (const mensaje of ["asdasd qwerty xdxd jjjj asdfasdf", "Hola, quería preguntarte una cosa.", "Hola Javier, te escribo porque"]) {
+        const sinsentido = await invocar({ body: datosValidos({ mensaje }) });
+        assert.equal(sinsentido.status, 422, mensaje);
+        assert.match(sinsentido.json.error, /no parece un mensaje/i);
+      }
       assert.equal(llamadas.length, 0);
     }),
   );
@@ -433,7 +487,7 @@ test("envía marcado como posible spam si la probabilidad es media", async () =>
       const r = await invocar({
         body: datosValidos({
           asunto: "Servicios",
-          mensaje: "Hola, ofrezco servicios de marketing digital y posicionamiento SEO para tu web.",
+          mensaje: "Hola, soy diseñador web y me gustaría enseñarte mi portfolio por si te interesa trabajar conmigo.",
         }),
       });
       assert.equal(r.status, 200);

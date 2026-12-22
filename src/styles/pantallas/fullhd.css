@@ -5,4 +5,7 @@
 @media (min-width: 1680px) and (max-width: 2199px) {
   html { font-size: clamp(103.75%, calc(71.4% + .308vw), 113.75%); }
   .p-hero { gap: 3.5rem; }
+  /* Centrado vertical fino del título dentro de la barra (márgenes iguales arriba y abajo) */
+  .home-caps, .home-tray { --texto-y: -0.146em; }
+  .home-proyectos { --texto-y: -0.16em; }
 }

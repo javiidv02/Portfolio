@@ -20,7 +20,7 @@ Web personal de **Javier Maciá** (Marketing Science · Measurement · Data Anal
 | Ajustes por pantalla | `src/styles/pantallas/{movil,tablet,portatil,fullhd,qhd}.css` |
 | Diálogo de contacto «Escríbeme» | `src/components/ContactDialog.astro`, `src/scripts/contacto.ts`, `src/styles/contacto.css` |
 | Envío del formulario de contacto (backend) | `api/contacto.js` |
-| Clasificador antispam (Naive Bayes) | `api/contacto-modelo.js`, `scripts/entrenar-modelo.py` |
+| Clasificador multiclase del filtro de contacto | `api/contacto-modelo.js`, `scripts/entrenar-modelo.py`, `scripts/generar_sinteticos.py` |
 
 ## Añadir un proyecto o un artículo
 
@@ -50,7 +50,9 @@ Para que el envío funcione en Vercel hay que configurar estas variables de ento
 | `CONTACTO_PARA` | Sí | Dirección que recibe los mensajes |
 | `CONTACTO_REMITENTE` | No | Remitente verificado, p. ej. `Portfolio <contacto@tudominio.com>`; por defecto `Portfolio <onboarding@resend.dev>`, que solo entrega a la dirección de la cuenta de Resend |
 
-Privacidad y seguridad: el mensaje no se guarda en ninguna base de datos ni se escribe en logs; el formulario incluye un campo trampa y un tiempo mínimo de espera contra bots, y la función aplica validación, límite de tamaño, comprobación de mismo origen, un filtro antispam propio (modelo Naive Bayes entrenado con `scripts/entrenar-modelo.py` más heurísticas de sinsentido, que rechaza el spam evidente y marca el dudoso) y límites de envío: 3 mensajes por correo electrónico y día (y 10 por IP cada 10 minutos como red de seguridad). El clasificador se ejecuta en la propia función: el mensaje no se envía a ningún servicio de IA externo. Si el envío falla, el visitante ve un aviso honesto y puede reintentarlo.
+Privacidad y seguridad: el mensaje no se guarda en ninguna base de datos ni se escribe en logs; el formulario incluye un campo trampa y un tiempo mínimo de espera contra bots, y la función aplica validación, límite de tamaño, comprobación de mismo origen, un filtro propio multiclase (`legit`, `spam`, `publicidad`, `inapropiado` y `sin_sentido`) entrenado con `scripts/entrenar-modelo.py` (TF-IDF + regresión logística, validado con validación cruzada y datos sintéticos deterministas de `scripts/generar_sinteticos.py`) más heurísticas de sinsentido: rechaza con 422 el spam, la publicidad no solicitada, el lenguaje inapropiado y los mensajes incompletos o sin sentido; los dudosos se envían marcados como `[Web][¿Spam?]`; límites de 3 mensajes por correo electrónico y día (y 10 por IP cada 10 minutos como red de seguridad). El clasificador se ejecuta en la propia función: el mensaje no se envía a ningún servicio de IA externo. Si el envío falla, el visitante ve un aviso honesto y puede reintentarlo.
+
+Para regenerar el modelo en local (requiere Python con scikit-learn; el runtime de Vercel solo necesita Node): `python scripts/generar_sinteticos.py` crea el corpus sintético `datos/sinteticos.jsonl`, y `python scripts/entrenar-modelo.py --raw <carpeta-corpus-reales>` compara candidatos con validación cruzada estratificada, guarda las matrices de confusión en `datos/evaluacion-modelo.json` y reescribe `api/contacto-modelo.js`.
 
 ## Probar en local
 

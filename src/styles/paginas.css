@@ -219,5 +219,7 @@ body.tono-portfolio main { background: #FFFFFF; }
 .articulo-proyecto .fin-siguiente { border-left: 3px solid #1F3D6B; }
 .articulo-proyecto .fin-siguiente strong { color: #1F3D6B; }
 @media (max-width: 760px) {
+  body.tono-perfil .indice a { min-height: 44px; }
+  .pagina-perfil .cron-doc { min-height: 44px; }
   .articulo-proyecto .pagina-cabecera { padding: 1.1rem 1.05rem 1.05rem; }
 }

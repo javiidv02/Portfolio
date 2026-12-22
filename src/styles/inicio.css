@@ -39,9 +39,9 @@
 
 /* Cabeceras de sección: las tres comparten la misma barra azul corporativo,
    con título blanco, palito rectangular azul claro y difuminado de cuadraditos */
-.home-caps { --cab-barra: #1F3D6B; --cab-texto: #FFFFFF; --cab-palito: #A9C8F0; --cab-sub: #33547F; --cab-tinta: #1F3D6B; --texto-y: -2.15px; }
-.home-proyectos { --cab-barra: #1F3D6B; --cab-texto: #FFFFFF; --cab-palito: #A9C8F0; --cab-sub: #33547F; --cab-tinta: #1F3D6B; --texto-y: -3px; }
-.home-tray { --cab-barra: #1F3D6B; --cab-texto: #FFFFFF; --cab-palito: #A9C8F0; --cab-sub: #33547F; --cab-tinta: #1F3D6B; --texto-y: -2.15px; }
+.home-caps { --cab-barra: #1F3D6B; --cab-texto: #FFFFFF; --cab-palito: #A9C8F0; --cab-sub: #33547F; --cab-tinta: #1F3D6B; --texto-y: -0.096em; }
+.home-proyectos { --cab-barra: #1F3D6B; --cab-texto: #FFFFFF; --cab-palito: #A9C8F0; --cab-sub: #33547F; --cab-tinta: #1F3D6B; --texto-y: -0.112em; }
+.home-tray { --cab-barra: #1F3D6B; --cab-texto: #FFFFFF; --cab-palito: #A9C8F0; --cab-sub: #33547F; --cab-tinta: #1F3D6B; --texto-y: -0.096em; }
 .home-seccion .bloque-cabecera {
   --difuminado: 198px;
   --barra-alto: 2rem; /* 32 px: un poco más alta que el palito original para que las letras queden centradas con aire */
@@ -143,9 +143,9 @@
 .contacto-ahora strong { font-size: .95rem; color: var(--tinta); }
 .contacto-ahora span { font-size: .9rem; line-height: 1.55; color: var(--tenue); }
 
-/* Gráfico de portada: versión apaisada en móvil */
+/* Gráfico de portada: versión apaisada en cuanto el hero pasa a una columna (≤960 px) */
 .grafico .g-compacto { display: none; }
-@media (max-width: 760px) {
+@media (max-width: 960px) {
   .grafico .g-normal { display: none; }
   .grafico .g-compacto { display: block; max-height: none; }
 }
@@ -164,7 +164,8 @@
   .contacto-ahora li + li { border-left: 0; padding-left: 0; border-top: 1px solid var(--linea); padding-top: .85rem; }
 }
 @media (max-width: 760px) {
-  .p-hero { padding-top: calc(clamp(1.6rem, 5.5vw, 2.25rem) + env(safe-area-inset-top)); padding-bottom: clamp(1.6rem, 5.5vw, 2.25rem); gap: 1.5rem; }
+  /* Aire propio arriba y abajo: la foto no toca el borde superior y la gráfica no toca la sección siguiente */
+  .p-hero { padding-top: calc(clamp(2rem, 6vw, 2.75rem) + env(safe-area-inset-top)); padding-bottom: clamp(2.25rem, 7.5vw, 3.25rem); gap: clamp(1.25rem, 4vw, 1.75rem); }
   .p-id img { width: 46px; height: 46px; }
   .p-hero h1 { font-size: 2rem; margin-bottom: .5rem; }
   .hero-disciplinas { font-size: .9rem; margin-bottom: .75rem; }
@@ -172,7 +173,7 @@
   .p-acciones { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
   .p-acciones .boton { padding-left: .5rem; padding-right: .5rem; font-size: .9rem; }
 
-  .home-seccion { padding: clamp(1.9rem, 6vw, 2.75rem) 0; }
+  .home-seccion { padding: clamp(2.1rem, 6vw, 2.85rem) 0; }
   .home-seccion .bloque-cabecera {
     --difuminado: 108px;
     --barra-alto: 1.75rem; /* 28 px: misma altura que el palito de h2 */
@@ -188,10 +189,10 @@
     mask-image: url("/img/trama-disolucion-movil.svg");
   }
   .home-seccion h2 { font-size: 1.2rem; }
-  .home-caps { --texto-y: -2.15px; }
-  .home-proyectos { --texto-y: -2.65px; }
-  .home-tray { --texto-y: -2.15px; }
-  .home-seccion .bloque-cabecera > a { margin-top: .55rem; padding: .4rem .75rem; font-size: .85rem; }
+  .home-caps { --texto-y: -0.112em; }
+  .home-proyectos { --texto-y: -0.138em; }
+  .home-tray { --texto-y: -0.112em; }
+  .home-seccion .bloque-cabecera > a { display: inline-flex; align-items: center; min-height: 44px; margin-top: .55rem; padding: .4rem .75rem; font-size: .85rem; }
   .home-seccion .bloque-sub { font-size: .9rem; }
   .caps-grid { grid-template-columns: 1fr; gap: .85rem; }
   .cap-card { padding: 1.05rem 1.1rem 1rem; }
@@ -204,4 +205,23 @@
   .contacto-enlaces { gap: .3rem 1.25rem; }
   .enlace-contacto { font-size: .95rem; padding: .35rem 0; }
   .contacto-ahora { margin-top: 1.25rem; padding: 1.1rem 1.1rem; }
+}
+
+/* Móviles pequeños (≤400 px): trama de disolución más corta y título algo menor
+   para que «Trayectoria y formación» quepa entero en la zona sólida de la barra */
+@media (max-width: 400px) {
+  .home-seccion .bloque-cabecera { --difuminado: 68px; }
+  .home-seccion .bloque-cabecera::after {
+    -webkit-mask-image: url("/img/trama-disolucion-mini.svg");
+    mask-image: url("/img/trama-disolucion-mini.svg");
+  }
+  .home-seccion h2 { font-size: 1.1rem; }
+  .home-caps { --texto-y: -0.141em; }
+  .home-proyectos { --texto-y: -0.18em; }
+  .home-tray { --texto-y: -0.17em; }
+}
+
+/* Móviles muy estrechos (≤380 px): acciones del hero a ancho completo, sin textos partidos */
+@media (max-width: 380px) {
+  .p-acciones { grid-template-columns: 1fr; }
 }
