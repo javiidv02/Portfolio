@@ -1,39 +1,23 @@
 ---
-// Región factible del ejemplo del TFG (capítulo 3) y efecto de subir la demanda mínima de 30 a 35.
+// Caso de la fábrica del TFG (capítulo 3): planes posibles y ajuste necesario si la demanda mínima pasa de 30 a 35.
 // min 5x1 + 4x2  s.a. 2x1 + x2 <= 100, x1 <= 40, x2 <= 60, x1 + x2 >= 30, x >= 0  ->  óptimo (0, 30), 120 €
-import Formula from "../Formula.astro";
+// Plan válido más cercano con demanda 35: (2,5, 32,5), a 0,7071 x 5 = 3,54 del actual (comprobado en MATLAB).
 interface Props { mini?: boolean }
 const { mini = false } = Astro.props;
-const X = 48, Y = 66;
-const escala = (W: number, H: number, M: { t: number; r: number; b: number; l: number }) => {
-  const x = (v: number) => M.l + (v / X) * (W - M.l - M.r);
-  const y = (v: number) => H - M.b - (v / Y) * (H - M.t - M.b);
-  const pts = (a: number[][]) => a.map(([p, q]) => `${x(p).toFixed(1)},${y(q).toFixed(1)}`).join(" ");
-  return { W, H, M, x, y, region: pts([[0, 30], [30, 0], [40, 0], [40, 20], [20, 60], [0, 60]]) };
+const W = 400, H = 350, M = { t: 14, r: 12, b: 50, l: 50 };
+const escala = (x0: number, x1: number, y0: number, y1: number) => {
+  const x = (v: number) => M.l + ((v - x0) / (x1 - x0)) * (W - M.l - M.r);
+  const y = (v: number) => H - M.b - ((v - y0) / (y1 - y0)) * (H - M.t - M.b);
+  return { x, y, pts: (a: number[][]) => a.map(([p, q]) => `${x(p).toFixed(1)},${y(q).toFixed(1)}`).join(" ") };
 };
-// Dos geometrías: ancha para ordenador y más alta para móvil (así los textos se leen a tamaño real)
-const vistas = [
-  { clase: "vp-solo-escritorio", ...escala(680, 320, { t: 16, r: 18, b: 42, l: 46 }) },
-  { clase: "vp-solo-movil", ...escala(400, 330, { t: 14, r: 10, b: 50, l: 52 }) },
-];
-const { W, H, M, x, y, region } = vistas[0];
-const ticksX = [0, 10, 20, 30, 40], ticksY = [0, 20, 40, 60];
-const mates = [
-  {
-    tit: "Planteamiento",
-    tex: String.raw`\begin{aligned} \min_{x}\;\; & 5x_1 + 4x_2 \\ \text{s.a.}\;\; & 2x_1 + x_2 \le 100 \\ & x_1 \le 40,\quad x_2 \le 60 \\ & x_1 + x_2 \ge 30,\quad x \ge 0 \end{aligned}`,
-    sencillo: "Una fábrica decide cuántas unidades de P1 y P2 hacer al día gastando lo mínimo, sin pasarse de material ni de capacidad y sirviendo al menos 30 unidades.",
-  },
-  {
-    tit: "Solución (linprog)",
-    tex: String.raw`\begin{array}{l} \bar x = (0,\ 30), \qquad v = 120\ \text{€} \\[2pt] \text{activa en } b\text{: } -x_1 - x_2 \le -30 \\[2pt] \text{multiplicador: } \lambda = 4 \end{array}`,
-    sencillo: "Lo más barato es hacer 30 unidades de P2 y ninguna de P1: 120 € al día. Manda el pedido mínimo: cada unidad más que se exija sube el coste 4 €.",
-  },
-  {
-    tit: "Estabilidad: módulo de Lipschitz (quadprog)",
-    tex: String.raw`\begin{aligned} \operatorname{lip} F(\bar b, \bar x) &= \frac{1}{d\big(0,\ \operatorname{conv}\{a_i : i \in I_b(\bar x)\}\big)} \\[4pt] &= \frac{1}{\lVert(-1,\,-1)\rVert} = \frac{1}{\sqrt{2}} \approx 0{,}7071 \end{aligned}`,
-    sencillo: "Si los límites cambian un poco, basta mover el plan como mucho unas 0,71 veces ese cambio para que siga siendo viable.",
-  },
+const a = escala(0, 45, 0, 66);
+// La ampliación usa la misma escala en los dos ejes: así la distancia se ve tal como es
+const alto = 9, ancho = (alto * (W - M.l - M.r)) / (H - M.t - M.b);
+const z = escala(0, ancho, 27, 27 + alto);
+const datos = [
+  { n: "120 €", t: "Coste diario del plan más barato: 30 unidades de P2 y ninguna de P1." },
+  { n: "+4 €", t: "Lo que sube ese coste por cada unidad más que haya que servir." },
+  { n: "0,71", t: "Lo que hay que mover el plan, como máximo, por cada unidad que cambie un límite. Es el módulo de Lipschitz." },
 ];
 ---
 {mini ? (
@@ -44,47 +28,71 @@ const mates = [
       <line x1="64" x2="334" y1="49" y2="49" />
     </g>
     <path d="M64 16 V126 H336" fill="none" stroke="#C3CFDD" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-    <polygon points="64,77 233,126 289,126 289,93 177,28 64,28" fill="#2F6BB0" fill-opacity=".12" stroke="#1F3D6B" stroke-width="2" stroke-linejoin="round" />
+    <polygon points="64,77 233,126 289,126 289,93 177,28 64,28" fill="#35699F" fill-opacity=".12" stroke="#2C527F" stroke-width="2" stroke-linejoin="round" />
     <line x1="162" y1="20" x2="323" y2="113" stroke="#9AA9BC" stroke-width="1.6" stroke-linecap="round" />
-    <line x1="64" y1="77" x2="199" y2="126" stroke="#1F3D6B" stroke-width="1.8" stroke-dasharray="2 4" stroke-linecap="round" />
+    <line x1="64" y1="77" x2="199" y2="126" stroke="#2C527F" stroke-width="1.8" stroke-dasharray="2 4" stroke-linecap="round" />
     <line x1="64" y1="68" x2="261" y2="126" stroke="#B4531F" stroke-width="1.8" stroke-dasharray="6 4" stroke-linecap="round" />
-    <circle cx="64" cy="77" r="6.2" fill="#1F3D6B" stroke="#FFFFFF" stroke-width="2" />
+    <circle cx="64" cy="77" r="6.2" fill="#2C527F" stroke="#FFFFFF" stroke-width="2" />
     <circle cx="64" cy="68" r="4.2" fill="#FFFFFF" stroke="#B4531F" stroke-width="2" />
   </svg>
 ) : (
   <figure class="vp vp-tecnico">
     <figcaption class="vp-cab">
-      <strong>Caso aplicado: región factible, óptimo y perturbación de la demanda</strong>
-      <span>La zona sombreada representa todos los planes de producción posibles. Si la demanda mínima pasa de 30 a 35 (línea naranja discontinua), el plan óptimo sube por el eje vertical.</span>
+      <strong>El caso de una fábrica con dos productos, P1 y P2</strong>
+      <span>Cada punto del gráfico es un plan de producción. La zona sombreada reúne los que cumplen todas las condiciones. El segundo gráfico amplía la zona del plan actual.</span>
     </figcaption>
-    <div class="vp-cuerpo vp-grafico vp-svg-ancho">
-      {vistas.map(({ clase, W, H, M, x, y, region }) => (
-      <svg class={clase} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Zona de planes de producción posibles. El plan más barato es fabricar 0 unidades de P1 y 30 de P2, con un coste de 120 euros. Si la demanda mínima sube a 35, el óptimo pasa a 35 unidades de P2 y 140 euros.">
-        {ticksY.map((t) => <g><line class="vp-rej" x1={M.l} x2={W - M.r} y1={y(t)} y2={y(t)} /><text class="vp-eje-t" x={M.l - 8} y={y(t) + 4} text-anchor="end">{t}</text></g>)}
-        {ticksX.map((t) => <text class="vp-eje-t" x={x(t)} y={H - M.b + 20} text-anchor="middle">{t}</text>)}
-        <polygon class="vp-region" points={region} />
-        <line class="vp-lim" x1={x(17.5)} y1={y(65)} x2={x(45)} y2={y(10)} />
-        <text class="vp-nota" x={x(33)} y={y(40)}>materia prima</text>
-        <line class="vp-iso" x1={x(0)} y1={y(30)} x2={x(24)} y2={y(0)} />
-        <text class="vp-nota" x={x(13)} y={y(5)}>coste 120 €</text>
-        <line class="vp-pert" x1={x(0)} y1={y(35)} x2={x(35)} y2={y(0)} />
-        <text class="vp-nota vp-nota-pert" x={x(21)} y={y(17)}>demanda 35</text>
-        <line class="vp-flecha" x1={x(0)} y1={y(30.8)} x2={x(0)} y2={y(34.2)} />
-        <circle class="vp-pert-p" cx={x(0)} cy={y(35)} r="6" />
-        <circle class="vp-opt" cx={x(0)} cy={y(30)} r="7" />
-        <text class="vp-opt-t" x={x(1.6)} y={y(29)}>óptimo, 120 €</text>
-        <text class="vp-eje-n" x={(M.l + W - M.r) / 2} y={H - 8} text-anchor="middle">Unidades de P1 al día</text>
-        <text class="vp-eje-n" transform={`translate(14 ${(M.t + H - M.b) / 2}) rotate(-90)`} text-anchor="middle">Unidades de P2</text>
-      </svg>
-      ))}
-    </div>
-    <div class="vp-mates" aria-label="Formulación matemática y su traducción">
-      {mates.map((m) => (
-        <div class="vp-mates-fila">
-          <div class="vp-mates-tex"><span class="vp-mates-tit">{m.tit}</span><Formula bloque tex={m.tex} /></div>
-          <p class="sencillo">{m.sencillo}</p>
+    <div class="vp-cuerpo vp-grafico">
+      <div class="vp-pareja">
+        <div>
+          <p class="vp-pareja-tit">Hoy: hay que servir al menos 30 unidades</p>
+          <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Zona con todos los planes de producción posibles. El más barato es fabricar 30 unidades de P2 y ninguna de P1, con un coste de 120 euros al día.">
+            {[0, 20, 40, 60].map((t) => <g><line class="vp-rej" x1={M.l} x2={W - M.r} y1={a.y(t)} y2={a.y(t)} /><text class="vp-eje-t" x={M.l - 8} y={a.y(t) + 4} text-anchor="end">{t}</text></g>)}
+            {[0, 10, 20, 30, 40].map((t) => <text class="vp-eje-t" x={a.x(t)} y={H - M.b + 20} text-anchor="middle">{t}</text>)}
+            <polygon class="vp-region" points={a.pts([[0, 30], [30, 0], [40, 0], [40, 20], [20, 60], [0, 60]])} />
+            <text class="vp-nota" x={a.x(17)} y={a.y(43)} text-anchor="middle">planes posibles</text>
+            <circle class="vp-opt" cx={a.x(0)} cy={a.y(30)} r="7" />
+            <text class="vp-opt-t" x={a.x(2)} y={a.y(30.5)}>el más barato</text>
+            <text class="vp-eje-n" x={(M.l + W - M.r) / 2} y={H - 8} text-anchor="middle">Unidades de P1 al día</text>
+            <text class="vp-eje-n" transform={`translate(14 ${(M.t + H - M.b) / 2}) rotate(-90)`} text-anchor="middle">Unidades de P2 al día</text>
+          </svg>
         </div>
-      ))}
+        <div>
+          <p class="vp-pareja-tit">Si suben a 35: ese plan ya no sirve</p>
+          <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Vista ampliada alrededor del plan actual. Al subir la demanda mínima a 35 unidades, el plan actual queda fuera de la zona válida. El plan válido más cercano es fabricar 2,5 unidades de P1 y 32,5 de P2, a una distancia de 3,54.">
+            {[28, 30, 32, 34].map((t) => <g><line class="vp-rej" x1={M.l} x2={W - M.r} y1={z.y(t)} y2={z.y(t)} /><text class="vp-eje-t" x={M.l - 8} y={z.y(t) + 4} text-anchor="end">{t}</text></g>)}
+            {[0, 2, 4, 6, 8, 10].map((t) => <text class="vp-eje-t" x={z.x(t)} y={H - M.b + 20} text-anchor="middle">{t}</text>)}
+            <polygon class="vp-zona" points={z.pts([[0, 35], [8, 27], [ancho, 27], [ancho, 36], [0, 36]])} />
+            <line class="vp-pert" x1={z.x(0)} y1={z.y(35)} x2={z.x(8)} y2={z.y(27)} />
+            <line class="vp-flecha" x1={z.x(0)} y1={z.y(30)} x2={z.x(2.5)} y2={z.y(32.5)} />
+            <circle class="vp-opt" cx={z.x(0)} cy={z.y(30)} r="7" />
+            <circle class="vp-pert-p" cx={z.x(2.5)} cy={z.y(32.5)} r="6.5" />
+            <text class="vp-opt-t" x={z.x(0.35)} y={z.y(29.1)}>plan actual</text>
+            <text class="vp-nota vp-nota-pert" x={z.x(1.75)} y={z.y(31)}>3,54</text>
+            <text class="vp-nota vp-nota-pert" x={z.x(3)} y={z.y(33)}>plan válido más cercano</text>
+            <text class="vp-eje-n" x={(M.l + W - M.r) / 2} y={H - 8} text-anchor="middle">Unidades de P1 al día</text>
+            <text class="vp-eje-n" transform={`translate(14 ${(M.t + H - M.b) / 2}) rotate(-90)`} text-anchor="middle">Unidades de P2 al día</text>
+          </svg>
+        </div>
+      </div>
+      <ul class="vp-datos vp-datos-tres">
+        {datos.map((d) => <li><strong>{d.n}</strong><span>{d.t}</span></li>)}
+      </ul>
     </div>
   </figure>
 )}
+<style is:global>
+  .vp-pareja { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+  .vp-pareja > div { min-width: 0; }
+  .vp-pareja-tit { margin: 0 0 .6rem; font-weight: 600; font-size: .92rem; line-height: 1.4; color: var(--tinta); }
+  .vp-pareja svg { max-width: 34rem; margin-inline: auto; }
+  .vp-pareja .vp-zona { fill: #35699F; fill-opacity: .12; }
+  .vp .vp-datos.vp-datos-tres li { align-content: start; border-radius: 0; }
+  .vp-datos.vp-datos-tres { margin-top: 1.25rem; grid-template-columns: repeat(3, 1fr); }
+  .prosa table { width: 100%; margin: 0 0 1.25rem; border-collapse: collapse; font-family: var(--sans); font-size: .92em; line-height: 1.45; }
+  .prosa th, .prosa td { padding: .6rem .75rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--linea); }
+  .prosa th { font-weight: 600; color: var(--tinta); background: var(--acento-suave); }
+  .prosa th:last-child, .prosa td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+  @media (max-width: 760px) {
+    .vp-pareja, .vp-datos.vp-datos-tres { grid-template-columns: 1fr; }
+  }
+</style>
