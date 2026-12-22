@@ -54,7 +54,7 @@ El módulo de Lipschitz, 0,71, anticipa el ajuste: 5 unidades más de pedidos po
 ## Cómo leer el resultado
 
 - **Qué dice.** Que un cambio pequeño en los límites obliga a un ajuste pequeño y proporcional. El plan no se rompe de golpe.
-- **Qué no dice.** Cuál es el nuevo plan más barato. Eso hay que volver a calcularlo: con 35 unidades sería fabricar solo P2, por 140 €.
+- **Qué no dice.** Cuál es el nuevo plan más barato. Eso hay que volver a calcularlo: con 35 unidades sería fabricar solo P2, por 140 €. Lo cuento en [Si cambian los datos, ¿cuál es ahora el mejor plan?](/portfolio/tfg-segunda-parte).
 - **Hasta dónde vale.** Es una medida local, pensada para cambios pequeños alrededor del plan estudiado.
 
 ## La misma idea en marketing

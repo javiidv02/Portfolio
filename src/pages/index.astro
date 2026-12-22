@@ -67,7 +67,7 @@ const minuscula = (t: string) => t.charAt(0).toLowerCase() + t.slice(1);
         {proyectos.length > 0 && <a href="/portfolio">Ver todos</a>}
       </div>
       {proyectos.length ? (
-        <div class="rejilla-tarjetas carrusel">{proyectos.slice(0, 3).map((p) => <Tarjeta tipo="proyecto" entrada={p} />)}</div>
+        <div class="rejilla-tarjetas carrusel">{proyectos.filter((p) => p.id !== "tfg-segunda-parte").slice(0, 3).map((p) => <Tarjeta tipo="proyecto" entrada={p} />)}</div>
       ) : (
         <p class="nota-vacia">Los proyectos se publicarán aquí cuando estén disponibles.</p>
       )}
