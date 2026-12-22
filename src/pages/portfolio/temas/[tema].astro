@@ -13,6 +13,6 @@ export async function getStaticPaths() {
 const { g, grupos } = Astro.props;
 ---
 <Base tono="portfolio" titulo={`Proyectos: ${g.nombre}`} descripcion={`Proyectos de Javier Maciá. ${g.nombre}: ${g.texto}`}>
-  <CabeceraPagina tono="portfolio" titulo="Proyectos" texto="Cada tema despliega sus proyectos y lo que explico en cada uno." />
+  <CabeceraPagina tono="portfolio" titulo="Proyectos" texto="Elige un tema para ver sus proyectos." />
   <IndiceProyectos grupos={grupos} abierto={g.slug} />
 </Base>

@@ -8,7 +8,7 @@ import { carpetas } from "../../data/temas";
 const grupos = carpetas(publicados(await getCollection("proyectos")));
 ---
 <Base tono="portfolio" titulo="Proyectos" descripcion="Proyectos académicos y personales de Javier Maciá: planteamiento, método, resultados, límites y ficha técnica.">
-  <CabeceraPagina tono="portfolio" titulo="Proyectos" texto="Cada tema despliega sus proyectos y lo que explico en cada uno." />
+  <CabeceraPagina tono="portfolio" titulo="Proyectos" texto="Elige un tema para ver sus proyectos." />
   {grupos.length ? (
     <IndiceProyectos grupos={grupos} />
   ) : (
