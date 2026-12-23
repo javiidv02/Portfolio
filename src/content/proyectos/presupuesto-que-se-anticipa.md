@@ -44,10 +44,10 @@ Comparé cinco formas de repartir el mismo dinero en 64 temporadas simuladas:
 | Forma de repartir | Beneficio de la temporada | Frente al plan fijo |
 | --- | ---: | ---: |
 | Plan fijo, según otros años | 83.800 € | |
-| Plan de otros años, reajustado cada semana | 92.000 € | +9,7 % |
-| Regla sencilla: gastar más cuando hay más búsquedas | 92.400 € | +10,2 % |
-| Aprender cada día y cambiar el reparto cada semana | 96.200 € | +14,8 % |
-| **Aprender cada día y cambiar el reparto cada día** | **97.900 €** | **+16,8 %** |
+| Plan de otros años, reajustado cada semana | 92.000 € | +9,7 % |
+| Regla sencilla: gastar más cuando hay más búsquedas | 92.400 € | +10,2 % |
+| Aprender cada día y cambiar el reparto cada semana | 96.200 € | +14,8 % |
+| **Aprender cada día y cambiar el reparto cada día** | **97.900 €** | **+16,8 %** |
 
 - **Lo primero es dejar de tener un plan fijo.** Reajustarlo cada semana, o seguir a las búsquedas, ya sube el beneficio alrededor de un 10 %.
 - **Anticiparse añade unos 5.500 € más, otro 6 %.** El sistema mide cada día cuánta gente busca, calcula si el pico viene antes o después y guarda dinero para ese momento.
