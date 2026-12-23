@@ -1,5 +1,5 @@
 ---
-// Presupuesto que sigue a la demanda: se elige cuándo y con cuánta fuerza llega el calor y se comparan dos planes.
+// Presupuesto que sigue a la demanda: se elige cuándo y con cuánta fuerza llegan las reservas de verano y se comparan dos planes.
 // Los resultados están ya simulados (src/data/demanda.json); aquí solo se muestran.
 import { INICIAL, W, H, M, TOPE_L, TOPE_G, x, y, cuando, lineaHistorico, lineas, miles, resumen } from "../../data/demanda";
 interface Props { mini?: boolean }
@@ -19,13 +19,13 @@ const semanas = [0, 4, 8, 12, 16];
 ) : (
   <figure class="vp vp-tecnico vd" data-demanda>
     <figcaption class="vp-cab">
-      <strong>Prueba tú: ¿y si el calor se adelanta?</strong>
-      <span>Los dos planes tienen los mismos 60.000 €. Datos simulados.</span>
+      <strong>Prueba tú: ¿y si las reservas se adelantan?</strong>
+      <span>Los dos planes tienen los mismos 300.000 €. Datos simulados.</span>
     </figcaption>
     <div class="vp-cuerpo vp-grafico">
       <div class="vd-controles">
         <div class="vb-control">
-          <label for="vd-desfase">El calor llega: <output for="vd-desfase" data-t="desfase">{cuando(INICIAL.desfase)}</output></label>
+          <label for="vd-desfase">El pico llega: <output for="vd-desfase" data-t="desfase">{cuando(INICIAL.desfase)}</output></label>
           <input id="vd-desfase" type="range" min="-15" max="15" step="5" value={INICIAL.desfase} aria-valuetext={cuando(INICIAL.desfase)} autocomplete="off" />
         </div>
         <fieldset class="vd-grupo">
@@ -37,15 +37,15 @@ const semanas = [0, 4, 8, 12, 16];
       <table class="vb-tabla vd-tabla">
         <thead><tr><th scope="col"><span class="vd-oculto">Resultado</span></th><th scope="col">Otros años</th><th scope="col">Aprende</th><th scope="col">Diferencia</th></tr></thead>
         <tbody>
-          {["Beneficio de la temporada", "Pedidos"].map((c, i) => <tr><th scope="row">{c}</th>{txt.filas[i].map((v) => <td data-v>{v}</td>)}</tr>)}
+          {["Beneficio de la temporada", "Reservas directas"].map((c, i) => <tr><th scope="row">{c}</th>{txt.filas[i].map((v) => <td data-v>{v}</td>)}</tr>)}
         </tbody>
       </table>
       <div class="vp-pareja vd-pareja">
         <div>
-          <p class="vp-pareja-tit">1. Personas que empiezan a buscar cada día</p>
+          <p class="vp-pareja-tit">1. Personas que empiezan a buscar hotel cada día</p>
           <p class="vb-claves" aria-hidden="true"><span class="vd-k-hist">Lo previsto</span><span class="vd-k-real">Lo que pasa</span></p>
           <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Personas que empiezan a buscar cada día. La línea discontinua es lo que se preveía con años anteriores y la continua, lo que ocurre con la fecha y la fuerza elegidas.">
-            {marcas(TOPE_L, 1000).map((t) => <g><line class="vp-rej" x1={M.l} x2={W - M.r} y1={y(t, TOPE_L)} y2={y(t, TOPE_L)} /><text class="vp-eje-t" x={M.l - 7} y={y(t, TOPE_L) + 4} text-anchor="end">{miles(t)}</text></g>)}
+            {marcas(TOPE_L, 5000).map((t) => <g><line class="vp-rej" x1={M.l} x2={W - M.r} y1={y(t, TOPE_L)} y2={y(t, TOPE_L)} /><text class="vp-eje-t" x={M.l - 7} y={y(t, TOPE_L) + 4} text-anchor="end">{miles(t)}</text></g>)}
             {semanas.map((s) => <text class="vp-eje-t" x={x(7 * s)} y={H - M.b + 20} text-anchor="middle">{s}</text>)}
             <text class="vp-eje-n" x={(M.l + W - M.r) / 2} y={H - 4} text-anchor="middle">Semana de la temporada</text>
             <polyline class="vd-hist" points={lineaHistorico} />
@@ -56,7 +56,7 @@ const semanas = [0, 4, 8, 12, 16];
           <p class="vp-pareja-tit">2. Lo que gasta cada plan al día, en euros</p>
           <p class="vb-claves" aria-hidden="true"><span class="vd-k-fijo">Otros años</span><span class="vd-k-diario">Aprende</span></p>
           <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Gasto diario de los dos planes. El de otros años sigue el calendario habitual. El que aprende desplaza el gasto hacia los días en los que hay más gente buscando.">
-            {marcas(TOPE_G, 500).map((t) => <g><line class="vp-rej" x1={M.l} x2={W - M.r} y1={y(t, TOPE_G)} y2={y(t, TOPE_G)} /><text class="vp-eje-t" x={M.l - 7} y={y(t, TOPE_G) + 4} text-anchor="end">{miles(t)}</text></g>)}
+            {marcas(TOPE_G, 2500).map((t) => <g><line class="vp-rej" x1={M.l} x2={W - M.r} y1={y(t, TOPE_G)} y2={y(t, TOPE_G)} /><text class="vp-eje-t" x={M.l - 7} y={y(t, TOPE_G) + 4} text-anchor="end">{miles(t)}</text></g>)}
             {semanas.map((s) => <text class="vp-eje-t" x={x(7 * s)} y={H - M.b + 20} text-anchor="middle">{s}</text>)}
             <text class="vp-eje-n" x={(M.l + W - M.r) / 2} y={H - 4} text-anchor="middle">Semana de la temporada</text>
             <polyline class="vd-fijo" data-l="fijo" points={l.fijo} />

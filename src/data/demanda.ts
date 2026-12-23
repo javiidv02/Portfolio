@@ -2,7 +2,7 @@
 // Los genera analisis/cola-presupuesto/experimentos.py malla. Clave: días de desfase | intensidad.
 import datos from "./demanda.json";
 
-type Plan = { b: number; p: number; g: number[] }; // beneficio, pedidos y gasto diario (media de 7 días)
+type Plan = { b: number; p: number; g: number[] }; // beneficio, reservas y gasto diario (media de 7 días)
 type Celda = { dif: [number, number]; l: number[]; h: Plan; d: Plan };
 const { historico, celdas } = datos as unknown as { historico: number[]; celdas: Record<string, Celda> };
 export interface Temporada { desfase: number; fuerza: string }
@@ -13,8 +13,8 @@ const buscar = (t: Temporada) => celdas[`${t.desfase}|${t.fuerza}`];
 export const W = 480, H = 300, M = { t: 14, r: 10, b: 44, l: 62 };
 const DIAS = historico.length;
 const techo = (v: number, paso: number) => Math.ceil(v / paso) * paso;
-export const TOPE_L = techo(Math.max(...Object.values(celdas).flatMap((c) => c.l)), 500);
-export const TOPE_G = techo(Math.max(...Object.values(celdas).flatMap((c) => [...c.h.g, ...c.d.g])), 300);
+export const TOPE_L = techo(Math.max(...Object.values(celdas).flatMap((c) => c.l)), 2500);
+export const TOPE_G = techo(Math.max(...Object.values(celdas).flatMap((c) => [...c.h.g, ...c.d.g])), 1500);
 export const x = (d: number) => M.l + (d / (DIAS - 1)) * (W - M.l - M.r);
 export const y = (v: number, tope: number) => H - M.b - (v / tope) * (H - M.t - M.b);
 const linea = (s: number[], tope: number) => s.map((v, i) => `${x(i).toFixed(1)},${y(v, tope).toFixed(1)}`).join(" ");
@@ -31,7 +31,7 @@ export const cuando = (d: number) => (d === 0 ? "como otros años" : `${Math.abs
 
 export function resumen(t: Temporada) {
   const c = buscar(t), [m, ic] = c.dif;
-  const dif = cien(c.d.b) - cien(c.h.b), ped = Math.round(c.d.p) - Math.round(c.h.p);
+  const dif = cien(c.d.b) - cien(c.h.b), res = Math.round(c.d.p) - Math.round(c.h.p);
   const mas = (v: number) => (v > 0 ? `+${miles(v)}` : miles(v));
   const pct = (v: number, base: number) => {
     const t = Math.abs((100 * v) / base).toFixed(1).replace(".", ",");
@@ -48,7 +48,7 @@ export function resumen(t: Temporada) {
     frase,
     filas: [
       [`${miles(cien(c.h.b))}\u00a0€`, `${miles(cien(c.d.b))}\u00a0€`, `${mas(dif)}\u00a0€\n${pb}`],
-      [miles(c.h.p), miles(c.d.p), `${mas(ped)}\n${pp}`],
+      [miles(c.h.p), miles(c.d.p), `${mas(res)}\n${pp}`],
     ],
   };
 }

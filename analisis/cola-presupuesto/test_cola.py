@@ -7,7 +7,7 @@ import numpy as np
 import pytest
 
 from aprendizaje import Filtro
-from mercado import Mercado, campanas, tasa
+from mercado import Mercado, campanas, tasa, valor_reserva
 from plan import planificar
 from politicas import temporada
 
@@ -31,7 +31,7 @@ def test_little_sin_anuncios():
     cfg["demanda"] |= {"amplitud": 1e-9, "semana": [1.0] * 7, "ruido_sd": 0.0}
     m = Mercado(cfg, np.random.default_rng(1), 0, 0)
     n = np.array([m.dia(NADA, TODOS)["n1"] for _ in range(cfg["dias"])])
-    assert n.mean() == pytest.approx(400 / 0.25, rel=0.01)
+    assert n.mean() == pytest.approx(CFG["demanda"]["base"] / 0.25, rel=0.01)
     assert n.var() / n.mean() == pytest.approx(1, abs=0.15)
 
 
@@ -50,33 +50,33 @@ def test_retraso_de_la_cola(periodo):
 
 
 def test_valor_del_euro_es_la_derivada():
-    a, b = plan(80000), plan(80100)
-    assert b["beneficio"] - a["beneficio"] == pytest.approx(100 * a["valor_euro"], rel=0.02)
+    a, b = plan(400000), plan(400500)
+    assert b["beneficio"] - a["beneficio"] == pytest.approx(500 * a["valor_euro"], rel=0.02)
 
 
 def test_valor_de_un_interesado_es_la_derivada():
-    a = plan(60000)
+    a = plan(300000)
     lam = LAM.copy()
     lam[50] += 1
-    b = planificar(CFG, 0, lam, IND, N0, 0, {c: 0.0 for c in CAPT}, 60000, None, 1)
+    b = planificar(CFG, 0, lam, IND, N0, 0, {c: 0.0 for c in CAPT}, 300000, None, 1)
     assert b["beneficio"] - a["beneficio"] == pytest.approx(a["valor_interesado"][49], rel=0.02)
 
 
 def test_sin_presupuesto_no_hay_nada_y_mas_dinero_rinde_cada_vez_menos():
     assert plan(0)["beneficio"] == pytest.approx(0, abs=1e-6)
-    b = np.array([plan(p)["beneficio"] for p in range(0, 180001, 30000)])
+    b = np.array([plan(p)["beneficio"] for p in range(0, 900001, 150000)])
     assert (np.diff(b) >= -1e-6).all() and (np.diff(b, 2) <= 1e-6).all()
 
 
 def test_planificar_por_semanas_no_puede_ganar_con_la_demanda_conocida():
-    assert plan(60000, bloque=7)["beneficio"] <= plan(60000)["beneficio"] + 1e-6
+    assert plan(300000, bloque=7)["beneficio"] <= plan(300000)["beneficio"] + 1e-6
 
 
 def test_la_simulacion_sigue_al_modelo_fluido():
     """La media de muchas temporadas simuladas con el plan coincide con lo que prevé el programa lineal."""
     cfg = deepcopy(CFG)
     cfg["demanda"]["ruido_sd"] = 0.0
-    p = plan(60000)
+    p = plan(300000)
     n1, ben = [], []
     for s in range(60):
         m = Mercado(cfg, np.random.default_rng(s), 0, 0)
@@ -105,6 +105,11 @@ def test_el_filtro_esta_calibrado():
     print("dentro", dentro, "sd", np.mean(sd))
     assert 47 <= dentro <= 60
     assert np.mean(sd) < 3
+
+
+def test_valor_de_una_reserva_a_mano():
+    """600 €: 5 % nuevas con margen del 45 % y 55 % que ahorran un 18 % de comisión = 13,5 + 59,4."""
+    assert valor_reserva(CFG, "Marca") == pytest.approx(72.9)
 
 
 def test_no_se_gasta_mas_de_lo_que_hay():

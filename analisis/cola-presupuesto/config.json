@@ -1,12 +1,12 @@
 {
   "_unidades": "tiempos en días, dinero en euros, personas por día",
-  "semilla": 20261222,
+  "semilla": 20261223,
   "dias": 119,
-  "presupuesto": 60000,
-  "margen_pedido": 90,
-  "coste_fijo_estrategia": 1500,
+  "presupuesto": 300000,
+  "reserva": { "importe": 600, "margen": 0.45, "comision": 0.18 },
+  "coste_fijo_estrategia": 5000,
   "demanda": {
-    "base": 400, "amplitud": 5.0, "centro": 62, "subida": 11, "bajada": 20,
+    "base": 2000, "amplitud": 5.0, "centro": 62, "subida": 11, "bajada": 20,
     "semana": [1.08, 1.05, 1.02, 1.0, 0.95, 0.92, 0.98],
     "desfase_sd": 10, "amplitud_log_sd": 0.25, "ruido_ar": 0.8, "ruido_sd": 0.12, "compra_pico": 0.4
   },
@@ -16,17 +16,17 @@
   },
   "tramos_coste": [1.0, 1.7, 3.0],
   "servicio": {
-    "Buscadores": { "cola": "interesados", "coste": 1.0, "alcance": [0.12, 0.12, 0.12], "compra": 0.022, "incremental": 0.9, "sigue": 0.35, "vuelve": 0.30 },
-    "Shopping": { "cola": "interesados", "coste": 0.7, "alcance": [0.08, 0.08, 0.08], "compra": 0.017, "incremental": 0.9, "sigue": 0.25, "vuelve": 0.40 },
-    "Remarketing": { "cola": "comparando", "coste": 0.5, "alcance": [0.10, 0.10, 0.10], "compra": 0.025, "incremental": 0.45, "sigue": 0.0, "vuelve": 0.80 },
-    "Marca": { "cola": "comparando", "coste": 0.6, "alcance": [0.06, 0.06, 0.06], "compra": 0.060, "incremental": 0.5, "sigue": 0.0, "vuelve": 0.60 }
+    "Buscadores": { "cola": "interesados", "coste": 1.3, "alcance": [0.12, 0.12, 0.12], "compra": 0.012, "nueva": 0.55, "intermediario": 0.35, "sigue": 0.35, "vuelve": 0.30 },
+    "Metabuscadores": { "cola": "interesados", "coste": 0.9, "alcance": [0.08, 0.08, 0.08], "compra": 0.012, "nueva": 0.30, "intermediario": 0.60, "sigue": 0.25, "vuelve": 0.40 },
+    "Remarketing": { "cola": "comparando", "coste": 0.7, "alcance": [0.10, 0.10, 0.10], "compra": 0.015, "nueva": 0.20, "intermediario": 0.35, "sigue": 0.0, "vuelve": 0.80 },
+    "Marca": { "cola": "comparando", "coste": 0.7, "alcance": [0.06, 0.06, 0.06], "compra": 0.045, "nueva": 0.05, "intermediario": 0.55, "sigue": 0.0, "vuelve": 0.60 }
   },
   "captacion": {
-    "Vídeo": { "coste": 0.04, "alcance": [2000, 2000, 2000], "interesa": 0.05, "retardo": 7 },
-    "Redes": { "coste": 0.05, "alcance": [1200, 1200, 1200], "interesa": 0.05, "retardo": 3 }
+    "Vídeo": { "coste": 0.04, "alcance": [10000, 10000, 10000], "interesa": 0.05, "retardo": 7 },
+    "Redes": { "coste": 0.05, "alcance": [6000, 6000, 6000], "interesa": 0.05, "retardo": 3 }
   },
   "subida_diaria_max": 0.25,
-  "suelo_subida": 15,
+  "suelo_subida": 75,
   "observacion_sd": 0.12,
   "particulas": 1500
 }

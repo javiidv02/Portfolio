@@ -11,7 +11,7 @@ from politicas import POLITICAS, prevision_historica
 
 AQUI = Path(__file__).parent
 AZUL, NARANJA, GRIS, TINTA, TENUE = "#2C527F", "#B4531F", "#8A96A8", "#152033", "#5A6577"
-CAMP = {"Buscadores": "#2C6FB5", "Shopping": "#C8641F", "Marca": "#3F8F5F", "Remarketing": "#8A5FB0", "Vídeo": "#B8860B", "Redes": "#7A7F87"}
+CAMP = {"Buscadores": "#2C6FB5", "Metabuscadores": "#C8641F", "Marca": "#3F8F5F", "Remarketing": "#8A5FB0", "Vídeo": "#B8860B", "Redes": "#7A7F87"}
 plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 10, "axes.spines.top": False, "axes.spines.right": False,
                      "axes.edgecolor": "#C3CBD6", "axes.labelcolor": TENUE, "xtick.color": TENUE, "ytick.color": TENUE, "axes.titlecolor": TINTA,
                      "axes.titlesize": 11, "axes.titleweight": "bold", "axes.titlelocation": "left", "figure.dpi": 160, "savefig.bbox": "tight"})
@@ -34,7 +34,7 @@ def temporada(P, i=1):
     fig, e = plt.subplots(3, 1, figsize=(9, 8), sharex=True)
     e[0].plot(t, prevision_historica(CFG)[0], color=GRIS, lw=2, ls=(0, (5, 3)), label="Lo que decía el histórico")
     e[0].plot(t, d["llegadas"], color=TINTA, lw=1.6, label="Lo que pasó")
-    e[0].set(title="Personas que empiezan a buscar cada día", ylim=(0, None))
+    e[0].set(title="Personas que empiezan a buscar hotel cada día", ylim=(0, None))
     for r, c, n in ((h, AZUL, POLITICAS["reajuste"]), (d, NARANJA, POLITICAS["diario"])):
         e[1].plot(t, semana([sum(x["gasto"].values()) for x in r["dias"]]), color=c, lw=2, label=n)
     e[1].set(title="Gasto diario (media móvil de 7 días), en euros", ylim=(0, None))
@@ -53,15 +53,15 @@ def temporada(P, i=1):
 
 
 def politicas(P):
-    """Beneficio añadido frente al plan fijo, según si en el pico se compra más o no."""
+    """Beneficio añadido frente al plan fijo, según si en el pico se reserva más o no."""
     fig, e = plt.subplots(1, 2, figsize=(10.5, 4), sharey=True, sharex=True)
     otras = [p for p in POLITICAS if p != "historico"][::-1]
-    for x, esc, tit in ((e[0], "igual", "Se compra igual todo el año"), (e[1], "pico", "En el pico se compra un 40 % más")):
+    for x, esc, tit in ((e[0], "igual", "Se reserva igual todo el año"), (e[1], "pico", "En el pico se reserva un 40 % más")):
         for i, p in enumerate(otras):
             m, ic = P[esc][p]["frente_a"]["historico"]
             x.errorbar(m, i, xerr=ic, fmt="o", ms=8, color={"diario": NARANJA, "perfecto": GRIS}.get(p, AZUL), lw=2)
             x.annotate(f"+{miles(m)} €", (m, i), (0, 9), textcoords="offset points", ha="center", color=TINTA, fontsize=9)
-        x.set(title=tit, yticks=range(len(otras)), yticklabels=[POLITICAS[p] for p in otras], ylim=(-0.5, len(otras) - 0.3), xlim=(0, 19500), xticks=range(0, 20000, 5000), xlabel="Beneficio añadido al plan fijo, en euros (IC 95 %)")
+        x.set(title=tit, yticks=range(len(otras)), yticklabels=[POLITICAS[p] for p in otras], ylim=(-0.5, len(otras) - 0.3), xlim=(0, 105000), xticks=range(0, 100001, 25000), xlabel="Beneficio añadido al plan fijo, en euros (IC 95 %)")
         x.xaxis.set_major_formatter(miles)
         x.grid(axis="x", color="#E1E5EB", lw=0.8)
         x.set_axisbelow(True)

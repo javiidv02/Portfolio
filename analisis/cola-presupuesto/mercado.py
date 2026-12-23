@@ -1,7 +1,7 @@
 """El mercado como una red de colas: personas que llegan, esperan a decidirse, son atendidas por las campañas o se van.
 
-Cola 1, «interesados»: quieren comprar la categoría. Cola 2, «comparando»: ya nos han visitado.
-Las campañas de servicio (buscadores, shopping, remarketing, marca) son los servidores: el presupuesto fija a cuántas
+Cola 1, «interesados»: buscan hotel para el verano. Cola 2, «comparando»: ya nos han visitado.
+Las campañas de servicio (buscadores, metabuscadores, remarketing, marca) son los servidores: el presupuesto fija a cuántas
 personas pueden atender al día. Las de captación (vídeo, redes) no atienden: añaden llegadas con retraso.
 """
 import numpy as np
@@ -32,6 +32,16 @@ def campanas(cfg: dict) -> tuple[list, list]:
     return list(cfg["servicio"]), list(cfg["captacion"])
 
 
+def valor_reserva(cfg: dict, campana: str) -> float:
+    """Lo que añade de media una reserva directa de esa campaña.
+
+    Si la habitación se habría quedado vacía, deja su margen. Si el cliente habría reservado en un intermediario, ahorra
+    la comisión. Si habría reservado igual en la web del hotel, no añade nada.
+    """
+    r, c = cfg["reserva"], cfg["servicio"][campana]
+    return r["importe"] * (c["nueva"] * r["margen"] + c["intermediario"] * r["comision"])
+
+
 class Mercado:
     """Simulación estocástica (Poisson y binomial) de una temporada. El planificador solo ve `observar()`."""
 
@@ -54,11 +64,11 @@ class Mercado:
     def dia(self, tope: dict, tramos: dict) -> dict:
         """Cada campaña gasta hasta su tope, empezando por lo más barato y sin pasar de su tramo máximo (la puja).
 
-        `ganado` es el margen esperado de los pedidos que no habrían llegado sin anuncio, menos el gasto. Usar la
-        esperanza, y no los pedidos sorteados, quita ruido a las comparaciones sin cambiar su media.
+        `ganado` es el valor esperado de las reservas (ver `valor_reserva`) menos el gasto. Usar la
+        esperanza, y no las reservas sorteadas, quita ruido a las comparaciones sin cambiar su media.
         """
         cfg, rng = self.cfg, self.rng
-        gasto, atendidas, pedidos, visitas, ganado = {}, {}, 0, 0, 0.0
+        gasto, atendidas, reservas, visitas, ganado = {}, {}, 0, 0, 0.0
         salen = {"interesados": 0, "comparando": 0}  # atendidas que no vuelven a la misma cola
         libres = {"interesados": self.n1, "comparando": self.n2}
         tope_cola = {k: int(cfg["colas"][k]["alcance_max"] * n) for k, n in libres.items()}
@@ -70,12 +80,12 @@ class Mercado:
                 tope_cola[c["cola"]] -= k
                 euros -= k * c["coste"] * m
             p = c["compra"] * factor_compra(self.indice[self.t], cfg["demanda"])
-            compra, sigue, vuelve, _ = rng.multinomial(x, [p, c["sigue"], c["vuelve"], 1 - p - c["sigue"] - c["vuelve"]])
-            pedidos += compra
+            reserva, sigue, vuelve, _ = rng.multinomial(x, [p, c["sigue"], c["vuelve"], 1 - p - c["sigue"] - c["vuelve"]])
+            reservas += reserva
             visitas += sigue
             salen[c["cola"]] += x - vuelve
             gasto[j], atendidas[j] = tope[j] - euros, x
-            ganado += cfg["margen_pedido"] * p * c["incremental"] * x
+            ganado += valor_reserva(cfg, j) * p * x
         nuevos = 0
         for j, c in cfg["captacion"].items():
             y, euros = 0, tope[j]
@@ -95,7 +105,7 @@ class Mercado:
         self.n1 = rng.binomial(self.n1 - salen["interesados"], 1 - q["interesados"]["abandono"]) + llegan + nuevos
         self.n2 = rng.binomial(self.n2 - salen["comparando"], 1 - q["comparando"]["abandono"]) + visitas
         self.t += 1
-        return {"gasto": gasto, "atendidas": atendidas, "pedidos": pedidos, "ganado": ganado - sum(gasto.values()), "n1": antes[0], "n2": antes[1], "salen1": salen["interesados"], "nuevos": nuevos, "llegan": llegan}
+        return {"gasto": gasto, "atendidas": atendidas, "reservas": reservas, "ganado": ganado - sum(gasto.values()), "n1": antes[0], "n2": antes[1], "salen1": salen["interesados"], "nuevos": nuevos, "llegan": llegan}
 
     def factor(self, t: int) -> float:
         return factor_captacion(self.indice[t], self.cfg["demanda"])

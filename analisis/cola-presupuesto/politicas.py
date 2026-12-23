@@ -75,7 +75,7 @@ def temporada(cfg: dict, politica: str, semilla: int, desfase=None, log_amp=None
             plan, t_plan = planificar(cfg, t, lam, ind, n1, m.n2, m.g, queda, ayer if politica == "diario" and t else None, bloque), t
         if politica == "regla":
             hoy = ind.copy()
-            hoy[T // 2] = m.indice[t]  # sabe cuánto compra la gente hoy, como la puja automática
+            hoy[T // 2] = m.indice[t]  # sabe cuánto reserva la gente hoy, como la puja automática
             rentables = {j: sum(e >= 0.99 * (1 + plan["valor_euro"]) for e in v) for j, v in por_euro(cfg, plan, hoy, T // 2).items()}
             parte = float(hist_lam[t] / hist_lam[t:].sum())
             tope, tramos = regla(rentables, queda, parte), rentables
@@ -89,5 +89,5 @@ def temporada(cfg: dict, politica: str, semilla: int, desfase=None, log_amp=None
         ayer = r["gasto"]
         dias.append(r)
     suma = lambda k: sum(x[k] for x in dias)
-    return {"beneficio": suma("ganado"), "pedidos": suma("pedidos"), "gasto": sum(sum(x["gasto"].values()) for x in dias), "dias": dias,
+    return {"beneficio": suma("ganado"), "reservas": suma("reservas"), "gasto": sum(sum(x["gasto"].values()) for x in dias), "dias": dias,
             "desfase": desfase, "log_amp": log_amp, "aprendido": desf, "llegadas": m.llegadas_medias}

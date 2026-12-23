@@ -3,12 +3,12 @@ import numpy as np
 from scipy import sparse
 from scipy.optimize import linprog
 
-from mercado import campanas, factor_captacion, factor_compra
+from mercado import campanas, factor_captacion, factor_compra, valor_reserva
 
 
 def planificar(cfg: dict, t0: int, llegadas: np.ndarray, indice: np.ndarray, n1: float, n2: float, g: dict, presupuesto: float,
                ayer: dict | None, bloque: int, activas=None) -> dict:
-    """Maximiza margen - gasto desde el día t0 hasta el final.
+    """Maximiza valor de las reservas - gasto desde el día t0 hasta el final.
     Los valor_* son las variables duales: lo que añade al beneficio un euro o una persona más al día siguiente.
 
     llegadas[h], indice[h]: previsión para el día t0+h. `bloque`=1 fija un tope por día; 7, uno por semana natural del plan.
@@ -58,7 +58,7 @@ def planificar(cfg: dict, t0: int, llegadas: np.ndarray, indice: np.ndarray, n1:
         if nom in cfg["servicio"]:
             c = cfg["servicio"][nom]
             for k in range(K):
-                obj[X(h, j, k)] = coste[nom][k] - cfg["margen_pedido"] * c["compra"] * c["incremental"] * factor_compra(indice, cfg["demanda"])
+                obj[X(h, j, k)] = coste[nom][k] - valor_reserva(cfg, nom) * c["compra"] * factor_compra(indice, cfg["demanda"])
                 menor([(X(h, j, k), 1.0), (N[c["cola"]](h), -c["alcance"][k])], ceros)
         else:
             for k in range(K):
@@ -97,19 +97,27 @@ def planificar(cfg: dict, t0: int, llegadas: np.ndarray, indice: np.ndarray, n1:
     A = sparse.csr_matrix((np.concatenate(Av), (np.concatenate(Af), np.concatenate(Ac))), shape=(fila, nv))
     E = sparse.csr_matrix((np.concatenate(Ev), (np.concatenate(Ef), np.concatenate(Ec))), shape=(filae, nv))
     lim = np.column_stack([np.zeros(nv), ub])
-    for metodo in ("highs", "highs-ds", "highs-ipm"):  # si un algoritmo no termina por problemas numéricos, se prueba el siguiente
-        r = linprog(obj, A_ub=A, b_ub=np.concatenate(bu), A_eq=E, b_eq=np.concatenate(be), bounds=lim, method=metodo)
+    # A veces la simplificación previa de HiGHS deja el problema sin resolver; entonces se repite sin ella
+    for metodo, previa in (("highs", True), ("highs-ds", False), ("highs-ipm", False)):
+        r = linprog(obj, A_ub=A, b_ub=np.concatenate(bu), A_eq=E, b_eq=np.concatenate(be), bounds=lim, method=metodo, options={"presolve": previa})
         if r.status != 4:
             break
     if r.status != 0:
         raise RuntimeError(r.message)
     x = r.x
+    # Si una campaña de captación no se usa, su precio sombra no es único y el algoritmo puede devolver cualquiera de los válidos.
+    # Se calcula hacia atrás: cada día, una parte 1/retardo de los captados se convierte en interesados.
+    v1 = -r.eqlin.marginals[: H - 1]
+    captado = {nom: np.zeros(H - 1) for nom in capt}
+    for nom, v in captado.items():
+        sale = 1 / cfg["captacion"][nom]["retardo"]
+        for i in range(H - 3, -1, -1):
+            v[i] = sale * v1[i + 1] + (1 - sale) * v[i + 1]
     return {"tope": {nom: x[BB(j, h)] for j, nom in enumerate(todas)},
             "tramos": {nom: sum((x[X(h, j, k)] > 1e-6).astype(int) for k in range(K)) for j, nom in enumerate(todas)},
             "gasto": {nom: sum(coste[nom][k] * x[X(h, j, k)] for k in range(K)) for j, nom in enumerate(todas)},
             "n1": x[N1(h)], "n2": x[N2(h)], "beneficio": -r.fun, "valor_euro": -r.ineqlin.marginals[fila_pres],
-            "valor_interesado": -r.eqlin.marginals[: H - 1], "valor_comparando": -r.eqlin.marginals[H - 1: 2 * (H - 1)],
-            "valor_captado": {nom: -r.eqlin.marginals[(2 + i) * (H - 1): (3 + i) * (H - 1)] for i, nom in enumerate(capt)}}
+            "valor_interesado": v1, "valor_comparando": -r.eqlin.marginals[H - 1: 2 * (H - 1)], "valor_captado": captado}
 
 
 def por_euro(cfg: dict, p: dict, indice: np.ndarray, h: int) -> dict:
@@ -117,7 +125,7 @@ def por_euro(cfg: dict, p: dict, indice: np.ndarray, h: int) -> dict:
     valor, sal = {"interesados": p["valor_interesado"][h], "comparando": p["valor_comparando"][h]}, {}
     for n, c in cfg["servicio"].items():
         sale_de_la_cola = (1 - c["vuelve"]) * (1 - cfg["colas"][c["cola"]]["abandono"]) * valor[c["cola"]]
-        persona = cfg["margen_pedido"] * c["compra"] * c["incremental"] * factor_compra(indice[h], cfg["demanda"]) + c["sigue"] * valor["comparando"] - sale_de_la_cola
+        persona = valor_reserva(cfg, n) * c["compra"] * factor_compra(indice[h], cfg["demanda"]) + c["sigue"] * valor["comparando"] - sale_de_la_cola
         sal[n] = [float(persona / (c["coste"] * m)) for m in cfg["tramos_coste"]]
     for n, c in cfg["captacion"].items():
         persona = c["interesa"] * factor_captacion(indice[h], cfg["demanda"]) * p["valor_captado"][n][h]

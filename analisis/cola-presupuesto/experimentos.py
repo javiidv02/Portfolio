@@ -1,4 +1,4 @@
-"""Compara las políticas en temporadas simuladas. `python experimentos.py principal|sensibilidad|malla|estrategias|corte` escribe resultados/."""
+"""Compara las políticas en temporadas simuladas. `python experimentos.py principal|sensibilidad|malla|estrategias|comision|corte` escribe resultados/."""
 import json
 import sys
 from concurrent.futures import ProcessPoolExecutor
@@ -40,7 +40,7 @@ def correr(a) -> dict:
     cambios, error, politica, s = a
     r = temporada(con_cambios(cambios), politica, s, real=con_cambios(cambios | error))
     if s >= SERIES or error:
-        return {k: r[k] for k in ("beneficio", "pedidos", "gasto", "desfase", "log_amp")}
+        return {k: r[k] for k in ("beneficio", "reservas", "gasto", "desfase", "log_amp")}
     r["llegadas"] = r["llegadas"].tolist()
     return r
 
@@ -50,27 +50,28 @@ def comparar(ex, cambios: dict, error: dict, n: int, politicas) -> tuple[dict, d
     res = {p: res[i * n:(i + 1) * n] for i, p in enumerate(politicas)}
     b = {p: np.array([r["beneficio"] for r in v]) for p, v in res.items()}
     return {p: {"beneficio": media_ic(b[p]), "p10": float(np.quantile(b[p], 0.1)), "gasto": float(np.mean([r["gasto"] for r in res[p]])),
-                "pedidos": float(np.mean([r["pedidos"] for r in res[p]])), "frente_a": {q: media_ic(b[p] - b[q]) for q in politicas if q != p}} for p in politicas}, res
+                "reservas": float(np.mean([r["reservas"] for r in res[p]])), "frente_a": {q: media_ic(b[p] - b[q]) for q in politicas if q != p}} for p in politicas}, res
 
 
-ESCENARIOS = {"pico": {}, "igual": {"demanda.compra_pico": 0.0}}  # se compra un 40 % más en el pico; se compra igual todo el año
+ESCENARIOS = {"pico": {}, "igual": {"demanda.compra_pico": 0.0}}  # se reserva un 40 % más en el pico; se reserva igual todo el año
 CASOS = {  # nombre: (cambios que conocen todos, errores que nadie conoce)
     "Supuestos de partida": ({}, {}),
     "La fecha no cambia de un año a otro": ({"demanda.desfase_sd": 0.001}, {}),
     "La fecha varía ± 5 días": ({"demanda.desfase_sd": 5}, {}),
     "La fecha varía ± 15 días": ({"demanda.desfase_sd": 15}, {}),
     "Pico corto, de una semana": ({"demanda.subida": 3, "demanda.bajada": 5}, {}),
-    "Presupuesto de 30.000 €": ({"presupuesto": 30000}, {}),
-    "Presupuesto de 90.000 €": ({"presupuesto": 90000}, {}),
-    "Marca: solo el 20 % de sus ventas se debe al anuncio": ({"servicio.Marca.incremental": 0.2}, {}),
+    "Presupuesto de 150.000 €": ({"presupuesto": 150000}, {}),
+    "Presupuesto de 450.000 €": ({"presupuesto": 450000}, {}),
+    "La mitad de reservas nuevas de lo supuesto": ({f"servicio.{k}.nueva": c["nueva"] / 2 for k, c in CFG["servicio"].items()}, {}),
     "Error: la gente abandona antes de lo que se cree": ({}, {"colas.interesados.abandono": 0.35}),
-    "Error: en el pico no se compra más": ({}, {"demanda.compra_pico": 0.0}),
+    "Error: en el pico no se reserva más": ({}, {"demanda.compra_pico": 0.0}),
     "Error: el pico dura la mitad": ({}, {"demanda.subida": 5.5, "demanda.bajada": 10}),
 }
 
 
 DESFASES, FUERZAS = [-15, -10, -5, 0, 5, 10, 15], [0.7, 1.0, 1.4]
-PRESUPUESTOS = [5, 10, 20, 30, 45, 60, 75, 90, 120, 150, 180]  # miles de euros
+COMISIONES = [0.0, 0.10, 0.15, 0.18, 0.25]
+PRESUPUESTOS = [25, 50, 100, 150, 225, 300, 375, 450, 600, 750, 900]  # miles de euros
 N_MALLA = 12
 MALLA = ("reajuste", "diario")
 
@@ -79,23 +80,24 @@ def celda(a) -> dict:
     """Una temporada con el desfase y la intensidad fijados, para el gráfico interactivo de la web."""
     politica, desfase, fuerza, s = a
     r = temporada(CFG, politica, 500 + s, desfase, float(np.log(fuerza)))
-    return {"beneficio": r["beneficio"], "pedidos": r["pedidos"], "gasto": [sum(d["gasto"].values()) for d in r["dias"]], "llegadas": r["llegadas"]}
+    return {"beneficio": r["beneficio"], "reservas": r["reservas"], "gasto": [sum(d["gasto"].values()) for d in r["dias"]], "llegadas": r["llegadas"]}
 
 
-def mejor_combinacion(miles: float) -> dict:
+def mejor_combinacion(miles: float, comision: float = CFG["reserva"]["comision"]) -> dict:
     """Prueba todas las combinaciones de estrategias con la demanda media; cada una activa cuesta un fijo de gestión."""
-    lam, ind = prevision_historica(CFG)
-    n1 = lam[0] / CFG["colas"]["interesados"]["abandono"]
-    serv, capt = campanas(CFG)
+    cfg = con_cambios({"reserva.comision": comision})
+    lam, ind = prevision_historica(cfg)
+    n1 = lam[0] / cfg["colas"]["interesados"]["abandono"]
+    serv, capt = campanas(cfg)
     todas, mejores = serv + capt, {}
     for k in range(1, len(todas) + 1):
         for act in combinations(todas, k):
-            p = planificar(CFG, 0, lam, ind, n1, 0, {c: 0.0 for c in capt}, miles * 1000.0, None, 7, act)
-            b = p["beneficio"] - k * CFG["coste_fijo_estrategia"]
+            p = planificar(cfg, 0, lam, ind, n1, 0, {c: 0.0 for c in capt}, miles * 1000.0, None, 7, act)
+            b = p["beneficio"] - k * cfg["coste_fijo_estrategia"]
             if k not in mejores or b > mejores[k]["beneficio"]:
                 mejores[k] = {"beneficio": b, "activas": act, "valor_euro": p["valor_euro"], "gasto": {n: float(v.sum()) for n, v in p["gasto"].items()}}
     n = max(mejores, key=lambda k: mejores[k]["beneficio"])
-    return {"presupuesto": miles * 1000, "n": n, "por_numero": mejores}
+    return {"presupuesto": miles * 1000, "comision": comision, "n": n, "por_numero": mejores}
 
 
 def corte(dia: int) -> dict:
@@ -109,7 +111,7 @@ def corte(dia: int) -> dict:
 
 if __name__ == "__main__":
     que = sys.argv[1]
-    with ProcessPoolExecutor() as ex:
+    with ProcessPoolExecutor(int(sys.argv[2]) if len(sys.argv) > 2 else None) as ex:
         if que == "principal":
             sal = {}
             for esc, c in ESCENARIOS.items():
@@ -124,11 +126,12 @@ if __name__ == "__main__":
             for n, (c, err) in CASOS.items():
                 sal[n] = comparar(ex, c, err, 24, ["reajuste", "regla", "semanal", "diario"])[0]
                 print(n, {p: round(x["beneficio"][0]) for p, x in sal[n].items()}, {q: [round(x) for x in v] for q, v in sal[n]["diario"]["frente_a"].items()}, flush=True)
-        elif que == "estrategias":
-            sal = list(ex.map(mejor_combinacion, PRESUPUESTOS))
+        elif que in ("estrategias", "comision"):
+            casos = [(p, CFG["reserva"]["comision"]) for p in PRESUPUESTOS] if que == "estrategias" else [(CFG["presupuesto"] / 1000, c) for c in COMISIONES]
+            sal = list(ex.map(mejor_combinacion, *zip(*casos)))
             for r in sal:
                 m = r["por_numero"][r["n"]]
-                print(r["presupuesto"], r["n"], m["activas"], round(m["beneficio"]), round(m["valor_euro"], 2), {k: round(v) for k, v in m["gasto"].items()})
+                print(r["presupuesto"], r["comision"], r["n"], m["activas"], round(m["beneficio"]), round(m["valor_euro"], 2), {k: round(v) for k, v in m["gasto"].items()})
         elif que == "corte":
             sal = [corte(d) for d in (10, 62, 90)]
             for r in sal:
@@ -143,7 +146,7 @@ if __name__ == "__main__":
                     med = lambda p, k: np.mean([r[k] for r in x[p]], 0)
                     dif = media_ic([a["beneficio"] - b["beneficio"] for a, b in zip(x["diario"], x["reajuste"])])
                     sal[f"{d}|{f}"] = {"dif": dif, "llegadas": med("diario", "llegadas").round().tolist(),
-                                       **{p: {"beneficio": float(med(p, "beneficio")), "pedidos": float(med(p, "pedidos")), "gasto": med(p, "gasto").round(1).tolist()} for p in x}}
+                                       **{p: {"beneficio": float(med(p, "beneficio")), "reservas": float(med(p, "reservas")), "gasto": med(p, "gasto").round(1).tolist()} for p in x}}
                     print(d, f, {p: round(sal[f"{d}|{f}"][p]["beneficio"]) for p in x}, [round(v) for v in dif])
         else:
             raise SystemExit(f"no conozco «{que}»")
@@ -151,7 +154,7 @@ if __name__ == "__main__":
     (AQUI / "resultados" / f"{que}.json").write_text(json.dumps(sal, ensure_ascii=False, default=float) + "\n", encoding="utf-8")
     if que == "malla":  # versión reducida para la web
         suave = lambda v: [round(float(u)) for u in np.convolve(np.pad(v, 3, mode="edge"), np.ones(7) / 7, "valid")]
-        plan = lambda c: {"b": round(c["beneficio"]), "p": round(c["pedidos"]), "g": suave(c["gasto"])}
+        plan = lambda c: {"b": round(c["beneficio"]), "p": round(c["reservas"]), "g": suave(c["gasto"])}
         web = {"historico": [round(float(v)) for v in prevision_historica(CFG)[0]],
                "celdas": {k: {"dif": [round(v) for v in c["dif"]], "l": suave(c["llegadas"]), "h": plan(c["reajuste"]), "d": plan(c["diario"])} for k, c in sal.items()}}
         web["historico"] = suave(web["historico"])
