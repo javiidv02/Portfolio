@@ -1,0 +1,126 @@
+---
+// Presupuesto que sigue a la demanda: se elige cuándo y con cuánta fuerza llega el calor y se comparan dos planes.
+// Los resultados están ya simulados (src/data/demanda.json); aquí solo se muestran.
+import { INICIAL, W, H, M, TOPE_L, TOPE_G, x, y, cuando, lineaHistorico, lineas, miles, resumen } from "../../data/demanda";
+interface Props { mini?: boolean }
+const { mini = false } = Astro.props;
+const txt = resumen(INICIAL), l = lineas(INICIAL);
+const marcas = (tope: number, paso: number) => Array.from({ length: Math.floor(tope / paso) + 1 }, (_, i) => i * paso);
+const fuerzas = [["0.7", "Suave"], ["1.0", "Normal"], ["1.4", "Fuerte"]];
+const semanas = [0, 4, 8, 12, 16];
+---
+{mini ? (
+  <svg class="vp-mini" viewBox="0 0 360 140" aria-hidden="true" preserveAspectRatio="xMidYMid meet">
+    <path d="M40 16 V122 H322" fill="none" stroke="#C3CFDD" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M48 112 C130 112 150 40 200 40 S270 108 318 110" fill="none" stroke="#2C527F" stroke-width="2.5" stroke-dasharray="6 5" stroke-linecap="round" />
+    <path d="M48 112 C95 112 110 28 158 28 S230 108 318 112" fill="none" stroke="#B4531F" stroke-width="3" stroke-linecap="round" />
+    <path d="M194 26 H168 M176 19 L168 26 L176 33" fill="none" stroke="#B4531F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  </svg>
+) : (
+  <figure class="vp vp-tecnico vd" data-demanda>
+    <figcaption class="vp-cab">
+      <strong>Prueba tú: ¿y si el calor se adelanta?</strong>
+      <span>Los dos planes tienen los mismos 60.000 €. Datos simulados.</span>
+    </figcaption>
+    <div class="vp-cuerpo vp-grafico">
+      <div class="vd-controles">
+        <div class="vb-control">
+          <label for="vd-desfase">El calor llega: <output for="vd-desfase" data-t="desfase">{cuando(INICIAL.desfase)}</output></label>
+          <input id="vd-desfase" type="range" min="-15" max="15" step="5" value={INICIAL.desfase} aria-valuetext={cuando(INICIAL.desfase)} autocomplete="off" />
+        </div>
+        <fieldset class="vd-grupo">
+          <legend>Fuerza de la temporada</legend>
+          {fuerzas.map(([v, n]) => <label><input type="radio" name="vd-fuerza" value={v} checked={v === INICIAL.fuerza} autocomplete="off" /><span>{n}</span></label>)}
+        </fieldset>
+      </div>
+      <p class="vb-porque vd-porque" aria-live="polite" data-t="frase">{txt.frase}</p>
+      <table class="vb-tabla vd-tabla">
+        <thead><tr><th scope="col"><span class="vd-oculto">Resultado</span></th><th scope="col">Otros años</th><th scope="col">Aprende</th><th scope="col">Diferencia</th></tr></thead>
+        <tbody>
+          {["Beneficio de la temporada", "Pedidos"].map((c, i) => <tr><th scope="row">{c}</th>{txt.filas[i].map((v) => <td data-v>{v}</td>)}</tr>)}
+        </tbody>
+      </table>
+      <div class="vp-pareja vd-pareja">
+        <div>
+          <p class="vp-pareja-tit">1. Personas que empiezan a buscar cada día</p>
+          <p class="vb-claves" aria-hidden="true"><span class="vd-k-hist">Lo previsto</span><span class="vd-k-real">Lo que pasa</span></p>
+          <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Personas que empiezan a buscar cada día. La línea discontinua es lo que se preveía con años anteriores y la continua, lo que ocurre con la fecha y la fuerza elegidas.">
+            {marcas(TOPE_L, 1000).map((t) => <g><line class="vp-rej" x1={M.l} x2={W - M.r} y1={y(t, TOPE_L)} y2={y(t, TOPE_L)} /><text class="vp-eje-t" x={M.l - 7} y={y(t, TOPE_L) + 4} text-anchor="end">{miles(t)}</text></g>)}
+            {semanas.map((s) => <text class="vp-eje-t" x={x(7 * s)} y={H - M.b + 20} text-anchor="middle">{s}</text>)}
+            <text class="vp-eje-n" x={(M.l + W - M.r) / 2} y={H - 4} text-anchor="middle">Semana de la temporada</text>
+            <polyline class="vd-hist" points={lineaHistorico} />
+            <polyline class="vd-real" data-l="real" points={l.real} />
+          </svg>
+        </div>
+        <div>
+          <p class="vp-pareja-tit">2. Lo que gasta cada plan al día, en euros</p>
+          <p class="vb-claves" aria-hidden="true"><span class="vd-k-fijo">Otros años</span><span class="vd-k-diario">Aprende</span></p>
+          <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Gasto diario de los dos planes. El de otros años sigue el calendario habitual. El que aprende desplaza el gasto hacia los días en los que hay más gente buscando.">
+            {marcas(TOPE_G, 500).map((t) => <g><line class="vp-rej" x1={M.l} x2={W - M.r} y1={y(t, TOPE_G)} y2={y(t, TOPE_G)} /><text class="vp-eje-t" x={M.l - 7} y={y(t, TOPE_G) + 4} text-anchor="end">{miles(t)}</text></g>)}
+            {semanas.map((s) => <text class="vp-eje-t" x={x(7 * s)} y={H - M.b + 20} text-anchor="middle">{s}</text>)}
+            <text class="vp-eje-n" x={(M.l + W - M.r) / 2} y={H - 4} text-anchor="middle">Semana de la temporada</text>
+            <polyline class="vd-fijo" data-l="fijo" points={l.fijo} />
+            <polyline class="vd-diario" data-l="diario" points={l.diario} />
+          </svg>
+        </div>
+      </div>
+      <p class="vb-leer">«Otros años» reparte el dinero según el calendario habitual y cada semana reajusta lo que queda. «Aprende» mide cada día cuánta gente busca y recalcula cuándo llegará el pico. Cada resultado es la media de 12 temporadas simuladas.</p>
+    </div>
+  </figure>
+)}
+<script>
+  import { cuando, lineas, resumen } from "../../data/demanda";
+  document.addEventListener("astro:page-load", () => {
+    const fig = document.querySelector<HTMLElement>("[data-demanda]");
+    if (!fig) return;
+    const desfase = fig.querySelector<HTMLInputElement>("#vd-desfase")!;
+    const texto = (t: string, v: string) => {
+      const n = fig.querySelector(`[data-t="${t}"]`)!;
+      if (n.textContent !== v) n.textContent = v;
+    };
+    const pintar = () => {
+      const t = { desfase: Number(desfase.value), fuerza: fig.querySelector<HTMLInputElement>('[name="vd-fuerza"]:checked')!.value };
+      const r = resumen(t);
+      texto("desfase", cuando(t.desfase));
+      desfase.setAttribute("aria-valuetext", cuando(t.desfase));
+      texto("frase", r.frase);
+      const celdas = r.filas.flat();
+      fig.querySelectorAll("[data-v]").forEach((n, i) => (n.textContent = celdas[i]));
+      for (const [k, v] of Object.entries(lineas(t))) fig.querySelector(`[data-l="${k}"]`)!.setAttribute("points", v);
+    };
+    fig.addEventListener("input", pintar);
+    pintar();
+  });
+</script>
+<style is:global>
+  .vd-controles { display: grid; grid-template-columns: 1fr 1fr; gap: .2rem 1.5rem; }
+  .vd-grupo { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0 0 .9rem; padding: 0; border: 0; min-width: 0; }
+  .vd-grupo legend { padding: 0; margin-bottom: .5rem; font-weight: 600; font-size: .95rem; color: var(--tinta); }
+  .vd-grupo label { position: relative; display: grid; cursor: pointer; }
+  .vd-grupo label + label { margin-left: -1px; }
+  .vd-grupo input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+  .vd-grupo span { display: grid; place-items: center; min-height: 2.75rem; padding: .3rem .5rem; text-align: center; font-size: .88rem; color: var(--tinta); background: #fff; border: 1px solid var(--borde-campo); }
+  .vd-grupo input:checked + span { background: #2C527F; border-color: #2C527F; color: #fff; font-weight: 500; }
+  .vd-grupo input:focus-visible + span { outline: 2px solid #2C527F; outline-offset: 3px; z-index: 1; }
+  .vd-porque { margin: .3rem 0 .9rem; font-weight: 600; min-height: 1.55em; }
+  .vd-tabla td:last-child { font-weight: 600; white-space: pre-line; }
+  .vd-pareja { margin-top: 1.4rem; }
+  .vd-hist, .vd-real, .vd-fijo, .vd-diario { fill: none; stroke-width: 2.4; stroke-linejoin: round; }
+  .vd-hist { stroke: #76889F; stroke-dasharray: 7 5; }
+  .vd-real { stroke: #152033; }
+  .vd-fijo { stroke: #2C527F; }
+  .vd-diario { stroke: #B4531F; }
+  .vb-claves .vd-k-hist::before, .vb-claves .vd-k-real::before, .vb-claves .vd-k-fijo::before, .vb-claves .vd-k-diario::before { height: 3px; width: 1.1rem; border-radius: 0; }
+  .vb-claves .vd-k-hist::before { background: repeating-linear-gradient(90deg, #76889F 0 5px, transparent 5px 8px); }
+  .vb-claves .vd-k-real::before { background: #152033; }
+  .vb-claves .vd-k-diario::before { background: #B4531F; }
+  .vd-oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  @media (max-width: 760px) {
+    .vd-controles { grid-template-columns: 1fr; }
+    .vd-porque { min-height: 3.1em; }
+    .vd-tabla { font-size: .84rem; }
+    .vd-tabla th, .vd-tabla td { padding-left: .25rem; padding-right: .25rem; }
+    .vd-tabla td:not(:last-child) { white-space: nowrap; }
+    .vd svg .vp-eje-t, .vd svg .vp-eje-n { font-size: 16px; }
+  }
+</style>

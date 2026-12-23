@@ -4,6 +4,7 @@ import VisualCancer from "./visuales/VisualCancer.astro";
 import VisualRAG from "./visuales/VisualRAG.astro";
 import VisualPresupuesto from "./visuales/VisualPresupuesto.astro";
 import VisualOptimo from "./visuales/VisualOptimo.astro";
+import VisualDemanda from "./visuales/VisualDemanda.astro";
 interface Props { visual?: string; mini?: boolean }
 const { visual, mini = false } = Astro.props;
 ---
@@ -12,3 +13,4 @@ const { visual, mini = false } = Astro.props;
 {visual === "rag" && <VisualRAG mini={mini} />}
 {visual === "presupuesto" && <VisualPresupuesto mini={mini} />}
 {visual === "optimo" && <VisualOptimo mini={mini} />}
+{visual === "demanda" && <VisualDemanda mini={mini} />}

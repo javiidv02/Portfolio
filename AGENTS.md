@@ -58,6 +58,8 @@ scripts/
   generar_sinteticos.py         Genera datos sintéticos deterministas ES/EN (sin LLM) del filtro multiclase
   sinteticos_*.py               Plantillas y motor de composición usados por generar_sinteticos.py
   entrenar-modelo.py            Valida candidatos con CV, entrena el filtro multiclase y regenera api/contacto-modelo.js
+analisis/
+  cola-presupuesto/             Caso técnico del presupuesto diario como cola (Python). `experimentos.py malla` genera src/data/demanda.json, que usa VisualDemanda
 datos/
   sinteticos.jsonl              Corpus sintético etiquetado {text,label} (generado por scripts/generar_sinteticos.py)
   evaluacion-modelo.json        Matrices de confusión y métricas de la validación cruzada del modelo elegido
