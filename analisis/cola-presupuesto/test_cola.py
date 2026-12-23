@@ -88,9 +88,9 @@ def test_la_simulacion_sigue_al_modelo_fluido():
 
 
 def test_el_filtro_esta_calibrado():
-    """El desfase real cae en la banda del 90 % más o menos 9 de cada 10 veces, y la incertidumbre se reduce."""
+    """El filtro es algo optimista: la banda del 90 % contiene el desfase real algo menos de 9 de cada 10 veces."""
     dentro, sd = 0, []
-    for s in range(60):
+    for s in range(200):
         az = np.random.default_rng([9, s])
         d, a = az.normal() * CFG["demanda"]["desfase_sd"], az.normal() * CFG["demanda"]["amplitud_log_sd"]
         m, f = Mercado(CFG, az, d, a), Filtro(CFG, np.random.default_rng([10, s]))
@@ -103,8 +103,19 @@ def test_el_filtro_esta_calibrado():
         dentro += lo <= d <= hi
         sd.append(f.desfase.std())
     print("dentro", dentro, "sd", np.mean(sd))
-    assert 47 <= dentro <= 60
+    assert 160 <= dentro <= 190
     assert np.mean(sd) < 3
+
+
+def test_el_valor_de_la_captacion_coincide_con_el_cambio_de_beneficio():
+    """1.000 personas ya captadas: una parte 1/retardo busca mañana y el resto sigue pendiente."""
+    nada = {"Vídeo": 0.0, "Redes": 0.0}
+    p = planificar(CFG, 0, LAM, IND, N0, 0, nada, 300000.0, None, 1)
+    for nom, c in CFG["captacion"].items():
+        q = planificar(CFG, 0, LAM, IND, N0, 0, nada | {nom: 1000.0}, 300000.0, None, 1)
+        s = 1 / c["retardo"]
+        v = s * p["valor_interesado"][0] + (1 - s) * p["valor_captado"][nom][0]
+        assert (q["beneficio"] - p["beneficio"]) / 1000 == pytest.approx(v, rel=1e-3)
 
 
 def test_valor_de_una_reserva_a_mano():

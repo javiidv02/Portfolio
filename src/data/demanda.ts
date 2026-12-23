@@ -10,7 +10,7 @@ export const INICIAL: Temporada = { desfase: -10, fuerza: "1.0" };
 const buscar = (t: Temporada) => celdas[`${t.desfase}|${t.fuerza}`];
 
 // ---- Dibujo (coordenadas SVG) ----
-export const W = 480, H = 300, M = { t: 14, r: 10, b: 44, l: 62 };
+export const W = 360, H = 240, M = { t: 14, r: 10, b: 44, l: 58 };
 const DIAS = historico.length;
 const techo = (v: number, paso: number) => Math.ceil(v / paso) * paso;
 export const TOPE_L = techo(Math.max(...Object.values(celdas).flatMap((c) => c.l)), 2500);
@@ -42,8 +42,8 @@ export function resumen(t: Temporada) {
   const frase = !claro
     ? "Aquí no hay una diferencia clara entre los dos planes."
     : m > 0
-      ? `Aprender gana unos ${miles(dif)} € más (${pb}) con el mismo presupuesto.`
-      : `Aquí el plan de otros años gana unos ${miles(-dif)} € más (${pct(c.h.b - c.d.b, c.d.b)}).`;
+      ? `El plan que aprende gana unos ${miles(dif)} € más (${pb}) con el mismo presupuesto.`
+      : `Aquí el reajuste semanal gana unos ${miles(-dif)} € más (${pct(c.h.b - c.d.b, c.d.b)}).`;
   return {
     frase,
     filas: [

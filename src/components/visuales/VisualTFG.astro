@@ -91,7 +91,11 @@ const datos = [
   .prosa table { width: 100%; margin: 0 0 1.25rem; border-collapse: collapse; font-family: var(--sans); font-size: .92em; line-height: 1.45; }
   .prosa th, .prosa td { padding: .6rem .75rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--linea); }
   .prosa th { font-weight: 600; color: var(--tinta); background: var(--acento-suave); }
-  .prosa th:last-child, .prosa td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+  .prosa th:last-child, .prosa td:last-child, .prosa :is(th, td)[align="right"] { text-align: right; font-variant-numeric: tabular-nums; }
+  .prosa :is(th, td)[align="left"] { text-align: left; }
+  @media (max-width: 400px) {
+    .prosa th, .prosa td { padding-inline: .4rem; }
+  }
   @media (max-width: 760px) {
     .vp-pareja, .vp-datos.vp-datos-tres { grid-template-columns: 1fr; }
   }

@@ -9,9 +9,9 @@ from plan import planificar, por_euro
 POLITICAS = {
     "historico": "Plan fijo con el histórico",
     "reajuste": "Histórico, reajustado cada semana",
-    "regla": "Regla que sigue a la demanda",
-    "semanal": "Semanal que aprende",
-    "diario": "Diario que aprende",
+    "regla": "Regla que sigue a la demanda, revisada cada semana",
+    "semanal": "Aprender a diario, decidir cada semana",
+    "diario": "Aprender y decidir a diario",
     "perfecto": "Con la demanda conocida",
 }
 
@@ -30,7 +30,7 @@ def mercado_posible(semilla: int) -> np.ndarray:
 
 
 def regla(tramos: dict, queda: float, parte: float) -> dict:
-    """Sin previsión: puja solo por los tramos rentables del plan inicial y deja que el gasto suba y baje con las búsquedas.
+    """No aprende: puja solo por los tramos rentables del último plan semanal y deja que el gasto suba y baje con las búsquedas.
 
     Solo Buscadores, la campaña que ajusta, lleva tope: la parte del dinero restante que toca hoy según el calendario.
     """
@@ -63,7 +63,7 @@ def temporada(cfg: dict, politica: str, semilla: int, desfase=None, log_amp=None
         if f:
             f.corregir(y)
             desf.append((f.desfase.mean(), f.desfase.std()))
-        if t == 0 or politica in ("diario", "perfecto") or (t % 7 == 0 and politica in ("reajuste", "semanal")):
+        if t == 0 or politica in ("diario", "perfecto") or (t % 7 == 0 and politica in ("reajuste", "regla", "semanal")):
             if f:
                 p = f.prever()
                 lam, ind, n1 = p["llegadas"], p["indice"], p["n1"]
@@ -71,12 +71,13 @@ def temporada(cfg: dict, politica: str, semilla: int, desfase=None, log_amp=None
                 lam, ind, n1 = m.llegadas_medias[t:], m.indice[t:], m.n1
             else:
                 lam, ind, n1 = hist_lam[t:], hist_ind[t:], y
-            bloque = 7 if politica in ("historico", "reajuste", "semanal") else 1
+            bloque = 7 if politica in ("historico", "reajuste", "regla", "semanal") else 1
             plan, t_plan = planificar(cfg, t, lam, ind, n1, m.n2, m.g, queda, ayer if politica == "diario" and t else None, bloque), t
         if politica == "regla":
+            h = min(t - t_plan, T - t_plan - 2)  # el último día no tiene precio sombra: vale el de la víspera
             hoy = ind.copy()
-            hoy[T // 2] = m.indice[t]  # sabe cuánto reserva la gente hoy, como la puja automática
-            rentables = {j: sum(e >= 0.99 * (1 + plan["valor_euro"]) for e in v) for j, v in por_euro(cfg, plan, hoy, T // 2).items()}
+            hoy[h] = m.indice[t]  # sabe cuánto reserva la gente hoy, como la puja automática
+            rentables = {j: sum(e >= 0.99 * (1 + plan["valor_euro"]) for e in v) for j, v in por_euro(cfg, plan, hoy, h).items()}
             parte = float(hist_lam[t] / hist_lam[t:].sum())
             tope, tramos = regla(rentables, queda, parte), rentables
         else:

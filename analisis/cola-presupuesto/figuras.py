@@ -56,12 +56,12 @@ def politicas(P):
     """Beneficio añadido frente al plan fijo, según si en el pico se reserva más o no."""
     fig, e = plt.subplots(1, 2, figsize=(10.5, 4), sharey=True, sharex=True)
     otras = [p for p in POLITICAS if p != "historico"][::-1]
-    for x, esc, tit in ((e[0], "igual", "Se reserva igual todo el año"), (e[1], "pico", "En el pico se reserva un 40 % más")):
+    for x, esc, tit in ((e[0], "pico", "En el pico se reserva un 40 % más"), (e[1], "igual", "Se reserva igual todo el año")):
         for i, p in enumerate(otras):
             m, ic = P[esc][p]["frente_a"]["historico"]
             x.errorbar(m, i, xerr=ic, fmt="o", ms=8, color={"diario": NARANJA, "perfecto": GRIS}.get(p, AZUL), lw=2)
             x.annotate(f"+{miles(m)} €", (m, i), (0, 9), textcoords="offset points", ha="center", color=TINTA, fontsize=9)
-        x.set(title=tit, yticks=range(len(otras)), yticklabels=[POLITICAS[p] for p in otras], ylim=(-0.5, len(otras) - 0.3), xlim=(0, 105000), xticks=range(0, 100001, 25000), xlabel="Beneficio añadido al plan fijo, en euros (IC 95 %)")
+        x.set(title=tit, yticks=range(len(otras)), yticklabels=[POLITICAS[p] for p in otras], ylim=(-0.5, len(otras) - 0.3), xlim=(0, 105000), xticks=range(0, 100001, 25000), xlabel="Euros añadidos al plan fijo (IC 95 %)")
         x.xaxis.set_major_formatter(miles)
         x.grid(axis="x", color="#E1E5EB", lw=0.8)
         x.set_axisbelow(True)
@@ -95,10 +95,10 @@ def sensibilidad(S):
     for k, (q, c) in enumerate((("reajuste", AZUL), ("regla", NARANJA))):
         for i, caso in enumerate(n):
             m, ic = S[caso]["diario"]["frente_a"][q]
-            e.errorbar(m, i + 0.13 - 0.26 * k, xerr=ic, fmt="os"[k], ms=7, color=c, lw=2, label=f"Frente a: {POLITICAS[q].lower()}" if i == 0 else None)
+            e.errorbar(m, i + 0.13 - 0.26 * k, xerr=ic, fmt="os"[k], ms=7, color=c, lw=2, label={"reajuste": "Frente al histórico reajustado", "regla": "Frente a la regla"}[q] if i == 0 else None)
     e.axvline(0, color=TENUE, lw=1)
     e.set(yticks=range(len(n)), yticklabels=n, xlabel="euros por temporada (IC 95 %)")
-    e.set_title("Lo que añade aprender a diario", pad=26)
+    e.set_title("Lo que añade aprender y decidir a diario", pad=26)
     e.xaxis.set_major_formatter(miles)
     e.grid(axis="x", color="#E1E5EB", lw=0.8)
     e.legend(frameon=False, fontsize=9, ncol=2, loc="lower left", bbox_to_anchor=(-0.01, 1.0))

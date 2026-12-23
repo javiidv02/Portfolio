@@ -20,7 +20,7 @@ const semanas = [0, 4, 8, 12, 16];
   <figure class="vp vp-tecnico vd" data-demanda>
     <figcaption class="vp-cab">
       <strong>Prueba tú: ¿y si las reservas se adelantan?</strong>
-      <span>Los dos planes tienen los mismos 300.000 €. Datos simulados.</span>
+      <span>Un hotel reparte 300.000 € en anuncios. Mueve la fecha del pico y mira cuánto gana cada plan. Datos simulados.</span>
     </figcaption>
     <div class="vp-cuerpo vp-grafico">
       <div class="vd-controles">
@@ -35,7 +35,7 @@ const semanas = [0, 4, 8, 12, 16];
       </div>
       <p class="vb-porque vd-porque" aria-live="polite" data-t="frase">{txt.frase}</p>
       <table class="vb-tabla vd-tabla">
-        <thead><tr><th scope="col"><span class="vd-oculto">Resultado</span></th><th scope="col">Otros años</th><th scope="col">Aprende</th><th scope="col">Diferencia</th></tr></thead>
+        <thead><tr><th scope="col"><span class="vd-oculto">Resultado</span></th><th scope="col">Reajuste semanal</th><th scope="col">Aprende a diario</th><th scope="col">Diferencia</th></tr></thead>
         <tbody>
           {["Beneficio de la temporada", "Reservas directas"].map((c, i) => <tr><th scope="row">{c}</th>{txt.filas[i].map((v) => <td data-v>{v}</td>)}</tr>)}
         </tbody>
@@ -44,7 +44,7 @@ const semanas = [0, 4, 8, 12, 16];
         <div>
           <p class="vp-pareja-tit">1. Personas que empiezan a buscar hotel cada día</p>
           <p class="vb-claves" aria-hidden="true"><span class="vd-k-hist">Lo previsto</span><span class="vd-k-real">Lo que pasa</span></p>
-          <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Personas que empiezan a buscar cada día. La línea discontinua es lo que se preveía con años anteriores y la continua, lo que ocurre con la fecha y la fuerza elegidas.">
+          <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Personas que empiezan a buscar hotel cada día. La línea discontinua es lo que se preveía con años anteriores y la continua, lo que ocurre con la fecha y la fuerza elegidas.">
             {marcas(TOPE_L, 5000).map((t) => <g><line class="vp-rej" x1={M.l} x2={W - M.r} y1={y(t, TOPE_L)} y2={y(t, TOPE_L)} /><text class="vp-eje-t" x={M.l - 7} y={y(t, TOPE_L) + 4} text-anchor="end">{miles(t)}</text></g>)}
             {semanas.map((s) => <text class="vp-eje-t" x={x(7 * s)} y={H - M.b + 20} text-anchor="middle">{s}</text>)}
             <text class="vp-eje-n" x={(M.l + W - M.r) / 2} y={H - 4} text-anchor="middle">Semana de la temporada</text>
@@ -54,8 +54,8 @@ const semanas = [0, 4, 8, 12, 16];
         </div>
         <div>
           <p class="vp-pareja-tit">2. Lo que gasta cada plan al día, en euros</p>
-          <p class="vb-claves" aria-hidden="true"><span class="vd-k-fijo">Otros años</span><span class="vd-k-diario">Aprende</span></p>
-          <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Gasto diario de los dos planes. El de otros años sigue el calendario habitual. El que aprende desplaza el gasto hacia los días en los que hay más gente buscando.">
+          <p class="vb-claves" aria-hidden="true"><span class="vd-k-fijo">Reajuste semanal</span><span class="vd-k-diario">Aprende a diario</span></p>
+          <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Gasto diario de los dos planes. El reajuste semanal sigue el calendario habitual. El plan que aprende a diario desplaza el gasto hacia los días en los que hay más gente buscando.">
             {marcas(TOPE_G, 2500).map((t) => <g><line class="vp-rej" x1={M.l} x2={W - M.r} y1={y(t, TOPE_G)} y2={y(t, TOPE_G)} /><text class="vp-eje-t" x={M.l - 7} y={y(t, TOPE_G) + 4} text-anchor="end">{miles(t)}</text></g>)}
             {semanas.map((s) => <text class="vp-eje-t" x={x(7 * s)} y={H - M.b + 20} text-anchor="middle">{s}</text>)}
             <text class="vp-eje-n" x={(M.l + W - M.r) / 2} y={H - 4} text-anchor="middle">Semana de la temporada</text>
@@ -64,7 +64,7 @@ const semanas = [0, 4, 8, 12, 16];
           </svg>
         </div>
       </div>
-      <p class="vb-leer">«Otros años» reparte el dinero según el calendario habitual y cada semana reajusta lo que queda. «Aprende» mide cada día cuánta gente busca y recalcula cuándo llegará el pico. Cada resultado es la media de 12 temporadas simuladas.</p>
+      <p class="vb-leer">«Reajuste semanal» parte del calendario de otros años y cada semana reparte de nuevo lo que queda. «Aprende a diario» mide cada día cuánta gente busca y recalcula cuándo llegará el pico. «Lo previsto» es la media de muchas fechas posibles, por eso es más plano. Un plan puede ganar más con menos reservas si son más rentables o cuestan menos. Cada resultado es la media de 12 temporadas simuladas.</p>
     </div>
   </figure>
 )}
@@ -114,6 +114,7 @@ const semanas = [0, 4, 8, 12, 16];
   .vb-claves .vd-k-hist::before { background: repeating-linear-gradient(90deg, #76889F 0 5px, transparent 5px 8px); }
   .vb-claves .vd-k-real::before { background: #152033; }
   .vb-claves .vd-k-diario::before { background: #B4531F; }
+  .vd svg .vp-eje-t, .vd svg .vp-eje-n { font-size: 14px; }
   .vd-oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   @media (max-width: 760px) {
     .vd-controles { grid-template-columns: 1fr; }
@@ -121,6 +122,9 @@ const semanas = [0, 4, 8, 12, 16];
     .vd-tabla { font-size: .84rem; }
     .vd-tabla th, .vd-tabla td { padding-left: .25rem; padding-right: .25rem; }
     .vd-tabla td:not(:last-child) { white-space: nowrap; }
-    .vd svg .vp-eje-t, .vd svg .vp-eje-n { font-size: 16px; }
+  }
+  @media (max-width: 360px) {
+    .vd-tabla { font-size: .74rem; }
+    .vd-tabla th, .vd-tabla td { padding-left: .12rem; padding-right: .12rem; }
   }
 </style>

@@ -1,4 +1,4 @@
-"""Compara las políticas en temporadas simuladas. `python experimentos.py principal|sensibilidad|malla|estrategias|comision|corte` escribe resultados/."""
+"""Compara las políticas en temporadas simuladas. `python experimentos.py principal|sensibilidad|malla|estrategias|comision|reparto|corte` escribe resultados/."""
 import json
 import sys
 from concurrent.futures import ProcessPoolExecutor
@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 from scipy import stats
 
-from mercado import campanas
+from mercado import campanas, valor_reserva
 from plan import planificar, por_euro
 from politicas import POLITICAS, prevision_historica, temporada
 
@@ -49,7 +49,7 @@ def comparar(ex, cambios: dict, error: dict, n: int, politicas) -> tuple[dict, d
     res = list(ex.map(correr, [(cambios, error, p, s) for p in politicas for s in range(n)], chunksize=1))
     res = {p: res[i * n:(i + 1) * n] for i, p in enumerate(politicas)}
     b = {p: np.array([r["beneficio"] for r in v]) for p, v in res.items()}
-    return {p: {"beneficio": media_ic(b[p]), "p10": float(np.quantile(b[p], 0.1)), "gasto": float(np.mean([r["gasto"] for r in res[p]])),
+    return {p: {"beneficio": media_ic(b[p]), "valores": b[p].round(2).tolist(), "p10": float(np.quantile(b[p], 0.1)), "gasto": float(np.mean([r["gasto"] for r in res[p]])),
                 "reservas": float(np.mean([r["reservas"] for r in res[p]])), "frente_a": {q: media_ic(b[p] - b[q]) for q in politicas if q != p}} for p in politicas}, res
 
 
@@ -60,6 +60,7 @@ CASOS = {  # nombre: (cambios que conocen todos, errores que nadie conoce)
     "La fecha varía ± 5 días": ({"demanda.desfase_sd": 5}, {}),
     "La fecha varía ± 15 días": ({"demanda.desfase_sd": 15}, {}),
     "Pico corto, de una semana": ({"demanda.subida": 3, "demanda.bajada": 5}, {}),
+    "Temporada menos marcada": ({"demanda.amplitud": CFG["demanda"]["amplitud"] / 2}, {}),
     "Presupuesto de 150.000 €": ({"presupuesto": 150000}, {}),
     "Presupuesto de 450.000 €": ({"presupuesto": 450000}, {}),
     "La mitad de reservas nuevas de lo supuesto": ({f"servicio.{k}.nueva": c["nueva"] / 2 for k, c in CFG["servicio"].items()}, {}),
@@ -83,9 +84,9 @@ def celda(a) -> dict:
     return {"beneficio": r["beneficio"], "reservas": r["reservas"], "gasto": [sum(d["gasto"].values()) for d in r["dias"]], "llegadas": r["llegadas"]}
 
 
-def mejor_combinacion(miles: float, comision: float = CFG["reserva"]["comision"]) -> dict:
+def mejor_combinacion(miles: float, comision: float = CFG["reserva"]["comision"], cambios: dict = {}) -> dict:
     """Prueba todas las combinaciones de estrategias con la demanda media; cada una activa cuesta un fijo de gestión."""
-    cfg = con_cambios({"reserva.comision": comision})
+    cfg = con_cambios({"reserva.comision": comision} | cambios)
     lam, ind = prevision_historica(cfg)
     n1 = lam[0] / cfg["colas"]["interesados"]["abandono"]
     serv, capt = campanas(cfg)
@@ -98,6 +99,31 @@ def mejor_combinacion(miles: float, comision: float = CFG["reserva"]["comision"]
                 mejores[k] = {"beneficio": b, "activas": act, "valor_euro": p["valor_euro"], "gasto": {n: float(v.sum()) for n, v in p["gasto"].items()}}
     n = max(mejores, key=lambda k: mejores[k]["beneficio"])
     return {"presupuesto": miles * 1000, "comision": comision, "n": n, "por_numero": mejores}
+
+
+REPARTOS = {  # supuestos que podrían cambiar a qué campañas va el dinero
+    "Supuestos de partida": {},
+    "Metabuscadores convierte al 2 %": {"servicio.Metabuscadores.compra": 0.02},
+    "El clic de Buscadores cuesta 2 €": {"servicio.Buscadores.coste": 2.0},
+    "Buscadores: 35 % nuevas y 50 % de intermediario": {"servicio.Buscadores.nueva": 0.35, "servicio.Buscadores.intermediario": 0.50},
+    "Metabuscadores: 15 % nuevas y 75 % de intermediario": {"servicio.Metabuscadores.nueva": 0.15, "servicio.Metabuscadores.intermediario": 0.75},
+    "Margen del 70 %": {"reserva.margen": 0.70},
+}
+
+
+def reparto(caso: str) -> dict:
+    """La mejor combinación si cambia un supuesto."""
+    return {"caso": caso, **mejor_combinacion(CFG["presupuesto"] / 1000, cambios=REPARTOS[caso])}
+
+
+def solo_nuevas() -> dict:
+    """Lo que gana de verdad quien solo cuenta las reservas nuevas, con la comisión del caso."""
+    m = mejor_combinacion(CFG["presupuesto"] / 1000, 0.0)
+    m = m["por_numero"][m["n"]]
+    assert list(m["activas"]) == ["Buscadores"], m["activas"]  # con una sola campaña basta con cambiar el valor de cada reserva
+    gasto, fijo = m["gasto"]["Buscadores"], CFG["coste_fijo_estrategia"]
+    valor = valor_reserva(CFG, "Buscadores") / valor_reserva(con_cambios({"reserva.comision": 0.0}), "Buscadores")
+    return {"caso": "Solo cuenta las reservas nuevas", "beneficio": (m["beneficio"] + fijo + gasto) * valor - gasto - fijo}
 
 
 def corte(dia: int) -> dict:
@@ -132,6 +158,11 @@ if __name__ == "__main__":
             for r in sal:
                 m = r["por_numero"][r["n"]]
                 print(r["presupuesto"], r["comision"], r["n"], m["activas"], round(m["beneficio"]), round(m["valor_euro"], 2), {k: round(v) for k, v in m["gasto"].items()})
+        elif que == "reparto":
+            sal = [*ex.map(reparto, REPARTOS), solo_nuevas()]
+            for r in sal:
+                m = r["por_numero"][r["n"]] if "n" in r else r
+                print(r["caso"], round(m["beneficio"]), {k: round(v / CFG["presupuesto"] * 100) for k, v in m.get("gasto", {}).items() if v > 1})
         elif que == "corte":
             sal = [corte(d) for d in (10, 62, 90)]
             for r in sal:

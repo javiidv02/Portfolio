@@ -48,7 +48,7 @@ class Filtro:
         self.ruido, self.n1 = self.ruido[i], self.n1[i]
 
     def prever(self) -> dict:
-        """Previsión media de llegadas desde hoy hasta el final y banda del 80 %."""
+        """Previsión media de llegadas desde hoy hasta el final."""
         d = self.cfg["demanda"]
         t = np.arange(self.t, self.cfg["dias"])[:, None]
         base = tasa(t, self.desfase, self.log_amp, d)
